@@ -6,6 +6,8 @@
 
 > **Ruta documental:** el [README](../../README.md) presenta el proyecto y la [guía de demo TFM](18-despliegue.md) recoge el límite operativo de M1. Este documento es la fuente actual de decisiones; su sección final de enmiendas E-01..E-08 prevalece sobre el texto previo únicamente en los puntos que enmienda. Los ADR continúan propuestos y pendientes de aprobación humana salvo donde la sección de enmiendas consigna expresamente una decisión del propietario. Los archivos de debate son evidencia histórica y no sustituyen esta fuente.
 
+> **Fuentes del debate:** las citas a `rN-*.md`, `debate/rN-*.md` y `v1-verificacion-*.md` de este y los demás documentos de planificación remiten a [`_archivo/debate/`](_archivo/debate/). Esos archivos se eliminaron el 2026-10-26 y se restauraron ese mismo día desde las transcripciones de las sesiones; el detalle está en [`_archivo/RECUPERACION.md`](_archivo/RECUPERACION.md).
+
 ## Cómo leer este documento
 
 - `ADR-0NN` corresponde a `D-NN` de R4. Si R5 emitió una versión "bis", **el ADR recoge la versión vigente** (por ejemplo, D-03 bis → ADR-003).

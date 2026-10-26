@@ -6,7 +6,7 @@ Contelva es un concepto de producto en fase de planificación para ayudar a las 
 
 | Si quieres... | Empieza aquí |
 |---|---|
-| Entender el material de origen, los requisitos del TFM y las etiquetas de evidencia | Requisitos del TFM, fuentes y etiquetas de evidencia resumidos en este README |
+| Entender el marco del TFM y sus entregables previstos | [Alcance y entregables previstos](#alcance-y-entregables-previstos); fuentes en [referencias verificadas](docs/planning/17-referencias-verificadas.md) |
 | Entender al usuario objetivo, el problema y los límites propuestos del producto | [Visión del producto](docs/planning/02-vision-producto.md) |
 | Consultar el alcance propuesto del MVP, las estimaciones y los puntos de decisión humana | [Backlog del MVP](docs/planning/13-mvp-backlog.md) |
 | Seguir el proceso propuesto de desarrollo asistido por IA y sus hitos | [Hoja de ruta de desarrollo](docs/planning/14-roadmap-desarrollo-ia.md) |
@@ -20,7 +20,7 @@ Para las propuestas técnicas detalladas, consulta [arquitectura](docs/planning/
 - **Fuente de decisiones vigente:** `docs/planning/16-decisiones-arquitectonicas.md`. Sus modificaciones explícitamente aprobadas prevalecen cuando entran en conflicto con propuestas anteriores.
 - **Estado de planificación:** la visión del producto, el backlog del MVP y la hoja de ruta siguen identificándose como pendientes de aprobación humana. Las modificaciones aprobadas dentro del backlog no aprueban todas las propuestas de esos documentos.
 - **Validación pendiente:** la investigación con usuarios, la revisión fiscal/legal, los casos de prueba fiscal, las pruebas técnicas y los criterios para producción siguen sujetos a las evidencias y aprobaciones indicadas en los documentos de planificación.
-- **Material histórico:** los documentos de análisis comparativo y debate conservan alternativas y su contexto; no son la fuente de decisiones vigente, salvo cuando un registro de decisiones los cite.
+- **Material histórico:** los documentos de análisis comparativo y debate están archivados en [`docs/planning/_archivo/`](docs/planning/_archivo/RECUPERACION.md). Las citas `debate/rN-*.md` y `v1-verificacion-*.md` de los documentos vigentes remiten a `docs/planning/_archivo/debate/`. Conservan alternativas y su contexto; no son la fuente de decisiones vigente, salvo cuando un registro de decisiones los cite.
 
 ## Alcance y entregables previstos
 
