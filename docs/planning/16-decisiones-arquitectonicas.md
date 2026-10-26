@@ -574,7 +574,7 @@
 - **Base R4:**
   - M1 ≈ 710 h probables ("M1-mínimo" ≈ 535 h);
   - M2 ≈ 167 h;
-  - total ≈ 875 h (585–1.335).
+  - total ≈ 875 h (585–1.335). *→ Superado: cifras vigentes en `13-mvp-backlog.md` §6 (probables: M1 773 h, M1-mínimo 626 h, M2 250 h).*
 - **Deltas de R5:**
   - motor fiscal +35–75 h;
   - `TaxFiling` y cierre de periodos +20–30 h;

@@ -153,7 +153,7 @@ La investigación de precios, reseñas independientes, uso del PDF de la app AEA
 |---|---|
 | Repositorio público | Sin secretos (escaneo en CI), *seeds* sintéticos y sin documentos reales. Licencia **[HUMANA]**. |
 | Despliegue funcionando | Entorno `demo` separado físicamente de producción, que nunca recibe datos reales. |
-| Usuario y contraseña de prueba | Cuenta de **solo lectura** con datos sintéticos, restaurada cada noche. Para probar las funciones, el botón "Probar la demo" crea un *tenant* efímero de 24 h con cuotas y limitación por IP. |
+| Usuario y contraseña de prueba | Cuenta de **solo lectura** con datos sintéticos, restaurada cada noche, con limitación por IP en el inicio de sesión. Sin *tenant* efímero por visitante (eliminado por E-03). |
 | Vídeo y *slides* | Grabados sobre `demo`. El OCR real solo se activa con una bandera durante la grabación, con cuota diaria. |
 | Fecha 20/07/2026 vencida | Se planifica por hitos M1 y M2 (ver `13-mvp-backlog.md`). **[HUMANA]**: confirmar con la escuela el plazo de corrección. |
 
@@ -161,8 +161,8 @@ La investigación de precios, reseñas independientes, uso del PDF de la app AEA
 
 | Hito | Contenido | Estimación probable |
 |---|---|---|
-| **M1 · Demo del TFM** | Funcionalidad del MVP con datos sintéticos, OCR simulado por defecto, sin MFA en la demo y sin AEAT | ≈824 h (versión "M1-mínimo": ≈680 h) |
-| **M2 · Puerta de producción** | RLS, MFA obligatoria, EIPD, consulta a la AEAT, casos firmados por un asesor, *benchmark* de OCR, "Disponible para ti" | ≈196 h |
+| **M1 · Demo del TFM** | Funcionalidad del MVP con datos sintéticos, OCR simulado por defecto, sin MFA en la demo y sin AEAT | ≈773 h (versión "M1-mínimo": ≈626 h) |
+| **M2 · Puerta de producción** | RLS, MFA obligatoria, EIPD, consulta a la AEAT, casos firmados por un asesor, *benchmark* de OCR, "Disponible para ti" | ≈250 h |
 | **Fase 2** | Emisión convergente (VERI*FACTU o su sucesor + UBL/SPFE), recepción UBL, perfiles exentos, banca | Sin estimación cerrada |
 
 El detalle está en `13-mvp-backlog.md` §6.

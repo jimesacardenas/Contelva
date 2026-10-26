@@ -354,7 +354,7 @@ Los textos de la interfaz deben ir **por modelo** y figurar en el glosario. «Co
 
 **Decisiones (ADR-012) [REC]:**
 - **Sin homologación** en el MVP: se reevalúa si hay demanda.
-- Se sube el **original sin compresión** (máximo 15 MB) a través de la API, con validación por *magic bytes*, límite de píxeles y antivirus **en M1**. Se guarda el original cifrado y de acceso restringido y un derivado sin EXIF para el OCR. El SHA-256 se calcula en el servidor.
+- Se sube el **original sin compresión** (máximo 15 MB) a través de la API, con validación por *magic bytes*, límite de píxeles y antivirus **en M2** (E-03). Se guarda el original cifrado y de acceso restringido y un derivado sin EXIF para el OCR. El SHA-256 se calcula en el servidor.
 - **Aviso** de conservar el papel: una explicación en el primer uso y después la línea fija «Guarda el ticket en papel: la foto es una copia», más los términos de uso.
 - **Afirmaciones prohibidas:** «tira tus tickets», «digitaliza y olvídate del papel» (§14).
 
@@ -394,7 +394,7 @@ El RRSIF exige además expresamente cumplir el RGPD y la LOPDGDD (RRSIF art. 7.a
 - **Dataset de evaluación:** tickets propios del equipo con consentimiento documentado, facturas de personas jurídicas y tickets sintéticos. Almacenamiento privado en la UE con borrado programado. Prohibido reutilizar datos de producción sin consentimiento específico.
 - **Auditoría** con referencias seudónimas (IDs, nombres de campo y *hash* con sal), sin valores personales en claro.
 - **Brechas:** notificación a la AEPD en 72 h (art. 33) y aviso al responsable sin dilación indebida (SUPUESTO; *runbook* en M2).
-- **Datos reales:** nunca fuera de producción; la demo es efímera y usa datos sintéticos (ADR-014, D-14 bis).
+- **Datos reales:** nunca fuera de producción; la demo usa solo una cuenta de solo lectura con datos sintéticos, restaurada cada noche (ADR-014, E-03).
 
 ### 12.5 Comunicaciones electrónicas y cookies (LSSI)
 

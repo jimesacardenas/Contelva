@@ -511,7 +511,7 @@ El *runbook* de restauración PITR incluye un paso obligatorio de *scrubbing*. A
   - *seed* determinista;
   - galería de documentos de ejemplo.
 - **Nunca datos reales fuera de producción** (ADR-009). La única excepción es `eval-pilot`, con consentimiento, aislado y fuera del repositorio.
-- **Demo** (ADR-014 bis):
+- **Demo** (ADR-014 bis, modificado por E-03):
   - ~~"Probar la demo" crea un **tenant efímero por visitante** (caduca a las 24 h) con datos sintéticos;~~ *→ Eliminado por E-03: la demo usa solo la cuenta de solo lectura.*
   - OCR simulado fijo, sin bandera de OCR real en el despliegue público (el vídeo se graba en local);
   - sin subida de ficheros propios: solo la galería de documentos de ejemplo sintéticos (R-03);

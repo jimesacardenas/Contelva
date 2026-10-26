@@ -257,7 +257,7 @@ Detalle de tablas y restricciones: `08-modelo-dominio-datos.md`.
 | Puerto | Adaptadores | Hito | Notas |
 |---|---|---|---|
 | `IDocumentStorage` | S3 compatible en la UE; disco local en desarrollo | M1 | Objeto escrito **antes** que la fila (clave = UUID); los objetos sin fila se limpian a las 24 h (R5 K-02). SSE con KMS del proveedor (ADR-012) |
-| `IMalwareScanner` | ClamAV en contenedor aparte (GPL, sin enlazado), *fail-closed* con *timeout* | **M1** (ADR-012) | Test EICAR |
+| `IMalwareScanner` | ClamAV en contenedor aparte (GPL, sin enlazado), *fail-closed* con *timeout* | **M2** (ADR-012, E-03) | Test EICAR |
 | `IDocumentDataExtractor` | `FakeDocumentDataExtractor` (M1/demo); proveedor elegido por benchmark en M2 (candidato Azure AI Document Intelligence en región UE frente a una alternativa europea) | M1 (Fake), M2 (real) | Un solo extractor en producción. Si el elegido es generativo, se aplican las defensas OWASP LLM desde la selección (R5 S-07) |
 | `IFiscalQrReader` | Lector local (ZXing.Net, Apache-2.0, licencia PENDIENTE de verificar) | M1 | El QR prevalece sobre el OCR en NIF, número, fecha y total |
 | `IEmailSender` | Proveedor transaccional | M1 | Solo plazos fiscales |
