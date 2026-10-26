@@ -1,0 +1,29 @@
+# Contelva
+
+Contelva es un concepto de producto en fase de planificación para ayudar a las personas autónomas en España a organizar sus registros empresariales y estimar sus reservas fiscales. Este repositorio contiene actualmente documentación de planificación y del proyecto, no una aplicación implementada. Las propuestas de producto, fiscales, de seguridad y técnicas no deben interpretarse como prueba de implementación ni de cumplimiento legal.
+
+## Cómo leer la documentación
+
+| Si quieres... | Empieza aquí |
+|---|---|
+| Entender el material de origen, los requisitos del TFM y las etiquetas de evidencia | Requisitos del TFM, fuentes y etiquetas de evidencia resumidos en este README |
+| Entender al usuario objetivo, el problema y los límites propuestos del producto | [Visión del producto](docs/planning/02-vision-producto.md) |
+| Consultar el alcance propuesto del MVP, las estimaciones y los puntos de decisión humana | [Backlog del MVP](docs/planning/13-mvp-backlog.md) |
+| Seguir el proceso propuesto de desarrollo asistido por IA y sus hitos | [Hoja de ruta de desarrollo](docs/planning/14-roadmap-desarrollo-ia.md) |
+| Encontrar el registro de decisiones arquitectónicas vigente y sus modificaciones aprobadas | [Decisiones arquitectónicas](docs/planning/16-decisiones-arquitectonicas.md) |
+
+Para las propuestas técnicas detalladas, consulta [arquitectura](docs/planning/06-arquitectura-propuesta.md), [modelo de dominio y datos](docs/planning/08-modelo-dominio-datos.md), [IA y OCR](docs/planning/11-ia-ocr-automatizacion.md) y [seguridad y pruebas](docs/planning/12-seguridad-y-pruebas.md). La procedencia de las decisiones vigentes se resume en [decisiones arquitectónicas](docs/planning/16-decisiones-arquitectonicas.md); las referencias verificadas se mantienen en [17](docs/planning/17-referencias-verificadas.md).
+
+## Cómo leer el estado del proyecto
+
+- **Fase actual:** planificación; aquí no se documenta ninguna implementación de la aplicación.
+- **Fuente de decisiones vigente:** `docs/planning/16-decisiones-arquitectonicas.md`. Sus modificaciones explícitamente aprobadas prevalecen cuando entran en conflicto con propuestas anteriores.
+- **Estado de planificación:** la visión del producto, el backlog del MVP y la hoja de ruta siguen identificándose como pendientes de aprobación humana. Las modificaciones aprobadas dentro del backlog no aprueban todas las propuestas de esos documentos.
+- **Validación pendiente:** la investigación con usuarios, la revisión fiscal/legal, los casos de prueba fiscal, las pruebas técnicas y los criterios para producción siguen sujetos a las evidencias y aprobaciones indicadas en los documentos de planificación.
+- **Material histórico:** los documentos de análisis comparativo y debate conservan alternativas y su contexto; no son la fuente de decisiones vigente, salvo cuando un registro de decisiones los cite.
+
+## Alcance y entregables previstos
+
+La planificación distingue entre la **demo M1 del TFM**, prevista con datos sintéticos y OCR simulado, y la **preparación para producción M2**, que es un criterio futuro e independiente previo al uso de datos reales. Son objetivos de planificación, no capacidades entregadas. El TFM prevé README completo, repositorio fuente, despliegue, diapositivas, vídeo explicativo y credenciales de prueba cuando corresponda; el [backlog del MVP](docs/planning/13-mvp-backlog.md) traduce esos entregables a planificación.
+
+Esta documentación no afirma que exista un despliegue, preparación para producción, cálculo fiscal ni cumplimiento normativo. Las instrucciones de despliegue y los detalles de implementación solo deben añadirse cuando su alcance y evidencia estén establecidos.
