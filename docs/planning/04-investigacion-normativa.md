@@ -188,7 +188,7 @@ FAQ de *hash*: https://sede.agenciatributaria.gob.es/Sede/iva/sistemas-informati
 |---|---|---|
 | **Proveedor en criterio de caja** (RECC) | Deducción **proporcional a lo pagado** en cada pago, con fecha límite el 31/12 del año siguiente si no se paga | VERIFICADO (régimen): https://sede.agenciatributaria.gob.es/Sede/iva/regimenes-tributacion-iva/criterio-caja/contenido-regimen.html ; PLAUSIBLE (pagos parciales, A-16; LIVA art. 163 terdecies) |
 | **Inversión del sujeto pasivo recibida** (servicios de la UE sin IVA) | Se autoliquida y se deduce × `deductiblePct`. **Solo es neutra si el gasto es 100 % deducible** (A-22). Aviso de las obligaciones de ROI y del modelo 349 | SUPUESTO (LIVA arts. 69 y 84); números de casilla PENDIENTES |
-| Inversión del sujeto pasivo de proveedores **no UE** (SaaS de EE. UU.) | **Sin resolver en R5.** Ver las observaciones archivadas en `_archivo/restos-debate.md` | PLAUSIBLE (A-22) |
+| Inversión del sujeto pasivo de proveedores **no UE** (SaaS de EE. UU.) | **Resuelto por R-10 y E-05** (`16`): en M1-mínimo se bloquea con explicación; en M1 completo se admite con gasto 100 % afecto como caso *golden* pendiente de firma | PLAUSIBLE (A-22) |
 | Ticket sin NIF del titular | IVA deducible 0 %; en el IRPF se admite por defecto si está afecto (PENDIENTE del asesor) | VERIFICADO (art. 7.2 RD 1619/2012) |
 | IGIC, IPSI o recargo de equivalencia en documentos recibidos | No deducibles en el 303; coste en el IRPF | SUPUESTO / PLAUSIBLE |
 

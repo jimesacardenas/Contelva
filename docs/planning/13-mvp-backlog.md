@@ -161,7 +161,7 @@ Como autónomo quiero registrar una factura que emití en otro programa para que
 
 **US-09 · Invoicing · M1-mín (OCR del desglose: M1.5) · US-08, US-26**
 Como autónomo quiero subir el PDF de mi factura y que se rellene solo.
-- Dado un PDF con QR VERI*FACTU, cuando se procesa, entonces NIF, número, fecha y `qrTotal` se rellenan con origen `FiscalQr`, y `qrTotal` **no** se valida contra `payableTotal` (FL-A-20, PLAUSIBLE).
+- Dado un PDF con QR VERI*FACTU, cuando se procesa, entonces NIF, número, fecha y `qrTotal` se rellenan con origen `FiscalQr`, y `qrTotal` **no** se valida contra `payableTotal` (FL-A-20, VERIFICADO).
 - Dado un PDF sin QR, cuando se procesa, entonces se ofrece la entrada manual con el PDF adjunto como prueba.
 
 **US-10 · Invoicing · M1-mín · US-08**

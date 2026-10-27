@@ -286,7 +286,7 @@ flowchart TD
   - El número lo escribe el usuario **libremente**: Contelva nunca lo sugiere ni lo autoincrementa.
   - Contelva **no genera ningún PDF de factura**.
   - Ingresos muestra siempre «Contelva no emite facturas en esta versión».
-- QR y retención: según fuentes secundarias, el total del QR VERI*FACTU no descuenta la retención (PLAUSIBLE, `r5-auditoria-fiscal-legal.md` A-20). La UI lo muestra como «Total factura 1.210,00 €» y a continuación «Retención −150,00 € · Recibirás 1.060,00 €». La validación de coherencia compara el total con base + cuota, **no** con el líquido.
+- QR y retención: el total del QR VERI*FACTU no descuenta la retención (A-20, VERIFICADO en las FAQ de la AEAT; ver `17-referencias-verificadas.md`). La UI lo muestra como «Total factura 1.210,00 €» y a continuación «Retención −150,00 € · Recibirás 1.060,00 €». La validación de coherencia compara el total con base + cuota, **no** con el líquido.
 - Corrección (ADR-003):
   - Periodo abierto: «Corregir datos copiados» crea una **revisión nueva** con motivo obligatorio. La anterior se conserva y aparece en Actividad.
   - Periodo cerrado: solo «Registrar rectificativa» (por diferencias o por sustitución) o «Registrar anulación».

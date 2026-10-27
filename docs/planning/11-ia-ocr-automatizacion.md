@@ -241,7 +241,7 @@ Todas son propiedad de `Taxation`, salvo `TaxId`, que está en el SharedKernel. 
 | `accrualDate` | Por defecto, `operationDate` si se extrae; si no, `issueDate`. Editable. El trimestre se asigna por devengo (PLAUSIBLE, pendiente de asesor). | D-05 bis |
 | `paymentMethod` | Entrada para la regla de manutención (pago por medios electrónicos). | Fiscal F-IRPF-09 |
 | QR frente a OCR | Prevalece el QR. Una discrepancia se registra como error del extractor para la evaluación, y el campo del proveedor nunca se muestra como "alta confianza". | [REC], auditoría S-07 |
-| `qrTotal` frente a `payableTotal` | Son campos **distintos**. Según fuentes secundarias, el importe del QR VERI*FACTU no descuenta la retención del IRPF (PLAUSIBLE). El líquido a cobrar se calcula a partir de las bases, las cuotas y la retención. | Auditoría fiscal-legal A-20 |
+| `qrTotal` frente a `payableTotal` | Son campos **distintos**. El importe del QR VERI*FACTU no descuenta la retención del IRPF (A-20, VERIFICADO en las FAQ de la AEAT; ver `17-referencias-verificadas.md`). El líquido a cobrar se calcula a partir de las bases, las cuotas y la retención. | Auditoría fiscal-legal A-20 |
 
 ### 6.1 Duplicados (D-12 bis)
 | Caso | Clave | Efecto |
