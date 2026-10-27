@@ -312,7 +312,7 @@ Incluye las PLAUSIBLES de `r5-resolucion-coordinador.md` §3 que no se han resue
 
 | # | Afirmación | Dónde | Quién o cómo se resuelve | Bloquea |
 |---|---|---|---|---|
-| P-01 | La fecha de devengo por defecto en servicios. La AEAT sitúa el devengo en la prestación; queda por definir el valor por defecto del sistema (ver la observación 1). | D-05 bis, AudFL A-09 | **Resuelta por R-08:** fecha de la operación si consta; si no, la de expedición, con aviso | — |
+| P-01 | La fecha de devengo por defecto en servicios. La AEAT sitúa el devengo en la prestación; queda por definir el valor por defecto del sistema (ver la observación 1 en `_archivo/restos-debate.md`). | D-05 bis, AudFL A-09 | **Resuelta por R-08:** fecha de la operación si consta; si no, la de expedición, con aviso | — |
 | P-02 | IGIC e IPSI soportados como coste en el IRPF y no deducibles en el 303. | r3-fiscal §2.3, r5 §3 | Asesor | M2 |
 | P-03 | Especificación técnica de VERI*FACTU: anexo 2.3 de la Orden HAC/1177/2024 y documento de validaciones (tolerancias de cuota). | r5 §3, O-legal-2 | Legal, antes de la fase 2 | Fase 2 |
 | P-04 | Antiforgery automático en Minimal APIs. Microsoft Learn exige metadatos; falta confirmar el comportamiento con formularios y JSON. | r5 I-01 | **Resuelta por R-04:** filtro antiforgery explícito obligatorio | — |
@@ -337,16 +337,3 @@ Incluye las PLAUSIBLES de `r5-resolucion-coordinador.md` §3 que no se han resue
 | P-23 | Cobros parciales, abonos y devoluciones a clientes. | AudFL A-23 | Diseño (Arquitectura) más asesor | M1 (diseño) |
 | P-24 | Versionado de las reglas por alcance (ejercicio, periodo o fecha de la operación) y prórrogas territoriales de plazos. | AudFL A-19 | Arquitectura y Fiscal | M1 (diseño) |
 | P-25 | Restantes PLAUSIBLES técnicas de AudT: A-08, A-09, A-14, A-16, S-02, S-04 a S-07, K-01, K-02, E-02, P-01 y P-02. | r5-auditoria-tecnica | Spikes y pruebas (ver `12-seguridad-y-pruebas.md`) | Según cada hallazgo |
-
----
-
-## Observaciones para el coordinador
-
-1. **D-05 bis, fecha de devengo por defecto.** D-05 bis toma como valor por defecto de `accrualDate` la fecha de expedición. El manual de IVA 2025 de la AEAT (VERIFICADO hoy) dice que el IVA de un servicio se devenga **cuando se presta**, y que la factura a un empresario puede expedirse hasta el día 15 o 16 del mes siguiente, declarándose el IVA en el periodo de devengo.
-   - Ejemplo: un servicio prestado el 28/09 y facturado el 10/10 asignaría el IVA al 4T cuando corresponde al 3T.
-   - Propuesta: usar como valor por defecto `operationDate` cuando exista, y avisar si la expedición cae en el mes siguiente al cierre de un trimestre.
-   - No lo corrijo en silencio: es una decisión del ADR-005. *→ Resuelta por R-08.*
-2. **D-03 bis, punto 5.** La autoliquidación rectificativa como vía general está verificada para el **303**. D-03 bis la extiende a todos los modelos («reabrir un periodo»). Para el 130 y el 115 no está verificado (P-17). *→ Resuelta por R-09: corrección por modelo; el 115 sigue PENDIENTE del asesor.*
-3. **A-20 resuelto.** El total del QR y del registro VERI*FACTU no descuenta la retención (VERIFICADO). El validador de documentos registrados (r3-fiscal §2.3) debe comparar el total del QR con `Σ bases + Σ cuotas`, no con el líquido. Afecta a `11-ia-ocr-automatizacion.md` y `12-seguridad-y-pruebas.md`.
-4. **Legal R1, F2.** Decía «4 días **hábiles**». El RD 238/2026 dice 4 días **naturales**, sin contar sábados, domingos ni festivos nacionales. En la práctica el resultado es parecido, pero el texto de `04-investigacion-normativa.md` debe usar la redacción literal.
-5. **Contradicción resuelta.** Las fechas de convalidación del RDL 15/2025 que daban Legal (11/12/2025) y Producto (16/12/2025) son las dos correctas: la primera es la votación y la segunda, la publicación.

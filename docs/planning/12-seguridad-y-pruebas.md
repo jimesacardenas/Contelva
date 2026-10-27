@@ -357,7 +357,7 @@ Fuentes: `r3-fiscal.md` §2.10, con las correcciones de `r5-resolucion-coordinad
 | **Bloqueos del alta** | FIS-TC-17 (emisión a la UE), 18 (exenta), **19 ampliado** (módulos, recargo de equivalencia, Canarias, prorrata, **casilla 16 por vivienda** y **criterio de cobros y pagos del IRPF**: FL-A28), 22 (moneda extranjera), 23 (borrado dentro de plazo) | Un perfil no soportado se bloquea; nunca se calcula en silencio |
 | **Fase 2** (`phase2`, informativos) | Versión de emisión de TC-01 a TC-05b y TC-13 | — |
 
-Los IDs FIS-TC-42 a FIS-TC-49 son una **propuesta de numeración** de este documento (ver la observación O-4).
+Los IDs FIS-TC-42 a FIS-TC-49 son una **propuesta de numeración** de este documento (ver la observación O-4 en `_archivo/restos-debate.md`).
 
 ### 6.3 Fuentes de los casos
 
@@ -681,15 +681,3 @@ Una tarea está **Done** solo con evidencia en el PR de cada punto aplicable:
     - aprobación humana por CODEOWNERS en las rutas críticas;
     - **el agente autor no aprueba** [PM].
 15. **Documentación:** README, ADR o el entregable correspondiente actualizados si cambia el comportamiento visible o la operación.
-
----
-
-## 15. Observaciones para el coordinador
-
-- **O-1 · HEIC en la lista cerrada (ADR-012 bis).** La resolución admite "JPEG, PNG, HEIC, PDF". La auditoría técnica (T-S02, T-L01) advierte de que decodificar HEIC en .NET exige libheif o Magick.NET, con complejidad de licencias (LGPL) y de patentes HEVC, y propone excluirlo y que el *front* lo convierta. Propongo marcar HEIC como PENDIENTE de un spike de licencia antes de E0, o pedir JPEG en `accept`. Aquí no lo he corregido. *→ Resuelta por R-01: HEIC excluido en M1 (solo JPEG, PNG y PDF); conversión en servidor pendiente de spike antes de M2.*
-- **O-2 · Antivirus en M1 y coste del hosting.** *→ Resuelta por E-03: antivirus en M2.* ADR-012 bis lo fija en M1, cosa que respeto. T-S02 estima que ClamAV necesita entre 1 y 3 GB de RAM (PLAUSIBLE). Conviene reflejarlo en el coste de infraestructura de `13-mvp-backlog.md` / `02-vision-producto.md`.
-- **O-3 · URL prefirmadas de descarga.** I-01 las mantiene "solo para descarga, de corta duración", y T-S04 recomienda la descarga por la API. He puesto como control un TTL corto y que nunca se usen para el original. Sugiero que ADR-012 decida explícitamente entre las dos opciones. *→ Resuelta por R-02: URL prefirmadas descartadas; descarga solo por la API.*
-- **O-4 · Numeración de casos nuevos.** He asignado FIS-TC-42 a FIS-TC-48, además de 13S y 13RR, a los casos derivados de hallazgos que no tenían ID (FL-A20, FL-A22, FL-A23, FL-A21, FL-A17, T-A10, FL-A06). `17-referencias-verificadas.md` y `13-mvp-backlog.md` deben usar los mismos.
-- **O-5 · "Disponible" en los casos TC-25…TC-31.** Con ADR-006 bis, el "Disponible" pasa a M2. En M1 esos casos validan `reservas` y "Cobrado neto"; los valores de "Disponible" quedan marcados `milestone: M2`.
-- **O-6 · TC-28.** Con ADR-006 bis, lo declarado se muestra como "pendiente de pago" hasta su cargo. He añadido esa aserción al caso; Fiscal debe confirmar el importe que aparece en "pendiente de pago" (300).
-- **O-7 · Bloqueo por periodo frente a presentación por modelo.** ADR-003 bis usa `pg_advisory_xact_lock(tenant, period)`, mientras que la presentación es por modelo (FL-A06). Un bloqueo por periodo, común a todos los modelos, es correcto y más simple. Lo dejo así; solo hay que hacerlo explícito en ADR-003.

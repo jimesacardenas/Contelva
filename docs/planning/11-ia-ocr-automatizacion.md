@@ -193,7 +193,7 @@ sequenceDiagram
 | Original | **Sin compresión en el cliente.** Límite de 15 MB. |
 | Bomba de descompresión | Se leen las dimensiones de la cabecera antes de decodificar. Límite de megapíxeles (propuesta: 50 MP) y de páginas de PDF (propuesta: 10). El derivado se genera en el *worker* con límites de memoria y tiempo. |
 | PDF activo | Rechazo de PDF con `/JavaScript`, `/OpenAction`, `/EmbeddedFiles` o `/Launch` (PdfPig, Apache-2.0, según la auditoría; licencia PENDIENTE de verificar). **iText está prohibido** (AGPL). |
-| Antivirus | **En M2** (E-03): ClamAV como contenedor aparte, con *timeout* y *fail-closed*. Ver la observación 2 sobre memoria. |
+| Antivirus | **En M2** (E-03): ClamAV como contenedor aparte, con *timeout* y *fail-closed*. Ver la observación 2 sobre memoria en `_archivo/restos-debate.md`. |
 | Integridad | SHA-256 calculado en el servidor sobre el original. El hash del cliente, si existe, solo sirve para avisar pronto. |
 | Cifrado | Cifrado del lado del servidor con claves del KMS del proveedor y *envelope encryption*. La aplicación no gestiona claves. ADR obligatorio antes de M1. |
 | Almacenamiento | `original/`: acceso restringido, nunca enviado a terceros. `derived/`: JPEG con lado largo de 2.400 px y sin EXIF/GPS; es lo que se envía al extractor y lo que se muestra. La calidad JPEG se fija en el benchmark (0,85 frente a 0,92). Los PDF nativos se envían sin recodificar. |
@@ -478,13 +478,3 @@ Con 1.000 usuarios, la extracción es la partida variable dominante. Hay que lim
 | Normativa (VERI*FACTU, RD 1619/2012, Orden EHA/962/2007, RGPD/EIPD) | `04-investigacion-normativa.md` |
 | ADR-001, 004, 005, 008, 009, 010, 011, 012, 013, 014, 015 | `16-decisiones-arquitectonicas.md` |
 | URL citadas | `17-referencias-verificadas.md` |
-
----
-
-## 16. Observaciones para el coordinador
-
-1. **HEIC en la lista cerrada (D-12 bis) frente a la auditoría técnica S-02.** r5 admite HEIC, pero decodificarlo en .NET exige libheif o Magick.NET (LGPL y patentes HEVC; auditoría S-02 y dependencias). Generar el derivado sin EXIF obliga a decodificar. Azure DI acepta HEIF directamente (VERIFICADO: https://learn.microsoft.com/en-us/azure/ai-services/document-intelligence/concept-receipt), pero entonces el GPS llegaría al proveedor. Propuesta: mantener HEIC en la API solo si un spike confirma una biblioteca de licencia compatible; si no, `accept="image/jpeg,image/png,application/pdf"` en el front (iOS convierte al compartir), como propone la auditoría. No lo he cambiado en el documento. *→ Resuelta por R-01: HEIC excluido en M1; aplicado en §0 y §5.3.*
-2. **Antivirus en M1** (r5) frente a la auditoría (M2, por 1–3 GB de RAM de ClamAV en un hosting barato). Lo he aplicado en M1 tal como dice r5. Señalo que con la demo sin OCR real y con tenant efímero, el beneficio en M1 es bajo y el coste de infraestructura, real. Conviene confirmar el tamaño del servidor de demo. *→ Resuelta por E-03: antivirus en M2 y tenant efímero eliminado.*
-3. **URL prefirmadas de descarga** (r5 I-01) frente a la auditoría S-04, que recomienda descargar por la API (`GET /documents/{id}/content`): una URL prefirmada es un token *bearer* que sobrevive a la revocación de la sesión. He aplicado r5 con "corta duración". Recomiendo valorar la descarga por la API (TTL ≤ 60 s si se mantiene la prefirmada, y nunca para el original). *→ Resuelta por R-02: URL prefirmadas descartadas; descarga solo por la API.*
-4. **Extractor generativo:** D-12 dice "LLM solo en benchmark offline", pero el candidato europeo obligatorio (Mistral OCR con anotaciones) es generativo. He incorporado la corrección de la auditoría S-07: las defensas OWASP LLM se exigen en la puerta de selección. Conviene recogerlo en el ADR-012.
-5. **Vídeo del TFM con OCR real:** D-14 bis fija el OCR simulado en la demo. Si se quiere mostrar extracción real en el vídeo [TFM], debe grabarse en local o en el entorno de evaluación, nunca activando OCR real en el despliegue público.

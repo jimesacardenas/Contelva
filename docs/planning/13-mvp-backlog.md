@@ -467,7 +467,7 @@ graph LR
 | Demo efímera *(→ revertido por E-03, §5.1)* | +15 | +18 | +20 | E11 |
 | "Disponible para ti" pasa a M2 | −15 | −17 | −20 | E8 (y se suma en M2) |
 
-- **Delta propio [REC]** (ver "Observaciones"): E5a +10/+15/+20 por la deduplicación normalizada, las rectificativas por sustitución y la separación `qrTotal`/`payableTotal` (FL-A-25 lo estima en +20–40).
+- **Delta propio [REC]** (ver "Observaciones" en `_archivo/restos-debate.md`): E5a +10/+15/+20 por la deduplicación normalizada, las rectificativas por sustitución y la separación `qrTotal`/`payableTotal` (FL-A-25 lo estima en +20–40).
 - No se incluyen vacaciones, aprendizaje inicial de Angular 22 / .NET 10 si no se dominan, ni la espera de terceros.
 
 ### 5.1 Deltas de las enmiendas aprobadas (2026-10-23)
@@ -678,15 +678,3 @@ En M1 (TFM) las métricas se miden **cualitativamente** con 5–10 usuarios sobr
 | Retrabajo por código de agentes sin revisar | +10–30 % | PR rechazados | DoD de `12-seguridad-y-pruebas.md`; CODEOWNERS |
 | Ruptura con Angular 23 (prevista hacia junio de 2027) o con dependencias | +10–20 h | *Changelog* | Reservar capacidad de actualización (`14-roadmap-desarrollo-ia.md`) |
 | La app de la AEAT no permite descargar el PDF | El flujo PDF + QR pierde valor para ese origen | Prueba manual (PENDIENTE, `03` §5) | Registro manual; CSV o UBL desde otros sistemas |
-
----
-
-## Observaciones para el coordinador
-
-1. **Delta de E5a no incluido en `r5` §4.** FL-A-25 estima E5a en 70–90 h por la cadena de rectificativas, la deduplicación normalizada y el QR. `r5` §4 no lo recoge. He aplicado un delta propio menor (+10/+15/+20) porque el QR y el OCR ya estaban en mi estimación de R3. Pido validarlo.
-2. *→ Resuelta por E-05.* **ISP de proveedores de fuera de la UE (FL-A-22).** `r5` D-04 mantiene "proveedores UE" y no resuelve los SaaS estadounidenses en USD, que son habituales en P1. En el backlog quedan **bloqueados con explicación** en M1 (US-18) y como Should en M2. Requiere decisión.
-3. **Bloqueos de FL-A-28/29** (casilla 16, criterio de cobros y pagos, regla del 70 % en el inicio): no figuran en D-04 de `r4` ni de `r5`. Los incorporo como criterios de US-02 y US-03 según `r5` §2 (hallazgos medios y bajos al backlog). Conviene recogerlos en ADR-004.
-4. **M1-mín recorta funciones que D-04 incluye** (ED simplificada, ISP recibida, RECC del proveedor, 115). Es un recorte por fases, siempre con bloqueo explícito, propuesto en FL §4. Requiere aprobación **[HUMANA]** porque altera el perfil de ADR-004 durante M1-mín.
-5. **Recorte de FL §4 no aplicado:** "anular y volver a registrar en lugar de revisiones". Contradice `r5` D-03 bis (revisión nueva con motivo), así que no lo aplico.
-6. **Nombre del concepto:** uso `TaxFiling` (`r5`). La auditoría usa `FiledReturn`; conviene unificarlo en `08-modelo-dominio-datos.md`.
-7. *→ Resuelta por E-08: 15 h/semana y objetivo "ambos, por fases" (§6.5).* **Plazo:** con cualquier capacidad realista, M1 completo supera los 6 meses. Recomiendo que la decisión humana sobre las horas por semana y el corte (M1-mín o M1) preceda a cualquier implementación.

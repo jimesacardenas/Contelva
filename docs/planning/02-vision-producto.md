@@ -200,8 +200,3 @@ El aplazamiento de VERI*FACTU a 2028 es solo un anuncio de Hacienda (05/10/2026)
 6. Entrevistas de validación antes de cerrar el backlog.
 7. Licencia del repositorio público.
 8. Roadmap de emisión para 2028: propia o mediante proveedor.
-
-## Observaciones para el coordinador
-
-- `r5` D-04 mantiene la inversión del sujeto pasivo solo para proveedores **de la UE**. La auditoría A-22 señala que los SaaS de EE. UU. que facturan sin IVA son habituales en el segmento y no están resueltos. En este documento y en `13` quedan **bloqueados con explicación** en M1 (bloquear es seguro) y con una historia en M2. Pido confirmar.
-- La auditoría A-07 propone que el saldo caduque a los 14 y 31 días; `r5` D-06 bis fija el aviso a los 7 días. Aplico `r5`.

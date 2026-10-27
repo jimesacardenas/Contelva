@@ -616,13 +616,3 @@ Reglas:
 | 4 | Dónde se pide el % del colchón para la Renta (en contexto o en el onboarding) | En contexto | [HUMANA] |
 | 5 | Riesgo: el usuario confirma el OCR sin leerlo | Resaltar solo lo dudoso, no mostrar como «alta confianza» lo que contradice el QR o la aritmética, y medir la tasa de correcciones | [REC] |
 | 6 | Riesgo: tomar una estimación por un importe oficial | «Estimado» en todas las cifras, versión de reglas, textos prohibidos (este documento §7.3) | [REC] |
-
----
-
-## 13. Observaciones para el coordinador
-
-1. **Número de preguntas de UX.** El encargo que recibió el agente UX enumeraba 9 preguntas, no 10, porque juntaba «móvil» y «desktop» en la 7.ª. Se separan en las preguntas 7 y 8, y la de «registrar presentación y aviso de diferencias» se mantiene como pregunta extra para cubrir D-03 bis.
-2. **Hueco en D-03 bis y D-06 bis.** «Impuestos a apartar» solo suma periodos **no bloqueados ni declarados**, y el periodo se bloquea al vencer el plazo. Si el usuario **no presentó** el modelo y responde «Aún no» en la bandeja, la deuda desaparecería de la cifra principal justo cuando es más urgente (plazo vencido, posibles recargos). Propuesta: un periodo bloqueado y sin presentación registrada sigue sumando, como «Fuera de plazo», hasta que se registre la presentación. Necesita la confirmación de Fiscal y un caso golden. *→ Resuelta por R-06: sigue sumando como «Fuera de plazo – pendiente de registrar» (caso FIS-TC-49 en `12`).*
-3. **Definición de «Cobrado neto del trimestre».** `r5-auditoria-fiscal-legal.md` señala que en R3 esta cifra restaba las reservas y mezclaba un saldo con un flujo. En este documento se define como **cobros − pagos registrados del trimestre, sin restar impuestos**. Debe coincidir con la fórmula de `08-modelo-dominio-datos.md` y con los casos de `12-seguridad-y-pruebas.md`.
-4. **CAPTCHA en la demo efímera** (D-14 bis). Si se usa un CAPTCHA, debe cumplir WCAG 3.3.8 (sin pruebas cognitivas). Se recomienda limitar por IP más una cuota, o usar un CAPTCHA sin interacción, en lugar de reconocimiento de imágenes. *→ Resuelta por R-07: CAPTCHA de terceros descartado; limitación por IP (`AddRateLimiter`) y cuotas por tenant efímero. → E-03: tenant efímero eliminado; queda la limitación por IP.*
-5. **Inversión del sujeto pasivo de proveedores de fuera de la UE** (A-22). r5 no la resuelve en sus decisiones. La UI necesita saber si se bloquea o se admite en EUR para escribir el mensaje del alta y de la revisión. *→ Resuelta por R-10: bloqueada con explicación hasta M2.*

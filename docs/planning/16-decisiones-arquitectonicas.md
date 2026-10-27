@@ -130,7 +130,7 @@
 - +20–30 h de estimación.
 - Un PBT nuevo: para todo periodo bloqueado, recálculo = `TaxFiling` salvo los ajustes marcados.
 - Una tarea de bandeja "Registra lo que presentaste".
-- Ver la observación 6 sobre periodos bloqueados sin `TaxFiling`.
+- Ver la observación 6 sobre periodos bloqueados sin `TaxFiling` en `_archivo/restos-debate.md`.
 
 **Decisión humana requerida.** Aprobar el modelo. El asesor valida el tratamiento de los documentos tardíos y el término "autoliquidación rectificativa".
 
@@ -331,7 +331,7 @@
 
 **Consecuencias.**
 - Los trabajos entre tenants se ejecutan con un rol técnico explícito y auditado.
-- Ver la observación 3 sobre la demo.
+- Ver la observación 3 sobre la demo en `_archivo/restos-debate.md`.
 
 **Decisión humana requerida.** Aprobar el diferimiento condicionado y la regla "nunca datos reales sin RLS".
 
@@ -423,7 +423,7 @@
 - Conservar 10 años todo.
 
 **Consecuencias.**
-- El trigger de purga necesita una segunda condición de baja (observación 5).
+- El trigger de purga necesita una segunda condición de baja (observación 5, en `_archivo/restos-debate.md`).
 - `document_retention` por documento.
 - Test `ListObjectVersions` = 0 tras la purga.
 
@@ -440,7 +440,7 @@
 **Decisión** (D-12 + D-12 bis + I-01).
 - **Subida:**
   - **original** sin compresión en el cliente, **multipart a través de la API**, 15 MB;
-  - lista cerrada (JPEG, PNG, HEIC y PDF según R5; ver la observación 1); *→ Superado por R-01 (ver resolución al final).*
+  - lista cerrada (JPEG, PNG, HEIC y PDF según R5; ver la observación 1 en `_archivo/restos-debate.md`); *→ Superado por R-01 (ver resolución al final).*
   - *magic bytes*, límite de píxeles descomprimidos y de páginas antes de decodificar;
   - procesamiento en un trabajo con límites de memoria y tiempo;
   - PDF sin ejecución de JavaScript (PdfPig, Apache-2.0; iText, AGPL, prohibido);
@@ -448,7 +448,7 @@
   - SHA-256 en el servidor.
 - **Original** con acceso restringido. **Derivado** sin EXIF para el OCR y la vista previa. El objeto se escribe antes que la fila.
 - **Cifrado:** del lado del servidor con claves gestionadas por el KMS del proveedor y *envelope encryption* del propio proveedor. **La aplicación no gestiona claves.** Copia del material de claves según el proveedor. Este ADR debe completarse con el proveedor concreto **antes de M1**. *→ Modificado por E-03: el ADR de KMS pasa a M2 (ver enmiendas al final).*
-- **Descarga:** URL prefirmadas solo para descarga, de corta duración (I-01). Ver la observación 2. *→ Superado por R-02 (ver resolución al final).*
+- **Descarga:** URL prefirmadas solo para descarga, de corta duración (I-01). Ver la observación 2 en `_archivo/restos-debate.md`. *→ Superado por R-02 (ver resolución al final).*
 - **Duplicados:**
   - facturas registradas: número normalizado + NIF del emisor + ejercicio → **bloqueo**, con la opción "es otra factura";
   - gastos: hash exacto → bloqueo; coincidencia semántica (NIF + número + total, o NIF + fecha + total) → **aviso** antes de confirmar;
@@ -500,7 +500,7 @@
 - SSR: CSP y servidor Node.
 - Karma: deprecado.
 
-**Consecuencias.** E0-FE de 50/70/100 h (Frontend R3). Los agentes no deben implementar la cola offline ni la idempotencia en IndexedDB que mencionan algunos textos de R3 (ver las enmiendas).
+**Consecuencias.** E0-FE de 50/70/100 h (Frontend R3). Los agentes no deben implementar la cola offline ni la idempotencia en IndexedDB que mencionan algunos textos de R3 (ver las enmiendas a textos de R3 en `_archivo/restos-debate.md`).
 
 **Decisión humana requerida.** No.
 
@@ -523,11 +523,11 @@
   - `HeaderName = X-XSRF-TOKEN`;
   - cookie renovada tras el login;
   - `Content-Type: application/json` exigido.
-  - El antiforgery automático de Minimal APIs solo cubre formularios (R5 S-03 con fuente https://learn.microsoft.com/en-us/aspnet/core/security/anti-request-forgery?view=aspnetcore-10.0; ver la observación 4).
+  - El antiforgery automático de Minimal APIs solo cubre formularios (R5 S-03 con fuente https://learn.microsoft.com/en-us/aspnet/core/security/anti-request-forgery?view=aspnetcore-10.0; ver la observación 4 en `_archivo/restos-debate.md`).
 - **Demo pública:**
   - **sin cuenta compartida**: el botón "Probar la demo" crea un **tenant efímero por visitante** con datos sintéticos (caduca a las 24 h); *→ Modificado por E-03: tenant efímero eliminado; la demo usa solo la cuenta de solo lectura, restaurada cada noche (ver enmiendas al final).*
   - OCR simulado;
-  - cuotas estrictas (documentos, tamaño, peticiones) y limitación por IP o CAPTCHA en la creación (ver la observación 7); *→ Superado por R-07 (ver resolución al final).*
+  - cuotas estrictas (documentos, tamaño, peticiones) y limitación por IP o CAPTCHA en la creación (ver la observación 7 en `_archivo/restos-debate.md`); *→ Superado por R-07 (ver resolución al final).*
   - las credenciales del TFM corresponden a una cuenta de **solo lectura** con datos sintéticos, restaurada cada noche, sin mutaciones de cuenta;
   - entorno demo **físicamente separado** de producción.
 
@@ -594,58 +594,9 @@
 
 ---
 
-## Enmiendas a textos de R3 (superados por estos ADR)
-
-Los agentes programadores **no** deben implementar los textos de la columna "Superado".
-
-| Documento y sección | Superado | Vigente |
-|---|---|---|
-| `r3-arquitectura-dotnet.md` §2.10 | Cookie `SameSite=Strict` | `Lax` + antiforgery explícito (ADR-014) |
-| `r3-arquitectura-dotnet.md` §2.10, O-ia-ocr-9 | PUT prefirmado + `CompleteUpload` | Multipart por la API (ADR-012) |
-| `r3-arquitectura-dotnet.md` §2.10, §2.13 | Antivirus en M2 | Antivirus en M1 (ADR-012) *→ revertido por E-03: antivirus en M2* |
-| `r3-arquitectura-dotnet.md` §2.10 | MFA opcional en la cuenta demo | Tenant efímero + cuenta de solo lectura (ADR-014) *→ E-03: solo la cuenta de solo lectura; tenant efímero eliminado* |
-| `r3-arquitectura-dotnet.md` §2.4, §2.7 | `TaxPeriod` Open→Filed por marca manual; *snapshot* al presentar | `TaxFiling` + cierre automático + bloqueos de periodo (ADR-003) |
-| `r3-arquitectura-dotnet.md` §2.6, §2.10 | `xmin` como ETag de documentos fiscales | ETag = `revision_no` (ADR-010) |
-| `r3-arquitectura-dotnet.md` O-qa-1 | `ReceivableAccount` con `FOR UPDATE` y comprobación síncrona sin bloqueo compartido | `pg_advisory_xact_lock(doc)` en cobro y revisión (ADR-010) |
-| `r3-arquitectura-dotnet.md` §2.6 | Trigger "sin excepciones"; IP con plazo corto en la cadena | Excepción del rol de purga; `security_events` fuera de la cadena (ADR-010) |
-| `r3-arquitectura-dotnet.md` O-legal-8 | `UNIQUE (tenant_id, external_number)` | `active_invoice_numbers` con ejercicio, liberable al anular (ADR-003, ADR-012) |
-| `r3-arquitectura-dotnet.md` §2.7 | "Insertada en la misma transacción" sin mecanismo | Unidad de trabajo por petición (ADR-010) |
-| `r3-arquitectura-dotnet.md` §2.9; `r3-fiscal.md` §2.9 | Al darse de baja: bloqueo hasta `retainUntil` | Exportación, gracia, devolución y supresión (ADR-011) |
-| `r3-qa-fiabilidad.md` §2.7 | `ReceivableAccount` alimentada por el inbox; consumidores de outbox/inbox; `Idempotency-Key` persistida en IndexedDB | Sin inbox ni outbox; sin IndexedDB (ADR-008, ADR-013) |
-| `r3-frontend-angular.md` §2.7 | "Crear proforma, solo si se aprueba" | Proformas fuera de M1 (ADR-002) |
-| `r3-frontend-angular.md` §2.3, §2.6 | `isStale` en las cifras | Solo `calculatedAt` (cálculo bajo demanda, ADR-007) |
-| `r3-fiscal.md` §2.6 | `noPresentados` = no marcados manualmente; Disponible en M1 | Periodos abiertos y no declarados; Disponible en M2 (ADR-005, ADR-006) |
-| `r4-seleccion-coordinador.md` D-03, D-06, D-11, D-14 | Versiones originales | Versiones "bis" de R5 |
-
----
-
-## Observaciones para el coordinador
-
-Errores o tensiones detectados en R4/R5. **No los he corregido en silencio.** Se aplica el texto de R5 salvo que el coordinador decida otra cosa.
-
-1. **HEIC en la lista cerrada (D-12 bis) frente a R5 S-02.** *→ Resuelta por R-01: HEIC excluido en M1.*
-   - La auditoría técnica recomienda excluir HEIC en M1: su decodificación en .NET requiere libheif (LGPL) o Magick.NET, con patentes HEVC y mayor superficie de bombas de descompresión.
-   - Recomiendo aceptar solo JPEG, PNG y PDF en M1 y usar `accept="image/jpeg,image/png,application/pdf"` en el frontend (iOS convierte al compartir; SUPUESTO, PENDIENTE de probar en dispositivo).
-2. **Descarga por URL prefirmada (I-01) frente a R5 S-04.** *→ Resuelta por R-02: URL prefirmadas descartadas.*
-   - Una URL prefirmada es un token *bearer* que sobrevive a la revocación de la sesión, del tenant y a la baja.
-   - Como la subida ya pasa por la API y los ficheros son ≤ 15 MB, recomiendo que la descarga también pase por la API (`GET /documents/{id}/content`, autorizado por tenant, `Content-Disposition: attachment`, `nosniff`).
-   - URL prefirmadas solo si una medición lo justifica, con TTL ≤ 60 s y nunca para el original.
-3. **Demo con tenant efímero y subida libre (D-14 bis) frente a "nunca datos reales sin RLS" (D-09).** *→ Resuelta por R-03: sin subida de ficheros propios en la demo. Tenant efímero eliminado por E-03.*
-   - Un visitante puede subir un ticket real con datos personales a una demo sin RLS ni EIPD. La regla no se puede garantizar con una política.
-   - Recomiendo que la subida en la demo admita solo una **galería de ejemplos** (R5 S-01, opción 2), o que la demo cumpla la RLS si se mantiene la subida libre. El antivirus en la demo (ADR-012) consume RAM en un hosting barato (PLAUSIBLE).
-4. **Antiforgery marcado como PENDIENTE en R5 (I-01).** La auditoría técnica S-03 lo da por CONFIRMADO con fuente en Microsoft Learn. El filtro explícito se exige en cualquier caso, así que la verificación no bloquea.
-5. **Purga en la baja de cuenta (ADR-011).** El trigger de A-05 solo admite `DELETE` con `retain_until` vencido. La baja de D-11 bis exige suprimir antes. He añadido una segunda condición (tenant en `Closing` con la gracia vencida y sin obligación legal de Contelva) en `08-modelo-dominio-datos.md` §6. Debe validarla el jurista.
-6. **Periodo bloqueado sin `TaxFiling` (D-06 bis).**
-   - Al bloquearse por plazo, un trimestre sin declaración registrada deja de sumar en "Impuestos a apartar" aunque el usuario no haya presentado ni pagado (presentación tardía). La cifra principal podría infravalorar lo que se debe.
-   - Propongo mostrarlo como "pendiente de registrar" con su estimación hasta que exista la `TaxFiling` o el usuario confirme que no aplica. Hay que validarlo con Fiscal y UX.
-7. **CAPTCHA en la creación de la demo (D-14 bis).** *→ Resuelta por R-07: CAPTCHA de terceros descartado.* Un CAPTCHA de terceros (por ejemplo, de Google) transfiere datos del visitante fuera del EEE. Prefiero limitar por IP con `AddRateLimiter` y, si hace falta, un reto autoalojado. Lo decide Legal.
-8. **Precisión numérica sin D-xx propio.** La he incluido en ADR-005 (importes `18,2`, precio y cantidad `18,6`, tipos `7,4`, según Fiscal R3 y QA O-qa-12).
-
----
-
 ## Resolución del coordinador sobre las observaciones de redacción (2026-10-23)
 
-Esta sección **prevalece** sobre el texto de los ADR anteriores y sobre las resoluciones R-01..R-16 registradas aquí en los puntos que trata. Recoge las observaciones de los redactores de 04, 09, 11, 12, 13, 14, 16 y 17. Cada una se ha aceptado por su evidencia, no por consenso.
+Esta sección **prevalece** sobre el texto de los ADR anteriores y sobre las resoluciones R-01..R-16 registradas aquí en los puntos que trata. Recoge las observaciones de los redactores de 04, 09, 11, 12, 13, 14, 16 y 17. Cada una se ha aceptado por su evidencia, no por consenso. Las observaciones de origen citadas en la segunda columna se conservan en `_archivo/restos-debate.md`.
 
 | # | Observación (origen) | Resolución | ADR afectado |
 |---|---|---|---|

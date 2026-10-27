@@ -188,7 +188,7 @@ FAQ de *hash*: https://sede.agenciatributaria.gob.es/Sede/iva/sistemas-informati
 |---|---|---|
 | **Proveedor en criterio de caja** (RECC) | Deducción **proporcional a lo pagado** en cada pago, con fecha límite el 31/12 del año siguiente si no se paga | VERIFICADO (régimen): https://sede.agenciatributaria.gob.es/Sede/iva/regimenes-tributacion-iva/criterio-caja/contenido-regimen.html ; PLAUSIBLE (pagos parciales, A-16; LIVA art. 163 terdecies) |
 | **Inversión del sujeto pasivo recibida** (servicios de la UE sin IVA) | Se autoliquida y se deduce × `deductiblePct`. **Solo es neutra si el gasto es 100 % deducible** (A-22). Aviso de las obligaciones de ROI y del modelo 349 | SUPUESTO (LIVA arts. 69 y 84); números de casilla PENDIENTES |
-| Inversión del sujeto pasivo de proveedores **no UE** (SaaS de EE. UU.) | **Sin resolver en R5.** Ver Observaciones | PLAUSIBLE (A-22) |
+| Inversión del sujeto pasivo de proveedores **no UE** (SaaS de EE. UU.) | **Sin resolver en R5.** Ver las observaciones archivadas en `_archivo/restos-debate.md` | PLAUSIBLE (A-22) |
 | Ticket sin NIF del titular | IVA deducible 0 %; en el IRPF se admite por defecto si está afecto (PENDIENTE del asesor) | VERIFICADO (art. 7.2 RD 1619/2012) |
 | IGIC, IPSI o recargo de equivalencia en documentos recibidos | No deducibles en el 303; coste en el IRPF | SUPUESTO / PLAUSIBLE |
 
@@ -491,20 +491,10 @@ Base: Ley 3/1991 de Competencia Desleal (arts. 5 y 7) y Código Civil (arts. 110
 
    Presupuesto estimado de 1.500–5.000 € (SUPUESTO de Producto).
 5. **ADR-003:** cierre automático por modelo, `TaxFiling` y política de corrección.
-6. **ADR-004:** perfil fiscal de M1 y sus bloqueos, incluida la inversión del sujeto pasivo de proveedores no UE (ver Observaciones).
+6. **ADR-004:** perfil fiscal de M1 y sus bloqueos, incluida la inversión del sujeto pasivo de proveedores no UE (ver las observaciones archivadas en `_archivo/restos-debate.md`).
 7. **ADR-012:** proveedor de OCR (hiperescalador con región UE, DPA, DPF más cláusulas tipo, frente a un proveedor europeo) y origen del dataset de evaluación.
 8. **ADR-009:** nunca datos reales sin RLS.
 9. **Objetivo del proyecto:** si habrá producción con datos reales (activa M2: EIPD, contrato de encargo, aviso legal, seguros y ASVS L2).
-
----
-
-## 17. Observaciones para el coordinador
-
-1. **D-01 bis es correcto, y mi R1 lo subestimó.** En R1 (H2) cité el art. 201 bis como si solo afectara a los SIF, cuando su texto dice «procesos contables, de facturación o de gestión». Corregido en §3.1 y §3.4.
-2. **A-11 de R5 es parcialmente inexacto.** La FAQ de **ámbitos** no trata expresamente el software de solo registro, pero la FAQ **«Sistemas VERI*FACTU»** sí trata las «aplicaciones que contabilizan las facturas importadas de un sistema VERI*FACTU» y las sujeta solo al art. 29.2.j (URL en L2). El hueco real son las facturas expedidas **a mano o en papel**. Recomiendo citar esa FAQ en ADR-001 y en `17-referencias-verificadas.md`.
-3. **D-11 bis y A-12:** D-11 bis apoya la supresión al darse de baja en el art. 28.3.g, que solo rige si Contelva es **encargado**. Para los datos fiscales propios del autónomo, R5 (A-12) propone que Contelva sea **responsable**. En ese caso la base sería la limitación del plazo de conservación (art. 5.1.e) y el art. 17, no el art. 28.3.g. El resultado práctico es el mismo (devolver y suprimir), pero el ADR debe recoger los dos fundamentos.
-4. **D-04 sin «bis»:** el texto «efecto neutro en 303» de la inversión del sujeto pasivo recibida quedó corregido en R5 (A-22: solo es neutro si el gasto es 100 % deducible), pero r5-resolucion no lo recoge, ni decide sobre los proveedores **no UE** (SaaS de EE. UU. en USD). Además, el recorte de R5 §4 proponía **bloquear** la inversión del sujeto pasivo, el RECC del proveedor y el 115 en M1, y la resolución no se pronuncia. Hace falta una decisión explícita en ADR-004. *→ Resuelta por R-10: en M1-mínimo se bloquea toda la ISP recibida; en M1 completo solo proveedores UE con gasto 100 % afecto; lo parcial y los proveedores no UE, bloqueados con explicación hasta M2.*
-5. **Coherencia de la fórmula de conservación:** se usa la de `r3-fiscal.md` §2.9 (suelo N+7 y ampliación a 31/12 de N+11), que coincide con D-11 y D-11 bis. El «N+6» de mi R3 queda superado.
 
 ---
 
@@ -517,7 +507,7 @@ Revisión del agente fiscal sobre la parte fiscal del documento. Solo se corrige
 | 1 | §0 punto 3; §1 (fila de 2029); §4 E4 | Las fechas de 2027, 2028 y 2029 pasan a figurar como **calculadas** a partir de la entrada en vigor de la Orden HAC/1028/2026 (06/10/2026) y de las DT 2.ª y 3.ª y la DF 4.ª del RD 238/2026. La orden no las enumera. La de 2029 se marca como aproximada. | Lectura de BOE-A-2026-20587 y BOE-A-2026-7295 (ver `17`, §3) |
 | 2 | §4 E3 | «4 días hábiles» pasa a «4 días naturales, sin contar sábados, domingos ni festivos nacionales» (arts. 10.3 y 12.3 del RD 238/2026). | BOE-A-2026-7295 |
 | 3 | §5.1, devengo | Pasa de PLAUSIBLE a **VERIFICADO**: en servicios, el IVA se devenga cuando se presta el servicio y se declara en ese periodo aunque la factura se expida en el mes siguiente. El texto literal del art. 75 sigue PENDIENTE. | Manual de IVA 2025 de la AEAT |
-| 4 | §5.3, `accrualDate` | Se mantiene `operationDate ?? issueDate`, con aviso cuando no hay `operationDate` y la expedición cae en el mes siguiente al cierre de un trimestre. Se deja constancia de que prevalece sobre D-05 bis, que toma la expedición por defecto. | Igual que la fila 3; observación 1 de `17` |
+| 4 | §5.3, `accrualDate` | Se mantiene `operationDate ?? issueDate`, con aviso cuando no hay `operationDate` y la expedición cae en el mes siguiente al cierre de un trimestre. Se deja constancia de que prevalece sobre D-05 bis, que toma la expedición por defecto. | Igual que la fila 3; observación 1 de `17`, archivada en `_archivo/restos-debate.md` |
 | 5 | §6.1, difícil justificación | Se sustituye «2026: fuentes contradictorias». El art. 30 del RIRPF vigente fija el 5 % sin disposición transitoria para 2026; el 7 % es de campañas anteriores. Queda pendiente la confirmación del asesor. | BOE-A-2007-6820 (consultado hoy) |
 | 6 | §6.1, exención del 130 | A-29 pasa de PLAUSIBLE a **VERIFICADO**: en el inicio de actividad se mide el porcentaje del propio periodo (art. 109.5 del RIRPF). | BOE-A-2007-6820 |
 | 7 | §8, QR VERI*FACTU | A-20 pasa de PLAUSIBLE a **VERIFICADO**: la retención no forma parte del registro, y `ImporteTotal` = bases + cuotas + recargo. Se sustituye la fuente secundaria por la FAQ oficial. | FAQ de la AEAT, registros de alta |
@@ -527,6 +517,6 @@ Revisión del agente fiscal sobre la parte fiscal del documento. Solo se corrige
 | 11 | §16, decisiones | «Criterio de devengo en servicios» se acota a los servicios continuados o sin fecha de operación, porque la regla general ya está verificada. | Igual que la fila 3 |
 
 **Sin cambio, pero señalado:**
-- §5.2, proveedores **no UE** (SaaS de EE. UU.): como criterio fiscal, el servicio B2B se localiza en España (art. 69 LIVA) y el destinatario empresario es sujeto pasivo por inversión (art. 84.Uno.2.º). Por tanto, la mecánica de la estimación sería la misma que con los de la UE, pero **sin ROI ni 349**. Es SUPUESTO, porque esos artículos no se han leído hoy en el BOE. La decisión de incluirlo en M1 corresponde a ADR-004 (observación 4 de Legal).
+- §5.2, proveedores **no UE** (SaaS de EE. UU.): como criterio fiscal, el servicio B2B se localiza en España (art. 69 LIVA) y el destinatario empresario es sujeto pasivo por inversión (art. 84.Uno.2.º). Por tanto, la mecánica de la estimación sería la misma que con los de la UE, pero **sin ROI ni 349**. Es SUPUESTO, porque esos artículos no se han leído hoy en el BOE. La decisión de incluirlo en M1 corresponde a ADR-004 (observación 4 de Legal, archivada en `_archivo/restos-debate.md`).
 - §6.1, minoración: las instrucciones del 130 confirman que, sin actividad el año anterior, «se considerará que la cuantía de los rendimientos netos del ejercicio anterior son cero». Los 100 € son la consecuencia de aplicar la tabla.
 - §12 y la parte legal no se han revisado. Detalle menor: el art. 32 de la LOPDGDD, marcado como SUPUESTO en §10, quedó VERIFICADO en `17` (lo decide Legal).

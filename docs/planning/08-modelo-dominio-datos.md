@@ -372,11 +372,3 @@ VERIFICADO (citado por R5 A-13): el propietario ignora la RLS sin `FORCE`, `BYPA
 | `Invoice` emitida | Inmutable; nombres de campos según EN 16931; sin columnas mutables (cobro en Treasury; envío en `billing_record_submissions`) |
 | `BillingRecord` | Agregado separado dentro de `Invoicing`, de solo inserción, SHA-256 encadenado **por NIF obligado** (no por `tenant_id`; R5 E-01) |
 | Factura electrónica recibida | Documento XML como original legal, sin derivado y sin OCR; parser con DTD y entidades externas desactivadas (R5 E-02) |
-
----
-
-## 9. Observaciones para el coordinador
-
-1. **Excepción de purga por baja de cuenta.** El trigger de R5 A-05 solo admite `DELETE` con `retain_until < current_date`. D-11 bis exige además **suprimir en la baja** tras el periodo de gracia, antes de `retain_until`. He añadido esa segunda condición al trigger (§6). Debe confirmarse con el jurista, porque convierte la baja en la vía principal de borrado anticipado.
-2. **Periodos bloqueados sin `TaxFiling`.** D-06 bis hace que "Impuestos a apartar" solo sume periodos abiertos y no declarados. Un trimestre bloqueado por plazo vencido **sin** `TaxFiling` registrada deja de sumar aunque el usuario aún no haya pagado (por ejemplo, presentación tardía). Propongo mostrarlo como "pendiente de registrar" con su estimación, sin restarlo de la cifra principal. Hay que validarlo con Fiscal y UX. *→ Resuelta por R-06: sigue sumando con la etiqueta "Fuera de plazo – pendiente de registrar" (ver §3.6).*
-3. **Precisión de tipos.** Uso `numeric(7,4)` (Fiscal R3, O-qa-12) en lugar del `numeric(9,4)` de mi R2. No hay ningún D-xx que lo fije; queda dentro de ADR-005.
