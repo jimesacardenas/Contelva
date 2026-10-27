@@ -144,8 +144,8 @@ Resiliencia [REC]: `Microsoft.Extensions.Http.Resilience` con *timeout* total de
 ### 5.1 Estados del documento
 ```mermaid
 stateDiagram-v2
-    [*] --> Uploaded: multipart validado + SHA-256 + antivirus OK
-    [*] --> Rejected: formato/tamaño/píxeles/PDF activo/antivirus
+    [*] --> Uploaded: multipart validado + SHA-256 + antivirus OK (M2)
+    [*] --> Rejected: formato/tamaño/píxeles/PDF activo/antivirus (M2)
     Uploaded --> Queued: job insertado en la misma transacción
     Queued --> Extracting: worker toma el job (lease)
     Extracting --> Extracted: resultado persistido + validación Taxation
@@ -170,7 +170,7 @@ sequenceDiagram
     participant X as IDocumentDataExtractor
     participant T as Taxation.Contracts
     U->>API: POST /expense-documents (multipart, Idempotency-Key)
-    API->>API: magic bytes, 15 MB, megapíxeles, páginas, PDF activo, antivirus, SHA-256
+    API->>API: magic bytes, 15 MB, megapíxeles, páginas, PDF activo, antivirus (M2), SHA-256
     API->>OS: guarda original cifrado
     API->>DB: documento Uploaded + job "extract" (misma transacción)
     API-->>U: 201 {id, status: Queued}

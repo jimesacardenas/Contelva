@@ -82,7 +82,7 @@ Principios [REC]:
 | Manipulación (T) | Inyección en la extracción | Texto adversarial en el ticket (*prompt injection*) | Esquema estricto, validador determinista, revisión humana; casos adversariales en la selección de proveedor (§7) | T-S07 |
 | Repudio (R) | Negar un cambio | Corrección sin rastro | Auditoría *append-only* seudónima con cadena por tenant y ejercicio; motivo obligatorio en cada revisión (§5) | — |
 | Divulgación (I) | Fuga entre tenants | IDOR/BOLA de lectura y escritura, `IgnoreQueryFilters`, SQL crudo, *jobs* sin tenant | Filtro con nombre, FK compuestas con `tenant_id`, BOLA de escritura, lista blanca de SQL crudo, RLS (spike en M1 / obligatoria en M2) (§5.5) | T-A09, T-A13, T-A16 |
-| Divulgación (I) | Datos personales en logs, Sentry, *fixtures* o un repositorio público | *Fixtures* grabadas desde documentos reales, secretos subidos | Canario de NIF/IBAN, *push protection*, *fixtures* solo desde `eval-ci` (§8, §9) | T-S05 |
+| Divulgación (I) | Datos personales en logs, Sentry, *fixtures* o un repositorio público | *Fixtures* grabadas desde documentos reales, secretos subidos | Canario de NIF/IBAN, *push protection*, *fixtures* solo desde `eval-synthetic` (§8, §9) | T-S05 |
 | Divulgación (I) | Enlaces de descarga reenviados | URL prefirmada compartida | Sin URL prefirmadas en el MVP: descarga solo por la API (`GET /documents/{id}/content`, autorizada por tenant) (§3; R-02) | T-S04 |
 | Denegación de servicio (D) | Caída del monolito | Bomba de descompresión, PDF malicioso, trabajo *poison* en bucle, abuso de la demo | Límite de píxeles y páginas antes de decodificar, *worker* con límites, `attempts` al tomar el trabajo, `dead`, cuotas y *rate limiting* (§3, §5) | T-S02, T-A08 |
 | Elevación de privilegios (E) | El rol de la aplicación con DDL o con `UPDATE` en tablas fiscales | `GRANT ALL` "para que funcione", `Migrate()` al arrancar | Migraciones como *bundle* con `contelva_migrator`; test de catálogo de permisos (§5.4) | T-A14 |
@@ -122,7 +122,7 @@ Referencias complementarias:
 | C19 | SAST (CodeQL) en PR; DAST con ZAP baseline | Configuración | ✔ (ZAP informativo) | ✔ (ZAP con reglas FAIL y DAST autenticado antes del release) | — |
 | C20 | Logs sin datos personales (canario NIF/IBAN); Sentry con `sendDefaultPii=false`, *replay* desactivado y región UE con DPA, o GlitchTip autoalojado | Registro de seguridad | ✔ | ✔ | — |
 | C21 | Separación física de entornos; nunca datos reales fuera de producción | Configuración | ✔ | ✔ | ADR-009, ADR-014 |
-| C22 | Demo: cuenta del TFM de solo lectura restaurada cada noche (sin tenant efímero, E-03), rol `demo` sin mutaciones de cuenta, OCR simulado fijo, galería de ejemplos sintéticos sin subida de ficheros propios (R-03), límite por IP (`AddRateLimiter`), sin CAPTCHA de terceros (R-07) | Lógica de negocio / Configuración | ✔ | n/a | ADR-014 bis; T-S01 |
+| C22 | Demo: cuenta del TFM de solo lectura restaurada cada noche (sin tenant efímero, E-03), rol `demo` sin mutaciones de cuenta, OCR simulado fijo, galería de ejemplos sintéticos sin subida de ficheros propios (R-03), límite por IP (`AddRateLimiter`), sin CAPTCHA de terceros (R-07) | Lógica de negocio / Configuración | ✔ | n/a | ADR-014 bis, E-03; T-S01 |
 | C23 | Migraciones como *bundle* con `contelva_migrator`, nunca al arrancar; historial por schema; `ALTER DEFAULT PRIVILEGES` | Configuración | ✔ | ✔ | T-A14 |
 | C24 | Copias de seguridad y restauración (§10) | Protección de datos | Copia básica | ✔ completa | — |
 | C25 | Requisitos de puerta: EIPD, contrato de encargo, política de privacidad, consulta escrita (AEAT o asesor), casos fiscales firmados por un asesor colegiado, revisión del jurista sobre la baja | — | — | ✔ | ADR-001, ADR-011 [HUMANA] |
@@ -191,7 +191,7 @@ Versiones, licencias y estado consultados el 2026-10-23 en NuGet, npm y la API d
 | Accesibilidad automática | axe en cada *journey* | @axe-core/playwright | Bloquea (*serious* o *critical*) | Bloquea |
 | Accesibilidad manual | T1–T8 con NVDA y TalkBack, WCAG 2.4.11 (foco no oculto) | Checklist versionada | Una vez antes de la demo | En cada release |
 | Mutación | `Taxation` + `Money` | Stryker.NET | Informativa, nocturna | ≥ 80 % (SUPUESTO, se ajusta con la primera medición), bloquea el release |
-| OCR | §7 | `eval-ci` / `eval-pilot` | `eval-ci` en PR | + `eval-pilot` v1, bloquea el release |
+| OCR | §7 | `eval-synthetic` / `eval-real` | `eval-synthetic` en PR | + `eval-real` v1, bloquea el release |
 | Rendimiento | Listados, dashboard y estimaciones con 7 ejercicios de datos | k6 | — | Antes de usuarios reales (p95 de lectura < 500 ms, SUPUESTO) |
 | DAST | ZAP baseline | ZAP | Informativo contra la demo | Reglas FAIL, bloquea el release |
 
@@ -391,18 +391,18 @@ Fuente: `r3-ia-ocr.md` §2.8 y ADR-012.
 
 | Conjunto | Contenido | Dónde | Uso |
 |---|---|---|---|
-| `eval-ci` | Documentos sintéticos y respuestas **grabadas** del proveedor, más casos adversariales de inyección | Repositorio de evaluación | Cada PR, de forma determinista: *mapping*, validador, *scoring*, estados (`Uploaded → Queued → Extracting → Extracted \| ExtractionFailed → Confirmed \| Discarded`) |
-| `eval-pilot v0` | 60–80 documentos reales con consentimiento | Cifrado en la UE, fuera del repositorio, con plazo de borrado y cubierto por la EIPD | Elección del proveedor en M1, con umbrales **provisionales** y su intervalo de confianza (±3,3 puntos con n = 70) |
-| `eval-pilot v1` | ≥ 200 documentos | Ídem | Obligatorio antes de M2; bloquea el release |
+| `eval-synthetic` | Documentos sintéticos y respuestas **grabadas** del proveedor, más casos adversariales de inyección | Repositorio de evaluación | Cada PR, de forma determinista: *mapping*, validador, *scoring*, estados (`Uploaded → Queued → Extracting → Extracted \| ExtractionFailed → Confirmed \| Discarded`) |
+| `eval-real v0` | 60–80 documentos reales con consentimiento | Cifrado en la UE, fuera del repositorio, con plazo de borrado y cubierto por la EIPD | Elección del proveedor en M1, con umbrales **provisionales** y su intervalo de confianza (±3,3 puntos con n = 70) |
+| `eval-real v1` | ≥ 200 documentos | Ídem | Obligatorio antes de M2; bloquea el release |
 
 **Reglas:**
-- Las *fixtures* del repositorio **solo** se graban desde `eval-ci`. Un test canario de NIF e IBAN recorre `tests/**/fixtures` (T-S05).
+- Las *fixtures* del repositorio **solo** se graban desde `eval-synthetic`. Un test canario de NIF e IBAN recorre `tests/**/fixtures` (T-S05).
 - La evaluación en vivo es un *workflow* manual o nocturno en un entorno protegido, sin secretos para los PR de *forks*. Es obligatoria en todo PR que cambie proveedor, modelo, prompt o umbral.
 - **Umbrales de M2:** total ≥ 98 %, fecha ≥ 97 %, NIF ≥ 95 %, desglose de IVA ≥ 90 %, errores con confianza alta ≤ 1 %, coste por documento y latencia P95. Son SUPUESTO y [HUMANA].
 - **Defensas OWASP LLM en la puerta de selección** si el proveedor es generativo (por ejemplo, Mistral OCR con anotaciones) (T-S07):
   - esquema estricto;
   - un campo que contradice el QR o la aritmética nunca se muestra como "alta confianza";
-  - casos adversariales en `eval-pilot` como criterio de aceptación.
+  - casos adversariales en `eval-real` como criterio de aceptación.
 - **Test de configuración:** *endpoint* en región UE, versión del modelo fijada (nunca `latest`), derivado sin EXIF, interruptor para desactivar el proveedor.
 
 ---
@@ -439,7 +439,7 @@ Fuente: `r3-ia-ocr.md` §2.8 y ADR-012.
 - Stryker ≥ 80 % (SUPUESTO).
 - E2E multinavegador.
 - ZAP con reglas FAIL y DAST autenticado.
-- `eval-pilot v1`.
+- `eval-real v1`.
 - k6 frente a los SLO.
 - Restauración en verde en los últimos 31 días.
 - Revisión manual de accesibilidad.
@@ -510,7 +510,7 @@ El *runbook* de restauración PITR incluye un paso obligatorio de *scrubbing*. A
   - Bogus y generadores propios de NIF, NIE, CIF e IBAN con dígito de control válido pero ficticios;
   - *seed* determinista;
   - galería de documentos de ejemplo.
-- **Nunca datos reales fuera de producción** (ADR-009). La única excepción es `eval-pilot`, con consentimiento, aislado y fuera del repositorio.
+- **Nunca datos reales fuera de producción** (ADR-009). La única excepción es `eval-real`, con consentimiento, aislado y fuera del repositorio.
 - **Demo** (ADR-014 bis, modificado por E-03):
   - ~~"Probar la demo" crea un **tenant efímero por visitante** (caduca a las 24 h) con datos sintéticos;~~ *→ Eliminado por E-03: la demo usa solo la cuenta de solo lectura.*
   - OCR simulado fijo, sin bandera de OCR real en el despliegue público (el vídeo se graba en local);
@@ -558,7 +558,7 @@ P = probabilidad y I = impacto (A alto, M medio, B bajo).
 | R25 | Fuga entre tenants | M | A | C1–C3 | PT-40..44 y RLS (a)–(h) | M1/M2 | ADR-009 |
 | R26 | Datos personales en logs, Sentry o el dataset | M | A | C15, C20, §7 | Canario; revisión de la EIPD | M1/M2 | — |
 | R27 | El agente "arregla" un test cambiando el resultado esperado | A | A | CODEOWNERS en casos y *snapshots*; gate de rutas; mutación | Gate de CI + revisión humana | M1 | [PM] |
-| R28 | OCR mal calibrado: el usuario confirma errores | M | A | Umbrales por campo; resaltado de campos dudosos; nada computa sin confirmar | `eval-pilot`, I5 | M2 | ADR-012 |
+| R28 | OCR mal calibrado: el usuario confirma errores | M | A | Umbrales por campo; resaltado de campos dudosos; nada computa sin confirmar | `eval-real`, I5 | M2 | ADR-012 |
 | R29 | Backup inservible | M | A | §10 | Restauración mensual | M2 | — |
 | R30 | Cambio normativo no reflejado | M | A | Reglas con `ruleScope`, revisión trimestral, `pendingRegulatoryReview` | *Golden* por ejercicio | M2 | FL-A19 |
 
@@ -578,9 +578,9 @@ Todos se trasladan a `13-mvp-backlog.md` como tarea o prueba con su ID.
 | T-A16 | MEDIA | `IgnoreQueryFilters`, SQL crudo y *jobs* sin tenant | Lista blanca con CODEOWNERS; *scope* de tenant obligatorio en los *jobs*; pertenencia revalidada en cada petición | Regla ArchUnitNET, PT-42/43 | M1 |
 | T-S03 | MEDIA | El antiforgery no cubre JSON ni DELETE | Filtro de grupo explícito, `HeaderName`, renovación tras el login, `Content-Type` obligatorio | Por cada método no seguro, incluido DELETE: sin token → 400; con token → OK | M1 |
 | T-S04 | MEDIA | Las URL prefirmadas escapan a la revocación | Sin URL prefirmadas en el MVP: descarga solo por `GET /documents/{id}/content`, autorizada por tenant, con `Content-Disposition: attachment` y `nosniff` (R-02) | Test: no existe ninguna URL prefirmada; los documentos solo se sirven por la API autenticada y autorizada por tenant | M1 |
-| T-S05 | MEDIA | Secretos y datos reales en el repositorio público | *Push protection*; *fixtures* solo desde `eval-ci`; semilla TOTP fuera del *seed* | Canario sobre `tests/**/fixtures`; escaneo de secretos | M1 |
+| T-S05 | MEDIA | Secretos y datos reales en el repositorio público | *Push protection*; *fixtures* solo desde `eval-synthetic`; semilla TOTP fuera del *seed* | Canario sobre `tests/**/fixtures`; escaneo de secretos | M1 |
 | T-S06 | MEDIA | *Hash* con sal de valores de baja entropía, reversible | HMAC con clave por tenant fuera de la tabla, destruida al purgar | PT-35 | M1 |
-| T-S07 | MEDIA | Inyección de prompt si el extractor es generativo | Defensas OWASP LLM en la puerta de selección | Casos adversariales en `eval-pilot` | M1 (selección) |
+| T-S07 | MEDIA | Inyección de prompt si el extractor es generativo | Defensas OWASP LLM en la puerta de selección | Casos adversariales en `eval-real` | M1 (selección) |
 | T-K02 | MEDIA | Orden objeto↔fila, réplica, purga de versiones y restauración cruzada | Objeto primero y luego la fila; réplica con *object lock*; purga de todas las versiones; *scrubbing* tras PITR | PT-34, PT-37, *runbook* de restauración | M1/M2 |
 | T-E01 | MEDIA | Tenant ≠ obligado tributario | NIF único entre tenants activos e inmutable; en la fase 2, cadena por `obligado_nif` | PT-44 | M1 |
 | T-E02 | MEDIA | Factura electrónica B2B: XML firmado, XXE, estados de pago | Tipo de documento XML sin derivado ni OCR; parser con DTD y entidades externas desactivadas; `jobs` del tipo `ReportInvoiceStatus` | Test de XXE con una entidad externa → rechazo (cuando se importe UBL) | Fase 2 / importación UBL |
@@ -625,7 +625,7 @@ Todos se trasladan a `13-mvp-backlog.md` como tarea o prueba con su ID.
    - la imputación de las rectificativas;
    - el redondeo y las tolerancias.
 2. **[HUMANA] Reparto de *gates* entre M1 y M2** (§8) y aceptación de los mínimos de M1.
-3. **[HUMANA] Origen y consentimiento de `eval-pilot`** y umbrales del OCR (§7).
+3. **[HUMANA] Origen y consentimiento de `eval-real`** y umbrales del OCR (§7).
 4. **[HUMANA] Umbrales iniciales:** mutación ≥ 80 % y cobertura de ramas ≥ 95 % en `Taxation`.
 5. **[HUMANA] RUM y Sentry en el navegador**, con o sin consentimiento (EIPD).
 6. **[HUMANA] Proveedores de fuera de la UE con inversión del sujeto pasivo** (FL-A22): admitirlos en EUR o bloquearlos con explicación.
