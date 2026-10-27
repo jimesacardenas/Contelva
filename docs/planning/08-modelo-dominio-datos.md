@@ -1,7 +1,7 @@
 # 08 · Modelo de dominio y datos
 
 > Proyecto: **Contelva**. Fase: planificación (sin código). Fecha: 2026-10-23.
-> Autor: arquitectura-dotnet (comité). Estado: **pendiente de aprobación humana**.
+> Estado: **pendiente de aprobación humana**.
 > Fuentes de planificación: decisiones vigentes y trazabilidad en `16-decisiones-arquitectonicas.md`; fuentes externas verificadas en `17-referencias-verificadas.md`.
 
 > **Ruta y estado documental:** el [README](../../README.md) es la entrada al proyecto; la [guía de demo](18-despliegue.md) describe el límite de datos sintéticos y solo lectura. Este modelo sigue siendo una propuesta de planificación; las decisiones y enmiendas vigentes se consultan en `16-decisiones-arquitectonicas.md`. Las estructuras SQL aquí descritas son ilustrativas, no migraciones ni implementación.

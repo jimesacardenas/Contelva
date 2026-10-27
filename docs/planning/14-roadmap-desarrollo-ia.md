@@ -1,7 +1,7 @@
 # 14 · Hoja de ruta y metodología de desarrollo con IA
 
 > Proyecto: **Contelva**. Fase: planificación (sin código). Fecha: 2026-10-23.
-> Autor: frontend-angular (comité). Estado: **pendiente de aprobación humana**.
+> Estado: **pendiente de aprobación humana**.
 > Fuentes de planificación: alcance y visión en `02-vision-producto.md`, decisiones vigentes en `16-decisiones-arquitectonicas.md` y referencias verificadas en `17-referencias-verificadas.md`. Lecciones del máster: `019`, `060` (03, 04, 05, 09), `102` (02–09), `052`, `063`, `082`, `048`.
 
 > **Estado y navegación:** consulta el [README de raíz](../../README.md) para la ruta y la jerarquía documental. Esta hoja de ruta describe metodología e hitos propuestos durante la planificación; no acredita trabajo implementado. Las decisiones vigentes se consultan en `16-decisiones-arquitectonicas.md`; las tareas y estimaciones permanecen sujetas a los estados y aprobaciones indicados en cada documento.

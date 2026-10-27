@@ -1,6 +1,6 @@
 # 17 · Referencias verificadas
 > Proyecto: **Contelva**. Fase: planificación (sin código). Fecha: 2026-10-23.
-> Autor: fiscal (comité). Estado: **pendiente de aprobación humana**.
+> Estado: **pendiente de aprobación humana**.
 > Fuentes de planificación: decisiones vigentes y trazabilidad en `16-decisiones-arquitectonicas.md`; fuentes externas verificadas en `17-referencias-verificadas.md`.
 
 Este documento recoge **todas** las URL y lecciones del máster citadas en las rondas R1 a R5 del debate: 204 URL distintas, extraídas automáticamente de los ficheros `r*.md`, más 6 fuentes oficiales nuevas añadidas en la verificación de esta redacción. Están deduplicadas y agrupadas por tema. No incluye las citas de los entregables 01–16, que se redactan en paralelo; sus autores deben citar desde aquí.

@@ -1,7 +1,7 @@
 # 16 · Decisiones arquitectónicas (ADR)
 
 > Proyecto: **Contelva**. Fase: planificación (sin código). Fecha: 2026-10-23.
-> Autor: arquitectura-dotnet (comité). Estado: **pendiente de aprobación humana**.
+> Estado: **pendiente de aprobación humana**.
 > Trazabilidad: decisiones D-01..D-16, resoluciones R-01..R-16 y enmiendas E-01..E-08 del proceso de planificación del 2026-10-23 se consolidan aquí; las fuentes externas verificadas y pendientes se registran en `17-referencias-verificadas.md`.
 
 > **Ruta documental:** el [README](../../README.md) presenta el proyecto y la [guía de demo TFM](18-despliegue.md) recoge el límite operativo de M1. Este documento es la fuente actual de decisiones; su sección final de enmiendas E-01..E-08 prevalece sobre el texto previo únicamente en los puntos que enmienda. Los ADR continúan propuestos y pendientes de aprobación humana salvo donde la sección de enmiendas consigna expresamente una decisión del propietario. Los archivos de debate son evidencia histórica y no sustituyen esta fuente.

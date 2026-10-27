@@ -1,7 +1,7 @@
 # 02 · Visión de producto
 
 > Proyecto: **Contelva**. Fase: planificación (sin código). Fecha: 2026-10-23.
-> Autor: producto-benchmark (comité). Estado: **pendiente de aprobación humana**.
+> Estado: **pendiente de aprobación humana**.
 > Fuentes de planificación: benchmark y síntesis de producto consolidados en este documento; decisiones vigentes y su trazabilidad en `16-decisiones-arquitectonicas.md`; fuentes externas verificadas en `17-referencias-verificadas.md`.
 
 > **Estado y navegación:** el [README de raíz](../../README.md) resume la ruta documental y la jerarquía de estado. Esta visión es una propuesta de planificación pendiente de aprobación humana; sus marcas **[TFM]**, **[PM]**, **[REC]** y **[HUMANA]** distinguen el origen y la necesidad de aprobación. No afirma implementación ni cumplimiento legal.

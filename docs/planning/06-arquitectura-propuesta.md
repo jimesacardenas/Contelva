@@ -1,7 +1,7 @@
 # 06 · Arquitectura propuesta
 
 > Proyecto: **Contelva**. Fase: planificación (sin código). Fecha: 2026-10-23.
-> Autor: arquitectura-dotnet (comité). Estado: **pendiente de aprobación humana**.
+> Estado: **pendiente de aprobación humana**.
 > Fuentes de planificación: registro vigente y trazabilidad de decisiones en `16-decisiones-arquitectonicas.md`; propuesta de producto en `02-vision-producto.md`; interfaz y experiencia en `09-propuesta-gui-ux.md`; referencias verificadas en `17-referencias-verificadas.md`.
 
 > **Ruta y estado documental:** consulta el [README](../../README.md) para la entrada al proyecto y la [guía de demo TFM](18-despliegue.md) para el entorno previsto. Esta arquitectura es una propuesta de planificación, no implementación; el registro actual de decisiones es `16-decisiones-arquitectonicas.md`, incluidas sus enmiendas E-01..E-08, que prevalecen donde haya conflicto. La arquitectura se mantiene como propuesta de planificación y el registro vigente es `16-decisiones-arquitectonicas.md`.

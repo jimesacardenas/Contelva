@@ -1,7 +1,7 @@
 # 12 · Seguridad y pruebas
 
 > Proyecto: **Contelva**. Fase: planificación (sin código). Fecha: 2026-10-23.
-> Autor: qa-fiabilidad (comité). Estado: **pendiente de aprobación humana**.
+> Estado: **pendiente de aprobación humana**.
 > Fuentes de planificación: decisiones vigentes y trazabilidad en `16-decisiones-arquitectonicas.md`; fuentes externas verificadas en `17-referencias-verificadas.md`.
 
 > **Enmiendas E-01..E-08 (2026-10-23):** prevalecen sobre este documento (`16-decisiones-arquitectonicas.md`, sección final). En particular, E-03 difiere a M2 el antivirus, el ADR de KMS, el rol de purga y la cadena hash segmentada, y elimina el tenant efímero de la demo; E-06 integra `Treasury` en `Invoicing`.

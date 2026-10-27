@@ -1,7 +1,7 @@
 # 13 · Backlog del MVP
 
 > Proyecto: **Contelva**. Fase: planificación (sin código). Fecha: 2026-10-23.
-> Autor: producto-benchmark (comité). Estado: **pendiente de aprobación humana**.
+> Estado: **pendiente de aprobación humana**.
 > Fuentes de planificación: decisiones vigentes y trazabilidad en `16-decisiones-arquitectonicas.md`; fuentes externas verificadas en `17-referencias-verificadas.md`.
 
 > **Estado y navegación:** la [entrada del proyecto](../../README.md) explica cómo leer la documentación. Este backlog sigue pendiente de aprobación humana en conjunto; las enmiendas E-01..E-08 señaladas abajo son decisiones aprobadas que prevalecen sobre el texto anterior en caso de conflicto, no una aprobación global del backlog ni evidencia de implementación.

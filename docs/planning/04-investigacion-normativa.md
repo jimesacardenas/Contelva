@@ -1,7 +1,7 @@
 # 04 · Investigación normativa
 
 > Proyecto: **Contelva**. Fase: planificación (sin código). Fecha: 2026-10-23.
-> Autor: legal-seguridad (comité). La parte fiscal procede de `r3-fiscal.md` con las correcciones de R5 y debe revisarla el agente fiscal. Estado: **pendiente de aprobación humana**.
+> La parte fiscal procede de `r3-fiscal.md` con las correcciones de R5. Estado: **pendiente de aprobación humana**.
 > Fuentes de planificación: decisiones vigentes y trazabilidad en `16-decisiones-arquitectonicas.md`; fuentes externas verificadas en `17-referencias-verificadas.md`.
 
 > **Nota de vigencia (2026-10-23):** tras las enmiendas E-01..E-08 (final de `16-decisiones-arquitectonicas.md`), `Treasury` se integra en `Invoicing` (6 módulos), el antivirus y el ADR de KMS pasan a M2, la demo usa solo la cuenta de solo lectura (sin tenant efímero) y el motor fiscal va primero. Donde este documento diga otra cosa, prevalece `16`.
