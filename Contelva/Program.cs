@@ -1,4 +1,5 @@
 using System;
+using Contelva.Configuration;
 using Contelva.Data;
 using Serilog;
 using Serilog.Events;
@@ -20,7 +21,23 @@ public class Program
         try
         {
             var builder = WebApplication.CreateBuilder(args);
-            builder.Host.AddAppSettingsSecretsJson()
+            if (builder.Environment.IsDevelopment())
+            {
+                // Local secrets file. Environment variables are added again so that they still win.
+                builder.Configuration
+                    .AddJsonFile("appsettings.secrets.json", optional: true)
+                    .AddEnvironmentVariables();
+            }
+
+            var invalidSecrets = RequiredSecrets.FindInvalid(
+                builder.Configuration, builder.Environment.IsDevelopment(), IsMigrateDatabase(args));
+            if (invalidSecrets.Count > 0)
+            {
+                Log.Fatal("Missing or unsafe configuration: {Keys}. See README.md.", string.Join(", ", invalidSecrets));
+                return 1;
+            }
+
+            builder.Host
                 .UseAutofac()
                 .UseSerilog((context, services, loggerConfiguration) =>
                 {

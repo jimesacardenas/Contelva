@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.DataProtection;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.Extensions.DependencyInjection;
 using Microsoft.OpenApi;
+using Contelva.Configuration;
 using Contelva.Data;
 using Contelva.Localization;
 using Contelva.HealthChecks;
@@ -140,7 +141,9 @@ public class ContelvaModule : AbpModule
 
             PreConfigure<OpenIddictServerBuilder>(serverBuilder =>
             {
-                serverBuilder.AddProductionEncryptionAndSigningCertificate("openiddict.pfx", configuration["AuthServer:CertificatePassPhrase"]!);
+                serverBuilder.AddProductionEncryptionAndSigningCertificate(
+                    configuration["AuthServer:CertificatePath"]!,
+                    configuration[RequiredSecrets.CertificatePassPhrase]!);
             });
         }
 
@@ -154,7 +157,7 @@ public class ContelvaModule : AbpModule
         var hostingEnvironment = context.Services.GetHostingEnvironment();
         var configuration = context.Services.GetConfiguration();
 
-        if (!hostingEnvironment.IsProduction())
+        if (hostingEnvironment.IsDevelopment())
         {
             Microsoft.IdentityModel.Logging.IdentityModelEventSource.ShowPII = true;
             Microsoft.IdentityModel.Logging.IdentityModelEventSource.LogCompleteSecurityArtifact = true;
