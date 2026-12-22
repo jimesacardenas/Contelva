@@ -4,7 +4,7 @@ Aplicación web para que un autónomo en España sepa cuánto apartar para el IV
 
 Este repositorio **sí es un proyecto de software**. Si un `CLAUDE.md` de una carpeta superior habla de materiales de un curso, no se aplica aquí.
 
-**Estado:** diseño terminado, todavía sin código.
+**Estado:** esqueleto creado (`B1-01`). Todavía no hay funciones fiscales.
 
 ## Qué leer antes de trabajar
 
@@ -20,7 +20,19 @@ ABP 10.6 gratuito (plantilla `app-nolayers`), .NET 10, PostgreSQL 18, Angular 22
 
 ## Comandos
 
-Se añadirán al crear el esqueleto (bloque 1), después de comprobar que funcionan.
+La primera instalación está en el [README](README.md#arrancar-en-local).
+
+| Acción | Comando |
+|---|---|
+| Base de datos | `docker compose up -d --wait` |
+| Aplicar migraciones | `dotnet run -- --migrate-database`, desde `Contelva` |
+| API | `dotnet run --project Contelva` |
+| Web | `yarn start`, desde `angular` |
+| Pruebas de .NET | `dotnet test Contelva.Tests` |
+| Pruebas de Angular | `yarn test --watch=false`, desde `angular` |
+| Compilar la web | `yarn build:prod`, desde `angular` |
+
+Las contraseñas locales van en `.env` y `Contelva/appsettings.secrets.json`, que Git ignora.
 
 ## Reglas
 

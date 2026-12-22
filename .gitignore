@@ -1,3 +1,20 @@
 .atl/
 output/
 tmp/
+
+# Secrets
+.env
+*.pfx
+appsettings.secrets.json
+
+# .NET
+[Bb]in/
+[Oo]bj/
+Logs/
+TestResults/
+*.user
+.vs/
+
+# Web
+node_modules/
+**/wwwroot/libs/

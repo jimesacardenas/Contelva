@@ -2,7 +2,35 @@
 
 Contelva ayuda a un autónomo en España a saber **cuánto apartar para el IVA y el IRPF** a partir de sus ingresos y gastos. Es mi trabajo de fin de máster (TFM).
 
-**Estado:** planificación. Todavía no hay aplicación ni despliegue, y ninguna cifra fiscal tiene validez.
+**Estado:** esqueleto de la aplicación con inicio de sesión. Todavía no calcula impuestos ni está desplegada.
+
+## Arrancar en local
+
+Necesitas Docker, .NET SDK 10 o posterior, Node.js 24.15 o posterior, Yarn 1 y el [CLI de ABP](https://abp.io/docs/latest/cli).
+
+1. Crea `.env` a partir de `.env.example` y elige una contraseña para PostgreSQL.
+2. Crea `Contelva/appsettings.secrets.json` a partir de `Contelva/appsettings.secrets.example.json`, con esa misma contraseña. Git ignora los dos ficheros.
+3. Prepara la base de datos y las dependencias:
+
+```bash
+docker compose up -d --wait
+cd Contelva
+abp install-libs
+dotnet run -- --migrate-database
+cd ../angular
+yarn install --frozen-lockfile
+```
+
+4. Arranca la API en una terminal y la web en otra:
+
+```bash
+dotnet run --project Contelva
+cd angular && yarn start
+```
+
+La web queda en <http://localhost:4200> y la API en <https://localhost:44393>. Si el navegador no confía en el certificado, ejecuta `dotnet dev-certs https --trust`.
+
+Pruebas: `dotnet test Contelva.Tests` y, dentro de `angular`, `yarn test --watch=false`.
 
 ## Documentación
 

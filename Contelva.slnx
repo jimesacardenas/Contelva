@@ -1,0 +1,8 @@
+<Solution>
+    <Configurations>
+        <Platform Name="Any CPU" />
+    </Configurations>
+
+    <Project Path="Contelva/Contelva.csproj" />
+    <Project Path="Contelva.Tests/Contelva.Tests.csproj" />
+</Solution>

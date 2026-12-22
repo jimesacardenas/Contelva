@@ -267,7 +267,7 @@ Los colores se definen una vez, como variables CSS, y se aplican al tema LeptonX
 
 Se usan los que trae la plantilla: Bootstrap 5, los componentes de ABP, ng-bootstrap y ngx-datatable en escritorio, con tarjetas en móvil. No se añade otra librería. Las fechas usan el campo nativo del navegador.
 
-ng-bootstrap declara soporte hasta Angular 21 y ngx-datatable hasta Angular 20; hay que probarlos con Angular 22 en `B1-01`.
+ng-bootstrap declara soporte hasta Angular 21 y ngx-datatable hasta Angular 20. En `B1-01` se comprobó con Angular 22 que funcionan la tabla, los menús, las ventanas y las pestañas.
 
 ## App Android (RF-13, opcional)
 

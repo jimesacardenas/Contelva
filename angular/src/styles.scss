@@ -1,0 +1,142 @@
+@font-face {
+  font-family: 'Familjen Grotesk';
+  src: url('assets/fonts/familjen-grotesk.woff2') format('woff2');
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+html:root {
+  --ct-brand: #cbddee;
+  --ct-ink: #1c2f45;
+  --ct-ink-soft: #4a5d73;
+  --ct-action: #2f5d9b;
+  --ct-accent: #ff9f66;
+  --ct-paper: #ffffff;
+  --ct-success: #1f7a4d;
+  --ct-danger: #b3261e;
+
+  --lpx-logo: url('assets/logo/logo.svg');
+  --lpx-logo-icon: url('assets/logo/icon.svg');
+}
+
+/* The free theme hard-codes its palette, so these rules need higher specificity than its own. */
+html:root {
+  --lpx-primary: var(--ct-action);
+  --lpx-brand: var(--ct-action);
+  --lpx-success: var(--ct-success);
+  --lpx-danger: var(--ct-danger);
+  --bs-primary: var(--ct-action);
+  --bs-primary-rgb: 47, 93, 155;
+  --bs-link-color: var(--ct-action);
+  --bs-link-color-rgb: 47, 93, 155;
+  --bs-link-hover-color: var(--ct-ink);
+  --bs-link-hover-color-rgb: 28, 47, 69;
+  --bs-body-font-family: 'Familjen Grotesk', system-ui, sans-serif;
+}
+
+html .btn-primary {
+  --bs-btn-bg: var(--ct-action);
+  --bs-btn-border-color: var(--ct-action);
+  --bs-btn-hover-bg: var(--ct-ink);
+  --bs-btn-hover-border-color: var(--ct-ink);
+  --bs-btn-active-bg: var(--ct-ink);
+  --bs-btn-active-border-color: var(--ct-ink);
+  --bs-btn-disabled-bg: var(--ct-action);
+  --bs-btn-disabled-border-color: var(--ct-action);
+  --bs-btn-focus-shadow-rgb: 47, 93, 155;
+}
+
+html .btn-secondary {
+  --bs-btn-bg: var(--ct-ink-soft);
+  --bs-btn-border-color: var(--ct-ink-soft);
+  --bs-btn-hover-bg: var(--ct-ink);
+  --bs-btn-hover-border-color: var(--ct-ink);
+  --bs-btn-active-bg: var(--ct-ink);
+  --bs-btn-active-border-color: var(--ct-ink);
+}
+
+html .form-check-input:checked,
+html .form-check-input[type='checkbox']:indeterminate {
+  background-color: var(--ct-action);
+  border-color: var(--ct-action) !important;
+}
+
+html .btn-outline-primary {
+  --bs-btn-color: var(--ct-action);
+  --bs-btn-border-color: var(--ct-action);
+  --bs-btn-hover-bg: var(--ct-action);
+  --bs-btn-hover-border-color: var(--ct-action);
+  --bs-btn-active-bg: var(--ct-action);
+  --bs-btn-active-border-color: var(--ct-action);
+}
+
+html .nav-tabs {
+  --bs-nav-tabs-link-active-color: var(--ct-action);
+}
+
+html .nav-tabs .nav-item .nav-link.active {
+  border-bottom-color: var(--ct-action);
+}
+
+html .nav-pills {
+  --bs-nav-pills-link-active-color: var(--ct-action);
+}
+
+html .dropdown-menu {
+  --bs-dropdown-link-active-bg: var(--ct-action);
+}
+
+html .form-control:focus,
+html .form-select:focus {
+  border-color: var(--ct-action);
+}
+
+html .lpx-sidebar,
+html .lpx-sidebar .lpx-logo-container,
+html .lpx-sidebar-container .lpx-sidebar .lpx-nav .lpx-nav-menu,
+html .lpx-topbar-container,
+html .lpx-footbar-container,
+html .lpx-mobile-navbar,
+html .user-menu-groups,
+html .lpx-mobile-nav-items {
+  background-color: var(--ct-brand);
+}
+
+/* The logo already includes the name. */
+html .lpx-brand-name {
+  display: none;
+}
+
+html .lpx-nav,
+html .lpx-nav-menu .lpx-menu-item-link,
+html .lpx-mobile-navbar .lpx-icon,
+html .lpx-mobile-navbar .user-menu .lpx-icon {
+  color: var(--ct-ink);
+}
+
+html .lpx-nav-menu .lpx-menu-item-link:hover,
+html .lpx-nav-menu .lpx-menu-item-link:hover .dd-icon,
+html .lpx-nav-menu .lpx-menu-item-link.selected,
+html .lpx-nav-menu .lpx-menu-item-link.expanded {
+  color: var(--ct-ink);
+}
+
+html .lpx-nav-menu .lpx-menu-item-link.selected,
+html .lpx-nav-menu .lpx-inner-menu-item .lpx-menu-item-link.selected,
+html .lpx-nav-menu .lpx-inner-menu-item .lpx-menu-item-link:hover {
+  background-color: var(--ct-paper);
+}
+
+html .lpx-nav-menu .lpx-menu-item-link.expanded:not(.selected) {
+  background-color: transparent;
+}
+
+html .lpx-nav-menu {
+  scrollbar-color: var(--ct-ink-soft) var(--ct-brand);
+}
+
+html .lpx-footbar-container .lpx-footbar {
+  padding: 0.5rem 1rem;
+  color: var(--ct-ink-soft);
+  font-size: 0.8125rem;
+}
