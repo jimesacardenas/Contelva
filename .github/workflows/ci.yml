@@ -1,0 +1,97 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  api:
+    name: API
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x
+      # NU1900: the audit could not run. NU1902 to NU1904: moderate, high and critical vulnerabilities.
+      - name: Restore and audit dependencies
+        run: dotnet restore Contelva.slnx "-warnaserror:NU1900;NU1902;NU1903;NU1904"
+      - name: Build
+        run: dotnet build Contelva.slnx --no-restore -c Release
+      # Includes the RNF-10 check: nothing from the paid ABP offering.
+      - name: Test
+        run: dotnet test Contelva.Tests --no-build -c Release
+
+  web:
+    name: Web
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: angular
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: yarn
+          cache-dependency-path: angular/yarn.lock
+      - run: yarn install --frozen-lockfile --non-interactive
+      - run: yarn test --watch=false
+      - run: yarn build:prod
+      - name: Audit runtime dependencies
+        run: ../.github/audit-yarn.sh . ../Contelva
+
+  docker:
+    name: Docker
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Create throwaway secrets
+        run: |
+          for name in POSTGRES_PASSWORD ADMIN_PASSWORD ENCRYPTION_PASSPHRASE CERTIFICATE_PASSPHRASE; do
+            echo "$name=$(openssl rand -hex 16)"
+          done > .env
+      - run: docker compose build
+      - run: docker compose up --wait --wait-timeout 180
+      - name: Check that the web and the API respond
+        run: |
+          curl -fsS http://localhost:4200 | grep -q '<app-root'
+          curl -fsS http://localhost:5080/health-status | grep -q Healthy
+          curl -fsS http://localhost:5080/Account/Login | grep -q 'LoginInput.Password'
+      - name: Check that only the web origin is allowed
+        run: |
+          allowed() { curl -fsS -o /dev/null -D - -H "Origin: $1" http://localhost:5080/health-status | grep -ci '^access-control-allow-origin' || true; }
+          test "$(allowed http://localhost:4200)" = 1
+          test "$(allowed https://evil.example)" = 0
+      - name: Show logs
+        if: failure()
+        run: docker compose logs --no-color --tail 100
+
+  secrets:
+    name: Secrets
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Scan the history of this branch
+        run: docker run --rm -v "$PWD:/repo:ro" ghcr.io/gitleaks/gitleaks:v8.30.1 git /repo --log-opts=HEAD --redact --verbose --no-banner

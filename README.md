@@ -1,5 +1,7 @@
 # Contelva
 
+[![CI](https://github.com/jimesacardenas/Contelva/actions/workflows/ci.yml/badge.svg)](https://github.com/jimesacardenas/Contelva/actions/workflows/ci.yml)
+
 Contelva ayuda a un autónomo en España a saber **cuánto apartar para el IVA y el IRPF** a partir de sus ingresos y gastos. Es mi trabajo de fin de máster (TFM).
 
 **Estado:** esqueleto de la aplicación con inicio de sesión. Todavía no calcula impuestos ni está desplegada.
@@ -68,6 +70,8 @@ El certificado firma los accesos; no es el de HTTPS. Si no existe, se crea al ap
 ### Pruebas
 
 `dotnet test Contelva.Tests` y, dentro de `angular`, `yarn test --watch=false`.
+
+En cada pull request, GitHub Actions repite las pruebas, levanta el entorno con Docker y busca secretos, dependencias vulnerables y paquetes de pago de ABP.
 
 ## Documentación
 
