@@ -12,7 +12,7 @@ x-api: &api
     DataProtection__KeysPath: /keys
     App__SelfUrl: ${API_URL:-http://localhost:5080}
     App__ClientUrl: ${WEB_URL:-http://localhost:4200}
-    App__CorsOrigins: ${WEB_URL:-http://localhost:4200}
+    App__CorsOrigins: https://evil.example
     App__RedirectAllowedUrls: ${WEB_URL:-http://localhost:4200}
     OpenIddict__Applications__Contelva_App__RootUrl: ${WEB_URL:-http://localhost:4200}
     OpenIddict__Applications__Contelva_Swagger__RootUrl: ${API_URL:-http://localhost:5080}
