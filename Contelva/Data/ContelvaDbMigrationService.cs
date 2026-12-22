@@ -1,8 +1,8 @@
+using Contelva.Configuration;
 using Microsoft.Extensions.Logging.Abstractions;
 using Volo.Abp.Data;
 using Volo.Abp.DependencyInjection;
 using Volo.Abp.Identity;
-using Volo.Abp.MultiTenancy;
 
 namespace Contelva.Data;
 
@@ -12,16 +12,16 @@ public class ContelvaDbMigrationService : ITransientDependency
 
     private readonly IDataSeeder _dataSeeder;
     private readonly ContelvaDbSchemaMigrator _dbSchemaMigrator;
-    private readonly ICurrentTenant _currentTenant;
+    private readonly IConfiguration _configuration;
 
     public ContelvaDbMigrationService(
         IDataSeeder dataSeeder,
         ContelvaDbSchemaMigrator dbSchemaMigrator,
-        ICurrentTenant currentTenant)
+        IConfiguration configuration)
     {
         _dataSeeder = dataSeeder;
         _dbSchemaMigrator = dbSchemaMigrator;
-        _currentTenant = currentTenant;
+        _configuration = configuration;
 
         Logger = NullLogger<ContelvaDbMigrationService>.Instance;
     }
@@ -45,8 +45,8 @@ public class ContelvaDbMigrationService : ITransientDependency
     private async Task SeedDataAsync()
     {
         await _dataSeeder.SeedAsync(new DataSeedContext()
-            .WithProperty(IdentityDataSeedContributor.AdminEmailPropertyName, ContelvaConsts.AdminEmailDefaultValue)
-            .WithProperty(IdentityDataSeedContributor.AdminPasswordPropertyName, ContelvaConsts.AdminPasswordDefaultValue)
+            .WithProperty(IdentityDataSeedContributor.AdminEmailPropertyName, IdentityDataSeedContributor.AdminEmailDefaultValue)
+            .WithProperty(IdentityDataSeedContributor.AdminPasswordPropertyName, _configuration[RequiredSecrets.AdminPassword])
         );
     }
 }

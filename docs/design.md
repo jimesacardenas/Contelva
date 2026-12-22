@@ -215,7 +215,9 @@ sequenceDiagram
 
 ## Acceso y seguridad
 
-- La web usa código de autorización con PKCE. En el cliente que crea la plantilla se quitan los permisos `password` y `client_credentials`.
+- La web usa código de autorización con PKCE. El cliente de Angular solo admite ese flujo y la renovación de sesión; se quitaron `password` y `client_credentials`, que traía la plantilla.
+- Fuera de desarrollo, la API no arranca si falta un secreto o si conserva un valor público de la plantilla.
+- `/health-status` solo devuelve el estado, sin detalles. Se quitó el panel `/health-ui` de la plantilla porque arrastraba `YamlDotNet`, con una vulnerabilidad conocida.
 - El registro de ABP avisa si un email ya existe. Se sustituye por el mensaje genérico de RF-01, tanto en la API como en la página de registro.
 - El CSV neutraliza las celdas que empiezan por `=`, `+`, `-` o `@` en los campos de texto, para que una hoja de cálculo no las ejecute.
 - El límite de intentos por IP se aplica al acceso, al registro y al OCR. Detrás de nginx, la API solo se fía de la IP que le pasa ese proxy.
