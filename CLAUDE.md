@@ -48,6 +48,8 @@ Se añadirán al crear el esqueleto (bloque 1), después de comprobar que funcio
 ## Forma de trabajar
 
 - Las tareas están en [GitHub Issues](https://github.com/jimesacardenas/Contelva/issues), agrupadas por bloque en *milestones*.
+- Cada tarea lleva un código de bloque y número: `B1-01`, `B2-01`… y `AND-01` para Android. No se cambia ni se reutiliza; una tarea nueva toma el siguiente número libre de su bloque.
+- Título del issue: `B3-01 · Registrar un ingreso (RF-03)`. Rama: `b3-01-registrar-ingreso`. Commit: `feat: add income entry (B3-01)`, con `Closes #N` en el cuerpo al terminar la tarea.
 - Una tarea por requisito (RF) o por parte de él, con cambios pequeños.
 - En el motor fiscal y las reglas de negocio, escribe antes la prueba y comprueba que falla.
 - Código, identificadores y mensajes de commit en inglés. Interfaz y documentación en español.

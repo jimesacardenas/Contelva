@@ -239,6 +239,36 @@ Todas se diseñan primero para 360 px.
 | Perfil fiscal | Datos del ejercicio, o por qué no está soportado |
 | Ajustes | Clave de OCR y avisos sobre Mistral |
 
+## Identidad visual
+
+**Tique, en tonos Bruma.** El importe que hay que apartar aparece en un tique de papel blanco, con el borde inferior en zigzag, sobre un azul pastel. El logotipo es ese mismo tique.
+
+| Uso | Color |
+|---|---|
+| Fondo de marca | `#CBDDEE` |
+| Texto y logotipo | `#1C2F45` |
+| Texto secundario | `#4A5D73` |
+| Botones y enlaces | `#2F5D9B` |
+| Acento | `#FF9F66` |
+| Tique, tablas y formularios | `#FFFFFF` |
+| Confirmación | `#1F7A4D` |
+| Error | `#B3261E` |
+
+- **El fondo de marca a toda pantalla** se usa solo en el inicio, el acceso y el icono de Android. En el resto va en la cabecera, y el contenido sobre blanco.
+- **El tique** se reserva para el importe que hay que apartar y el detalle de cada modelo.
+- **El acento** es siempre un fondo con texto oscuro. Marca el trimestre actual o lo pendiente, nunca un error.
+- El verde y el rojo van sobre blanco. Ningún aviso depende solo del color: lleva también icono o texto.
+- La letra es Familjen Grotesk, servida desde la propia aplicación, sin llamar a Google Fonts.
+- Solo hay modo claro.
+
+Los colores se definen una vez, como variables CSS, y se aplican al tema LeptonX Lite. La página de acceso la sirve la API y necesita sus propios estilos.
+
+### Componentes
+
+Se usan los que trae la plantilla: Bootstrap 5, los componentes de ABP, ng-bootstrap y ngx-datatable en escritorio, con tarjetas en móvil. No se añade otra librería. Las fechas usan el campo nativo del navegador.
+
+ng-bootstrap declara soporte hasta Angular 21 y ngx-datatable hasta Angular 20; hay que probarlos con Angular 22 en `B1-01`.
+
 ## App Android (RF-13, opcional)
 
 Capacitor empaqueta el mismo Angular. `PlatformService` es el único sitio que pregunta si se ejecuta dentro de la app. Tiene su propio cliente de acceso, `Contelva_Android`, y vuelve a la app mediante App Links. Lo primero es un prototipo del inicio de sesión: si no funciona bien, se queda en web.
@@ -260,6 +290,7 @@ Capacitor empaqueta el mismo Angular. `PlatformService` es el único sitio que p
 | Filtro por usuario | Un *tenant* por autónomo | Cada autónomo es un único usuario |
 | Calcular al consultar | Guardar estimaciones | Evita datos desfasados; son pocos registros |
 | Reglas en código | Reglas en base de datos | Cambian una vez al año y necesitan pruebas |
+| Componentes de la plantilla | PrimeNG o Angular Material | Evita duplicar estilos y peso |
 | No guardar documentos | Almacén de ficheros | Menos coste y menos datos que proteger |
 
 ## Por decidir
