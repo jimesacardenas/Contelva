@@ -61,7 +61,7 @@ La API no arranca si falta un valor obligatorio, y tampoco si conserva `CHANGE_M
 | Contraseña del certificado | `AuthServer__CertificatePassPhrase` | Fuera de desarrollo |
 | Ruta del certificado | `AuthServer__CertificatePath` | Fuera de desarrollo, si no es `openiddict.pfx` en la carpeta de la API |
 
-El certificado firma los accesos; no es el de HTTPS. Si no existe, se crea al aplicar migraciones fuera de desarrollo. Si cambias su contraseña, borra también el fichero: con Docker, `docker compose down` y `docker volume rm contelva_keys`. Habrá que volver a iniciar sesión.
+El certificado firma los accesos; no es el de HTTPS. Si no existe, se crea al aplicar migraciones fuera de desarrollo, y dura cinco años. Si cambias su contraseña, borra también el fichero: con Docker, `docker compose down` y `docker volume rm contelva_keys`. Habrá que volver a iniciar sesión.
 
 `appsettings.secrets.json` solo se lee en desarrollo, y las variables de entorno tienen prioridad sobre él. `Seed:AdminPassword` solo se usa al crear el usuario `admin`; cambiarla después no modifica una cuenta que ya existe.
 

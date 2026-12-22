@@ -17,6 +17,7 @@ public sealed class TokenCertificateTests : IDisposable
         using var certificate = X509CertificateLoader.LoadPkcs12FromFile(path, "test-only");
         var usage = certificate.Extensions.OfType<X509KeyUsageExtension>().Single().KeyUsages;
         Assert.True(certificate.HasPrivateKey);
+        Assert.Single(Directory.GetFiles(Path.GetDirectoryName(path)!));
         Assert.Equal(X509KeyUsageFlags.DigitalSignature | X509KeyUsageFlags.KeyEncipherment, usage);
         Assert.True(certificate.NotAfter > DateTime.Now.AddYears(4));
     }

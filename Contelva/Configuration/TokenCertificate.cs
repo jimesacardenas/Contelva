@@ -22,7 +22,11 @@ public static class TokenCertificate
         using var certificate = request.CreateSelfSigned(now.AddDays(-1), now.AddYears(5));
 
         Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path))!);
-        File.WriteAllBytes(path, certificate.Export(X509ContentType.Pkcs12, passPhrase));
+
+        // Written aside and then moved, so an interruption never leaves a truncated certificate.
+        var temporaryPath = path + ".tmp";
+        File.WriteAllBytes(temporaryPath, certificate.Export(X509ContentType.Pkcs12, passPhrase));
+        File.Move(temporaryPath, path);
         return true;
     }
 }

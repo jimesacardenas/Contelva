@@ -20,7 +20,7 @@ COPY Contelva/package.json Contelva/yarn.lock Contelva/abp.resourcemapping.js Co
 RUN cd Contelva && /tools/abp install-libs && test -d wwwroot/libs/jquery
 
 COPY Contelva Contelva
-RUN --mount=type=cache,target=/root/.nuget/packages dotnet publish Contelva -c Release --no-restore -o /app
+RUN --mount=type=cache,target=/root/.nuget/packages dotnet publish Contelva -c Release -o /app
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0
 WORKDIR /app
