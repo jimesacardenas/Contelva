@@ -1,0 +1,61 @@
+# Contelva
+
+Aplicación web para que un autónomo en España sepa cuánto apartar para el IVA (modelo 303) y el IRPF (modelo 130). Es un trabajo de fin de máster, hecho por una sola persona.
+
+Este repositorio **sí es un proyecto de software**. Si un `CLAUDE.md` de una carpeta superior habla de materiales de un curso, no se aplica aquí.
+
+**Estado:** diseño terminado, todavía sin código.
+
+## Qué leer antes de trabajar
+
+1. [docs/requirements.md](docs/requirements.md): qué se construye. Manda sobre todo lo demás.
+2. [docs/design.md](docs/design.md): cómo se construye.
+3. [docs/planning/18-despliegue.md](docs/planning/18-despliegue.md): solo para Docker y publicación.
+
+`docs/planning/04-investigacion-normativa.md` es material de consulta anterior al RDL 43/2026. No saques reglas fiscales de ahí.
+
+## Tecnología
+
+ABP 10.6 gratuito (plantilla `app-nolayers`), .NET 10, PostgreSQL 18, Angular 22, LeptonX Lite y Docker Compose.
+
+## Comandos
+
+Se añadirán al crear el esqueleto (bloque 1), después de comprobar que funcionan.
+
+## Reglas
+
+**Reglas fiscales**
+- No inventes ni completes de memoria una regla fiscal. Si no está en los requisitos, pregunta.
+- No cambies el resultado esperado de un caso CP para que pase una prueba.
+- Los importes son `decimal`, nunca `double` ni `float`.
+- `Taxes/Engine` no depende de ABP, de la base de datos ni del reloj.
+
+**ABP**
+- Usa solo paquetes, módulos y temas gratuitos. Nada de `*.Pro`, `nuget.abp.io`, `AbpLicenseCode` ni ABP Suite.
+- No ejecutes `abp login`, `abp logout` ni actualices el CLI de ABP: afectan a todo el equipo.
+- No ejecutes `etc/docker/run-docker.ps1` de la plantilla. Su contenedor `postgres-db` choca con otros proyectos; Contelva usa el puerto 5434.
+
+**Seguridad y datos**
+- Usa solo datos ficticios.
+- No escribas claves, contraseñas ni claves de Mistral en el código, los logs o los commits. El repositorio es público.
+- Toda entidad del usuario implementa `IUserOwned`, y todo endpoint nuevo lleva su prueba de acceso cruzado.
+- Ocultar una opción en la pantalla no la protege: el permiso se comprueba en la API.
+
+**Alcance**
+- No añadas funciones que no estén en los requisitos. Propónlas antes.
+- Si el código obliga a cambiar el diseño, actualiza el documento en el mismo commit.
+
+## Forma de trabajar
+
+- Las tareas están en [GitHub Issues](https://github.com/jimesacardenas/Contelva/issues), agrupadas por bloque en *milestones*.
+- Una tarea por requisito (RF) o por parte de él, con cambios pequeños.
+- En el motor fiscal y las reglas de negocio, escribe antes la prueba y comprueba que falla.
+- Código, identificadores y mensajes de commit en inglés. Interfaz y documentación en español.
+- Commits convencionales (`feat:`, `fix:`, `docs:`), sin atribución a herramientas de IA. Haz commit o push solo cuando se pida.
+
+## Una tarea está terminada cuando
+
+- [ ] Se cumplen los criterios de aceptación de su RF.
+- [ ] Las pruebas pasan y se han ejecutado de verdad.
+- [ ] La pantalla funciona a 360 px y con teclado, si la hay.
+- [ ] Lo que no se haya podido comprobar está dicho.
