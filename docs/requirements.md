@@ -8,7 +8,9 @@
 
 **Perfil soportado:** persona física en territorio común, IVA general trimestral por devengo, IRPF en estimación directa **normal**, cifra de negocios inferior a 250.000 €, sin empleados.
 
-**Fuera de alcance:** emitir facturas, presentar impuestos, OCR de facturas emitidas, guardar los justificantes, estimación directa simplificada, rectificativas, inversión del sujeto pasivo, criterio de caja, modelo 115, criterio de cobros y pagos en el IRPF, bienes de inversión y amortizaciones, facturas con varios tipos de IVA, cierre automático de periodos, banca, gestorías, avisos por email, datos reales.
+**Incluye OCR real de gastos e ingresos** (tickets, facturas recibidas y facturas emitidas con otro programa), con la clave de cada autónomo: RF-11 y RF-12.
+
+**Fuera de alcance:** emitir facturas, presentar impuestos, guardar los ficheros de los justificantes, estimación directa simplificada, rectificativas, inversión del sujeto pasivo, criterio de caja, modelo 115, criterio de cobros y pagos en el IRPF, bienes de inversión y amortizaciones, facturas con varios tipos de IVA, cierre automático de periodos, banca, gestorías, avisos por email, datos reales.
 
 La estimación directa simplificada es muy común entre autónomos. Dejarla fuera es la **principal limitación** y la primera ampliación.
 
@@ -19,7 +21,7 @@ La estimación directa simplificada es muy común entre autónomos. Dejarla fuer
 | Autónomo | Se da de alta, registra datos y consulta la estimación |
 | Evaluador | Usa la cuenta de prueba, con lectura y escritura |
 | Sistema | Valida, calcula y restaura la demo cada noche |
-| Mistral (externo) | Lee el ticket con la clave del propio autónomo |
+| Mistral (externo) | Lee el documento con la clave del propio autónomo |
 
 ## Glosario
 
@@ -33,7 +35,8 @@ La estimación directa simplificada es muy común entre autónomos. Dejarla fuer
 | Declarado | Importe que el usuario anota como ya presentado |
 | Impuestos a apartar | Suma de lo estimado y aún no declarado |
 | Clave de OCR | Clave de API de Mistral que crea y aporta cada autónomo |
-| Propuesta | Datos leídos de un ticket que el usuario aún no ha confirmado |
+| Documento | Ticket, factura recibida o factura emitida que se lee con OCR |
+| Propuesta | Datos leídos de un documento que el usuario aún no ha confirmado |
 
 ## Requisitos funcionales
 
@@ -51,7 +54,7 @@ MoSCoW: **M** imprescindible, **S** si no compromete el plazo, **C** solo si sob
 | RF-08 | Mostrar «Impuestos a apartar» y su desglose | M |
 | RF-09 | Cuenta de prueba con datos sintéticos restaurados cada noche | M |
 | RF-10 | Exportar ingresos y gastos a CSV | S |
-| RF-11 | Subir un ticket, revisar los datos extraídos y confirmarlo como gasto | S |
+| RF-11 | Subir un documento, revisar los datos extraídos y confirmarlo como gasto o ingreso | S |
 | RF-12 | Guardar, sustituir y borrar la clave de OCR propia | S |
 
 RF-11 y RF-12 están en el plan, pero son **S** porque la aplicación funciona sin ellos.
@@ -101,19 +104,23 @@ RF-11 y RF-12 están en el plan, pero son **S** porque la aplicación funciona s
 **RF-10 · CSV**
 - Dado un usuario con registros, cuando exporta, entonces obtiene solo sus ingresos y gastos, con los anulados marcados.
 
-**RF-11 · Ticket con OCR**
-- Datos propuestos: proveedor, fecha, base, cuota y total. Los porcentajes deducibles los decide el usuario.
+**RF-11 · Documentos con OCR**
+- El usuario indica si es gasto o ingreso antes de subirlo.
+- Datos propuestos en un gasto: proveedor, fecha, base, cuota y total. Los porcentajes deducibles los decide el usuario.
+- Datos propuestos en un ingreso: número, cliente, fecha de expedición, fecha de operación, base, tipo de IVA, cuota, retención y total.
+- Al confirmar se aplican las mismas reglas que en el registro manual (RF-03 y RF-04), incluido el rechazo de números de factura repetidos.
+- Dada una factura de ingreso con varios tipos de IVA, cuando se lee, entonces se avisa de que no está soportada y no se puede confirmar.
 - Dado un JPG, PNG o PDF de una página y hasta 5 MB, cuando lo subo con mi clave guardada, entonces veo una propuesta editable junto a la imagen, y no computa hasta que la confirmo.
 - Dado otro formato, comprobado por su contenido y no por la extensión, o un tamaño mayor, cuando lo subo, entonces se rechaza sin enviarlo a Mistral.
 - Dado un dato que no se lee, cuando veo la propuesta, entonces aparece vacío, nunca inventado.
-- Dada una propuesta en la que base + cuota difiere del total en más de 0,02 €, cuando la veo, entonces hay un aviso.
-- Dado un fallo, una clave rechazada, una cuota agotada o 30 s sin respuesta, cuando ocurre, entonces veo la causa y puedo registrar el gasto a mano.
+- Dada una propuesta cuyo total difiere en más de 0,02 € de base + cuota (en ingresos, menos la retención), cuando la veo, entonces hay un aviso. En ingresos se admite también el total sin descontar la retención.
+- Dado un fallo, una clave rechazada, una cuota agotada o 30 s sin respuesta, cuando ocurre, entonces veo la causa y puedo registrar el gasto o el ingreso a mano.
 - El fichero no se guarda: se descarta al terminar la extracción.
-- Sin clave propia solo se ofrecen tickets de ejemplo con extracción simulada, sin llamadas externas.
+- Sin clave propia solo se ofrecen documentos de ejemplo (un gasto y un ingreso) con extracción simulada, sin llamadas externas.
 
 **RF-12 · Clave de OCR**
 - Dada una clave guardada, cuando abro los ajustes, entonces veo solo sus 4 últimos caracteres, y puedo sustituirla o borrarla.
-- Antes de guardarla veo que el ticket se envía a Mistral, que su modo gratuito puede usar los datos para entrenar y cómo desactivarlo.
+- Antes de guardarla veo que el documento se envía a Mistral, que su modo gratuito puede usar los datos para entrenar y cómo desactivarlo.
 - Dada la cuenta de prueba compartida, cuando intento guardar una clave, entonces no se permite: otros visitantes podrían gastarla.
 
 ## Reglas fiscales
@@ -169,8 +176,8 @@ Neto del año anterior superior a 12.000 €, salvo en CP-07.
 | RNF-05 | El motor fiscal es puro y sin acceso a datos | Pruebas unitarias de CP-01 a CP-07 |
 | RNF-06 | Instalable en local siguiendo solo el README | Prueba en una copia limpia |
 | RNF-07 | Las claves de OCR se cifran en la base de datos, con la clave maestra fuera de ella, y nunca salen en respuestas ni logs | Prueba automática e inspección de la base de datos |
-| RNF-08 | La respuesta del OCR se trata como no confiable: se valida contra un esquema y nunca ejecuta acciones | Prueba con un ticket que contiene instrucciones |
-| RNF-09 | El proveedor de OCR se puede cambiar sin tocar gastos ni motor fiscal | El simulado y Mistral comparten interfaz y pruebas |
+| RNF-08 | La respuesta del OCR se trata como no confiable: se valida contra un esquema y nunca ejecuta acciones | Prueba con un documento que contiene instrucciones |
+| RNF-09 | El proveedor de OCR se puede cambiar sin tocar ingresos, gastos ni motor fiscal | El simulado y Mistral comparten interfaz y pruebas |
 
 ## Restricciones
 
@@ -189,25 +196,25 @@ Horas **supuestas**, sin medir. Los bloques 1 a 4 suman 144 h. Si al terminar el
 | 3 | RF-03 y RF-04 | 44 |
 | 4 | Motor fiscal: RF-05 y RF-06 | 40 |
 | 5 | RF-07, RF-08 y RF-09 | 24 |
-| 6 | OCR: RF-11 y RF-12 | 35 |
+| 6 | OCR de gastos e ingresos: RF-11 y RF-12 | 44 |
 | 7 | README, slides y vídeo | 20 |
-| | **Total** | **223** |
+| | **Total** | **232** |
 
-223 h son unas **15 semanas**; sin el OCR serían 188 h. RF-10 queda fuera de esa cifra.
+232 h son unas **16 semanas**; sin el OCR serían 188 h. RF-10 queda fuera de esa cifra.
 
 ## Cerrado significa
 
 - [ ] CP-01 a CP-07 pasan en CI.
 - [ ] Los criterios de los RF imprescindibles y los RNF se verifican.
 - [ ] La demo desplegada cumple RF-09.
-- [ ] RF-11 y RF-12 funcionan con una clave real y tickets ficticios.
+- [ ] RF-11 y RF-12 funcionan con una clave real, en un gasto y en un ingreso ficticios.
 - [ ] El README tiene los seis apartados del TFM.
 - [ ] Slides y vídeo están publicados y enlazados.
 - [ ] `output/` y `tmp/` no están en el repositorio publicado.
 
 ## Riesgo abierto: OCR gratuito
 
-**Sin confirmar:** que el modo gratuito de Mistral incluya OCR, y con qué límites. Se comprueba antes del bloque 6 con una clave propia y cinco tickets ficticios.
+**Sin confirmar:** que el modo gratuito de Mistral incluya OCR, y con qué límites. Se comprueba antes del bloque 6 con una clave propia y diez documentos ficticios: cinco gastos y cinco ingresos.
 
 - Si no lo incluye: Tesseract en el servidor (gratis, menos preciso) o uso de pago por cada autónomo.
 - Gemini gratuito está descartado: [sus condiciones](https://aistudio.google.com/docs/terms) exigen el servicio de pago en aplicaciones para usuarios del Espacio Económico Europeo.

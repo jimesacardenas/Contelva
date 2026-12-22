@@ -14,7 +14,7 @@ El autónomo cobra importes con IVA y retenciones mezclados con su dinero, y des
 |---|---|
 | Perfil | Alta y bloqueo de los casos no soportados |
 | Ingresos y gastos | Registro manual, listado y anulación |
-| Tickets | OCR con la clave de Mistral de cada autónomo; se revisa antes de confirmar |
+| Tickets y facturas | OCR de gastos e ingresos con la clave de Mistral de cada autónomo; se revisa antes de confirmar |
 | Estimación | Modelo 303 (IVA) y 130 (IRPF), con desglose |
 | Declarado | Se anota lo presentado; si los datos cambian, se avisa |
 | Impuestos a apartar | Suma de lo estimado y aún no declarado |
