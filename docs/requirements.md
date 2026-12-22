@@ -280,7 +280,7 @@ Las pantallas se diseñan para móvil desde el bloque 2, se haga o no la app.
 - **Plantilla abierta: probada el 2026-12-22.** `--use-open-source-template` genera ABP 10.6.1 sin paquetes de pago; la API y Angular compilan, y las migraciones y el inicio de sesión contra la API funcionan con PostgreSQL 18.
 - **Dependencias vulnerables:** la plantilla arrastra `YamlDotNet` 16.3.0 (gravedad alta) y `MessagePack` 3.1.7 (moderada). Hay que actualizarlas en el bloque 1.
 - **Valores por defecto:** antes de publicar hay que cambiar la contraseña de `admin`, la frase de cifrado, la del certificado y las contraseñas de Docker que trae la plantilla.
-- **Inicio de sesión:** el navegador y los contenedores ven la API con direcciones distintas. Se resuelve en el bloque 1, antes de programar funciones.
+- **Inicio de sesión: resuelto en `B1-04`.** Entrar, salir y renovar la sesión funciona con la API y Angular ejecutados directamente y con todo en Docker.
 - **Inicio de sesión en Android:** ABP no documenta Capacitor. Se prueba antes de invertir en el resto de RF-13.
 
 ## Siguiente paso
