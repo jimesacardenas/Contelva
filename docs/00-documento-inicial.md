@@ -2,11 +2,11 @@
 
 Contelva ayuda a un autónomo en España a saber **cuánto dinero debe apartar para impuestos**, a partir de sus ingresos y gastos. No emite facturas, no presenta impuestos y no sustituye a una gestoría.
 
-> Estado a 2026-12-22: planificación, sin código. El detalle que manda está en [requirements.md](requirements.md).
+> Estado a 2026-12-22: planificación, sin código. Si algo no coincide, vale lo que diga [requirements.md](requirements.md).
 
 ## Problema
 
-El autónomo cobra importes con IVA y retenciones mezclados con su dinero, y descubre lo que debe al final del trimestre.
+El autónomo cobra facturas con IVA y retenciones, todo mezclado con su propio dinero, y hasta el final del trimestre no descubre cuánto debe.
 
 ## Qué hará en el TFM
 
@@ -28,12 +28,12 @@ Fuente: «Documentación TFM», lección del Proyecto Final del máster.
 | Requisito | Hecho |
 |---|---|
 | README con descripción, stack, instalación, estructura, funcionalidades y usuario de prueba | Solo la descripción |
-| Repositorio público en GitHub (privado solo si está justificado) | No |
+| Repositorio público en GitHub (privado solo si está justificado) | Sí: [jimesacardenas/Contelva](https://github.com/jimesacardenas/Contelva) |
 | Despliegue funcionando (recomendado) | No |
 | Slides | No |
 | Vídeo explicativo con captura de pantalla | No |
 
-El plazo del temario (20/07/2026) ha pasado. Se admiten entregas posteriores, con tiempos de corrección que pueden variar.
+El plazo del temario (20/07/2026) ya ha pasado, pero se puede entregar más tarde. En ese caso, la corrección puede tardar más o menos de lo habitual.
 
 ## Abierto
 

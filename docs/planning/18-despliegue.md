@@ -17,7 +17,7 @@ Cómo publicar la demo definida en los [requisitos](../requirements.md). Todaví
 
 ## Pendiente de decidir
 
-Proveedor, región, URL y coste. Hace falta antes del primer despliegue.
+Falta decidir el proveedor, la región, la URL y el coste. Tiene que estar resuelto antes del primer despliegue.
 
 ## Antes de publicar
 

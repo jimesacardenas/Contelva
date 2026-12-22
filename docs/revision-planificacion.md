@@ -2,7 +2,9 @@
 
 **Veredicto: mejorable. No empieces a programar con estos documentos tal como están.** El análisis es bueno; fallan el tamaño del alcance, la vigencia fiscal y la coherencia entre documentos.
 
-> Fecha: 2026-12-22. Base: los documentos de planificación anteriores (retirados después; están en el historial de Git, y los números 02 a 17 de este texto se refieren a ellos), los módulos 017–019, 046, 070 y 113 del máster, y dos revisiones independientes (coherencia y requisitos; hechos legales y técnicos).
+> Fecha: 2026-12-22. Para esta revisión se leyeron los documentos de planificación anteriores y los módulos 017–019, 046, 070 y 113 del máster. Además hubo dos revisiones independientes: una de coherencia y requisitos, y otra de hechos legales y técnicos.
+>
+> Los números 02 a 17 que aparecen en el texto son esos documentos anteriores. Se retiraron después y siguen en el historial de Git.
 
 ## Antes de escribir código
 
@@ -13,9 +15,9 @@
 
 ## Lo que está bien
 
-- Separa lo verificado, lo supuesto y lo pendiente, con fuentes oficiales.
-- Historias con ID, dependencias y criterios Dado/Cuando/Entonces, muchos con importes.
-- No-objetivos claros, flujos con alternativas y decisiones con opciones descartadas.
+- Se distingue lo verificado de lo supuesto y lo pendiente, y se citan fuentes oficiales.
+- Las historias tienen ID, dependencias y criterios Dado/Cuando/Entonces, muchos con importes.
+- Queda claro qué no se va a hacer, los flujos incluyen alternativas y las decisiones explican qué opciones se descartaron.
 - Las sumas de horas cuadran y el README no exagera el estado del proyecto.
 
 ## ¿Están bien planteados los requisitos?
@@ -46,7 +48,7 @@ El [RDL 43/2026](https://www.boe.es/buscar/doc.php?id=BOE-A-2026-24701) (BOE de 
 | IVA de declaración anual desde 2027, voluntario, hasta 85.000 € | Falta bloquearlo en el alta o soportarlo |
 | VERI\*FACTU: los sistemas deben adaptarse antes del 06/10/2028 | 02, 04, 11, 12, 16 y 17 mencionan 2027 |
 
-Consecuencia de diseño: **las reglas fiscales deben versionarse por ejercicio** desde el primer día.
+Por eso **las reglas fiscales deben versionarse por ejercicio** desde el primer día.
 
 ### 2. Alcance (crítico)
 
@@ -90,7 +92,7 @@ Objetivo: entregable en unas 12 semanas. **Las 150–200 h son orientativas**: h
 | Casos de prueba fiscales de lo incluido | Mutación y análisis dinámico |
 | Despliegue, README, slides y vídeo | Puerta M2 |
 
-Dos decisiones asociadas, que modifican enmiendas aprobadas:
+Este alcance obliga a cambiar dos enmiendas que ya estaban aprobadas:
 
 - Permitir escritura en la demo con datos sintéticos, sin subida de ficheros y con reinicio nocturno.
 - Exigir la firma del asesor antes de usar datos reales, no para la demo. Mostrar «Sin validez fiscal».

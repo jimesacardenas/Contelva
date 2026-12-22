@@ -1,6 +1,6 @@
 # Contelva
 
-Contelva ayuda a un autónomo en España a saber **cuánto apartar para el IVA y el IRPF** a partir de sus ingresos y gastos. Es el proyecto de fin de máster (TFM).
+Contelva ayuda a un autónomo en España a saber **cuánto apartar para el IVA y el IRPF** a partir de sus ingresos y gastos. Es mi trabajo de fin de máster (TFM).
 
 **Estado:** planificación. Todavía no hay aplicación ni despliegue, y ninguna cifra fiscal tiene validez.
 

@@ -1,8 +1,8 @@
 # Contelva: requisitos del TFM
 
-**Este documento manda** sobre cualquier otro del repositorio. Objetivo: una aplicación desplegada en la que un autónomo registra ingresos y gastos y ve cuánto apartar para el IVA y el IRPF.
+El objetivo es tener una aplicación desplegada en la que un autónomo registre sus ingresos y gastos y vea cuánto apartar para el IVA y el IRPF. **Si otro documento del repositorio dice algo distinto, manda este.**
 
-> Fecha: 2026-12-22. Cifras **sin validez fiscal**: ningún asesor las ha firmado. Las reglas aplican el RDL 43/2026, [convalidado el 2026-12-22 según la prensa](https://www.idealista.com/news/inmobiliario/vivienda/2026/12/22/930319-la-diputacion-permanente-aprueba-prorrogar-el-impuesto-a-la-banca-y-destinar-lo); falta verlo publicado en el BOE.
+> Fecha: 2026-12-22. Las cifras **no tienen validez fiscal**: ningún asesor las ha firmado. Las reglas aplican el RDL 43/2026, [convalidado el 2026-12-22 según la prensa](https://www.idealista.com/news/inmobiliario/vivienda/2026/12/22/930319-la-diputacion-permanente-aprueba-prorrogar-el-impuesto-a-la-banca-y-destinar-lo); falta verlo publicado en el BOE.
 
 ## Alcance
 
@@ -10,9 +10,14 @@
 
 **Incluye OCR real de gastos e ingresos** (tickets, facturas recibidas y facturas emitidas con otro programa), con la clave de cada autónomo: RF-11 y RF-12.
 
-**Fuera de alcance:** emitir facturas, presentar impuestos, guardar los ficheros de los justificantes, estimación directa simplificada, rectificativas, inversión del sujeto pasivo, criterio de caja, modelo 115, criterio de cobros y pagos en el IRPF, bienes de inversión y amortizaciones, facturas con varios tipos de IVA, ingresos sin IVA (exentos, clientes de fuera de España, exportaciones y donativos al 0 %), cierre automático de periodos, banca, gestorías, avisos por email, datos reales.
+**Fuera de alcance:**
 
-La estimación directa simplificada es muy común entre autónomos. Dejarla fuera es la **principal limitación** y la primera ampliación.
+- **Funciones:** emitir facturas, presentar impuestos, guardar los ficheros de los justificantes, cierre automático de periodos, banca, gestorías y avisos por email.
+- **IVA:** rectificativas, inversión del sujeto pasivo, criterio de caja, facturas con varios tipos de IVA e ingresos sin IVA (exentos, clientes de fuera de España, exportaciones y donativos al 0 %).
+- **IRPF:** estimación directa simplificada, modelo 115, criterio de cobros y pagos, bienes de inversión y amortizaciones.
+- **Datos reales.**
+
+La estimación directa simplificada es muy común entre autónomos. No incluirla es la **principal limitación** de esta versión, y es lo primero que habría que añadir después.
 
 ## Actores
 
@@ -217,7 +222,7 @@ Neto del año anterior superior a 12.000 €, salvo en CP-07. Obligado al 130, s
 
 ## Plan y esfuerzo
 
-Horas **supuestas**, sin medir. Los bloques 1 a 4 suman 148 h. Si al terminar el bloque 4 se han gastado más de 170 h, se quita primero el aviso de diferencias de RF-07 y, si no basta, el OCR real, dejando solo el simulado.
+Las horas son **supuestas**; todavía no se ha medido nada. Los bloques 1 a 4 suman 148 h. Si al terminar el bloque 4 se han gastado más de 170 h, primero se quita el aviso de diferencias de RF-07. Si no basta, se quita también el OCR real y queda solo el simulado.
 
 | Bloque | Contenido | Horas |
 |---|---|---|
@@ -230,7 +235,7 @@ Horas **supuestas**, sin medir. Los bloques 1 a 4 suman 148 h. Si al terminar el
 | 7 | README, slides y vídeo | 20 |
 | | **Total** | **236** |
 
-236 h son unas **16 semanas**; sin el OCR serían 192 h. RF-10 queda fuera de esa cifra.
+236 h son unas **16 semanas**. Sin el OCR serían 192 h. RF-10 no está contado.
 
 ## Cerrado significa
 
@@ -244,11 +249,11 @@ Horas **supuestas**, sin medir. Los bloques 1 a 4 suman 148 h. Si al terminar el
 
 ## Riesgo abierto: OCR gratuito
 
-**Sin confirmar:** que el modo gratuito de Mistral incluya OCR, y con qué límites. Se comprueba antes del bloque 6 con una clave propia y diez documentos ficticios: cinco gastos y cinco ingresos.
+**Falta confirmar** si el modo gratuito de Mistral incluye OCR y con qué límites. Hay que probarlo antes del bloque 6 con una clave propia y diez documentos ficticios: cinco gastos y cinco ingresos.
 
-- Si no lo incluye: Tesseract en el servidor (gratis, menos preciso) o uso de pago por cada autónomo.
+- Si no lo incluye, quedan dos opciones: Tesseract en el servidor, gratis pero menos preciso, o que cada autónomo pague su uso.
 - Gemini gratuito está descartado: [sus condiciones](https://aistudio.google.com/docs/terms) exigen el servicio de pago en aplicaciones para usuarios del Espacio Económico Europeo.
 
 ## Siguiente paso
 
-Cinco entrevistas cortas a autónomos, en paralelo al bloque 1. Después, `design.md` con el modelo de datos y el contrato de API.
+Hacer cinco entrevistas cortas a autónomos, en paralelo al bloque 1. Después, escribir `design.md` con el modelo de datos y el contrato de API.
