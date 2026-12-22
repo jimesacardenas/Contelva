@@ -4,7 +4,7 @@ Aplicación web para que un autónomo en España sepa cuánto apartar para el IV
 
 Este repositorio **sí es un proyecto de software**. Si un `CLAUDE.md` de una carpeta superior habla de materiales de un curso, no se aplica aquí.
 
-**Estado:** esqueleto creado (`B1-01`), secretos fuera del código (`B1-02`), entorno completo en Docker (`B1-03`) e inicio de sesión comprobado (`B1-04`). Todavía no hay funciones fiscales.
+**Estado:** esqueleto creado (`B1-01`), secretos fuera del código (`B1-02`), entorno completo en Docker (`B1-03`), inicio de sesión comprobado (`B1-04`) e integración continua (`B1-05`). Todavía no hay funciones fiscales.
 
 ## Qué leer antes de trabajar
 
@@ -74,6 +74,7 @@ Las contraseñas locales van en `.env` y `Contelva/appsettings.secrets.json`, qu
 - La rama se queda en local hasta que el usuario dé la orden de hacer push.
 - Esa orden incluye dos pasos: subir la rama de la tarea y abrir su pull request hacia `master`.
 - El pull request lleva el mismo título que el issue, un resumen, las comprobaciones hechas, lo que no se ha probado y `Closes #N`. Sin atribución a herramientas de IA.
+- No se fusiona un pull request con la integración continua en rojo.
 - La orden de push no autoriza a fusionar. El usuario decide cuándo se fusiona.
 - No se usa `push --force`, `--all` ni `--mirror`.
 
