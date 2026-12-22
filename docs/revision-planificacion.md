@@ -79,7 +79,7 @@ Las enmiendas de 16 prevalecen, pero el texto antiguo sigue vivo y un agente lo 
 
 ## Alcance TFM recomendado
 
-**Aceptado el 2026-12-22** y desarrollado en [requirements.md](requirements.md), que manda sobre este resumen. Después se añadió el OCR real de gastos e ingresos con clave propia, que aquí figura como excluido.
+**Aceptado el 2026-12-22** y desarrollado en [requirements.md](requirements.md), que manda sobre este resumen. Después se añadió el OCR real de gastos e ingresos con clave propia, que aquí figura como excluido. También se eligió ABP en su versión gratuita y se añadió una app Android opcional.
 
 Objetivo: entregable en unas 12 semanas. **Las 150–200 h son orientativas**: hay que estimarlas historia a historia.
 

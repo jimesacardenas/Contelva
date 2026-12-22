@@ -9,6 +9,7 @@ Contelva ayuda a un autónomo en España a saber **cuánto apartar para el IVA y
 | Si quieres... | Empieza aquí |
 |---|---|
 | Saber qué se construye | [Requisitos del TFM](docs/requirements.md): es la fuente que manda |
+| Saber cómo se construye | [Diseño técnico](docs/design.md) |
 | Entender el proyecto en una página | [Documento inicial](docs/00-documento-inicial.md) |
 | Ver cómo se llegó a este alcance | [Revisión de la planificación](docs/revision-planificacion.md) |
 | Conocer el marco fiscal y sus fuentes | [Investigación normativa](docs/planning/04-investigacion-normativa.md), anterior al RDL 43/2026 |
