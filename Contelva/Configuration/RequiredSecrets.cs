@@ -8,6 +8,9 @@ public static class RequiredSecrets
     public const string CertificatePassPhrase = "AuthServer:CertificatePassPhrase";
     public const string AdminPassword = "Seed:AdminPassword";
 
+    // ABP does not validate the password of the seeded admin.
+    private const int AdminPasswordMinLength = 12;
+
     private const string Placeholder = "CHANGE_ME";
 
     // Defaults published in the ABP source code.
@@ -26,9 +29,10 @@ public static class RequiredSecrets
             required.Add(AdminPassword);
         }
 
-        return required.Where(key => !IsUsable(configuration[key])).ToList();
+        return required.Where(key => !IsUsable(key, configuration[key])).ToList();
     }
 
-    private static bool IsUsable(string? value) =>
-        !string.IsNullOrWhiteSpace(value) && !value.Contains(Placeholder) && !PublicValues.Contains(value);
+    private static bool IsUsable(string key, string? value) =>
+        !string.IsNullOrWhiteSpace(value) && !value.Contains(Placeholder) && !PublicValues.Contains(value)
+        && (key != AdminPassword || value.Length >= AdminPasswordMinLength);
 }

@@ -41,6 +41,7 @@ public class RequiredSecretsTests
     [InlineData(AdminPassword, "1q2w3E*")]
     [InlineData(AdminPassword, "CHANGE_ME")]
     [InlineData(AdminPassword, "  ")]
+    [InlineData(AdminPassword, "elevenchars")]
     [InlineData(PassPhrase, "gsKnGZ041HLL4IM8")]
     [InlineData(Connection, "Host=db;Password=CHANGE_ME")]
     public void Public_and_placeholder_values_are_rejected(string key, string value)

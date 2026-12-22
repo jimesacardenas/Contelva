@@ -23,10 +23,11 @@ public class Program
             var builder = WebApplication.CreateBuilder(args);
             if (builder.Environment.IsDevelopment())
             {
-                // Local secrets file. Environment variables are added again so that they still win.
+                // Local secrets file. The other sources are added again so that they still win.
                 builder.Configuration
                     .AddJsonFile("appsettings.secrets.json", optional: true)
-                    .AddEnvironmentVariables();
+                    .AddEnvironmentVariables()
+                    .AddCommandLine(args);
             }
 
             var invalidSecrets = RequiredSecrets.FindInvalid(
