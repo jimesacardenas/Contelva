@@ -1,0 +1,21 @@
+{
+  "production": true,
+  "application": {
+    "baseUrl":"https://contelva-web",
+    "name": "Contelva",
+    "logoUrl": ""
+  },
+  "oAuthConfig": {
+    "issuer": "https://contelva-api/",
+    "redirectUri": "https://contelva",
+    "clientId": "Contelva_App",
+    "responseType": "code",
+    "scope": "offline_access openid profile email phone"
+  },
+  "apis": {
+    "default": {
+      "url": "https://contelva-api",
+      "rootNamespace": "Contelva"
+    }
+  }
+}

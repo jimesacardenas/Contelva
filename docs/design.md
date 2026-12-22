@@ -1,0 +1,300 @@
+# Contelva: diseño técnico
+
+Cómo se construye lo que piden los [requisitos](requirements.md). Si algo no coincide, mandan los requisitos.
+
+> Fecha: 2026-12-22. Base: plantilla abierta `app-nolayers` de ABP 10.6.1, probada ese día. Los nombres de código van en inglés; la interfaz, en español.
+
+## Visión general
+
+```mermaid
+flowchart LR
+    U[Autónomo o evaluador] --> W
+    M[App Android<br/>opcional] --> A
+    W[web<br/>Angular + nginx] --> A[api<br/>ABP, .NET 10]
+    A --> D[(db<br/>PostgreSQL 18)]
+    G[migrator] --> D
+    A -->|clave del usuario| X[Mistral]
+```
+
+La página de acceso y registro la sirve la API, porque es la que trae ABP. El resto de pantallas son de Angular.
+
+## Organización del código
+
+Un solo proyecto de API, con una carpeta por módulo. Cada una contiene sus entidades, servicios y DTO.
+
+| Carpeta | Contenido | Requisitos |
+|---|---|---|
+| `Accounts/` | Cambios sobre el registro y el perfil de ABP | RF-01 |
+| `Profiles/` | Perfil fiscal por ejercicio y bloqueos | RF-02 |
+| `Ledger/` | Ingresos, gastos y exportación CSV | RF-03, RF-04, RF-10 |
+| `Taxes/` | Estimaciones y declarado | RF-05 a RF-08 |
+| `Taxes/Engine/` | Motor fiscal | RF-05, RF-06 |
+| `Ocr/` | Extracción y clave propia | RF-11, RF-12 |
+| `Demo/` | Datos de ejemplo y restauración | RF-09 |
+
+Las pruebas van en un proyecto aparte, `Contelva.Tests`.
+
+**El motor fiscal no conoce ABP, la base de datos ni el reloj.** Recibe datos y devuelve casillas. Una prueba de arquitectura comprueba que `Taxes/Engine` no usa `Volo.*` ni `Microsoft.EntityFrameworkCore`.
+
+## Modelo de datos
+
+```mermaid
+erDiagram
+    USER ||--o{ TAX_PROFILE : "uno por ejercicio"
+    USER ||--o{ INCOME : registra
+    USER ||--o{ EXPENSE : registra
+    USER ||--o{ TAX_FILING : anota
+    USER ||--o| OCR_KEY : guarda
+
+    TAX_PROFILE {
+        uuid Id
+        uuid UserId
+        int Year
+        string ActivityType "profesional o empresarial"
+        date ActivityStartDate
+        decimal PreviousYearNetIncome
+        decimal PreviousYearWithheldPct "solo profesionales"
+        decimal OpeningVatCredit
+        decimal ReferenceTurnover
+        decimal ReferenceTaxBalance "cuota diferencial"
+        decimal ReferenceInstalments "pagos fraccionados"
+    }
+    INCOME {
+        uuid Id
+        uuid UserId
+        string Number
+        string Customer
+        date IssueDate
+        date OperationDate "opcional"
+        date AccrualDate
+        int IssueYear
+        decimal Base
+        decimal VatRate
+        decimal VatAmount
+        decimal WithholdingRate
+        decimal WithholdingAmount
+        string Source "manual u OCR"
+        timestamp VoidedAt "opcional"
+    }
+    EXPENSE {
+        uuid Id
+        uuid UserId
+        string Supplier
+        date Date
+        string Concept
+        decimal Base
+        decimal VatAmount
+        decimal VatDeductiblePct
+        decimal IncomeTaxDeductiblePct
+        string Source "manual u OCR"
+        timestamp VoidedAt "opcional"
+    }
+    TAX_FILING {
+        uuid Id
+        uuid UserId
+        int Model "303 o 130"
+        int Year
+        int Quarter
+        decimal Amount "303 resultado, 130 casilla 07"
+        string NegativeOption "compensar o devolver"
+        timestamp CreationTime
+    }
+    OCR_KEY {
+        uuid UserId
+        bytes Ciphertext
+        bytes Nonce
+        bytes Tag
+        string Last4
+    }
+```
+
+`USER` es la tabla de usuarios de ABP. Reglas que garantiza la base de datos:
+
+- Los importes son `numeric(12,2)` y los porcentajes `numeric(5,2)`. Las fechas fiscales son `date`, sin hora ni zona horaria.
+- `TAX_PROFILE` es único por usuario y ejercicio.
+- El número de ingreso es único por usuario y `IssueYear`, solo entre los no anulados. Así se puede reutilizar el número de uno anulado (CP-12), y dos altas simultáneas no crean un duplicado.
+- Ingresos, gastos y declarado no se editan. Anular rellena `VoidedAt`; corregir lo declarado añade otra fila, y vale la más reciente.
+
+No hay tabla de documentos ni de propuestas de OCR: el fichero no se guarda y la propuesta vive en la pantalla hasta que se confirma. Las estimaciones tampoco se guardan; se calculan al consultarlas.
+
+## Aislamiento entre usuarios
+
+Las cinco entidades implementan `IUserOwned`. Un filtro global de Entity Framework añade `UserId = usuario actual` a todas las consultas, y el servidor asigna `UserId` al crear: nunca se acepta desde el cliente.
+
+Pedir un registro ajeno equivale a que no exista, así que devuelve 404. Solo la restauración de la demo desactiva el filtro. Cada endpoint tiene su prueba de acceso cruzado (RNF-01).
+
+## Cálculo fiscal
+
+Las reglas de cada ejercicio están en código (`TaxRules2026`, `TaxRules2027`), no en la base de datos: así cambian con revisión y pruebas. Un ejercicio sin reglas da error; no se usan las del anterior.
+
+1. El servicio carga el perfil, los registros no anulados y lo declarado del ejercicio.
+2. El motor recorre los trimestres en orden, porque cada uno depende de los anteriores.
+3. Devuelve las casillas, si hay obligación de presentar el 130 y su causa, y los registros que componen cada importe.
+
+Detalles que los requisitos dejan abiertos:
+
+| Caso | Decisión |
+|---|---|
+| Saldo de IVA al empezar el año | Sale del 4T anterior si ese ejercicio está en Contelva. Si no, se usa `OpeningVatCredit` |
+| Aviso de diferencias | Se compara lo declarado con la estimación actual del mismo trimestre |
+| Trimestre sin obligación de 130 | No suma a la casilla 05 ni genera saldo negativo, salvo que se haya declarado. **Supuesto, pendiente de asesor** |
+| Redondeo | Se redondea cada registro y cada casilla, con `MidpointRounding.AwayFromZero` |
+
+## API
+
+Rutas bajo `/api/app`, con sesión obligatoria. El cliente de Angular se genera con `abp generate-proxy`.
+
+| Método y ruta | Uso |
+|---|---|
+| `GET`, `PUT /profiles/{year}` | Leer o guardar el perfil |
+| `GET`, `POST /incomes` | Listar (`year`, `quarter`, paginación) o crear |
+| `POST /incomes/{id}/void` | Anular |
+| `GET`, `POST /expenses` y `POST /expenses/{id}/void` | Igual que en ingresos |
+| `GET /incomes/export`, `GET /expenses/export` | CSV |
+| `GET /estimates/{year}` | Impuestos a apartar, los cuatro trimestres y avisos |
+| `GET /estimates/{year}/{quarter}/{model}` | Casillas y registros de un modelo |
+| `GET`, `POST /filings` | Historial de lo declarado o anotar uno nuevo |
+| `GET`, `PUT`, `DELETE /ocr-key` | `GET` solo devuelve los 4 últimos caracteres |
+| `POST /ocr/extractions` | Fichero y tipo (gasto o ingreso). Devuelve la propuesta |
+| `POST /ocr/samples/{kind}` | Propuesta simulada, sin fichero |
+
+Ejemplo, CP-01 en `GET /estimates/2027` (solo el primer trimestre):
+
+```json
+{
+  "year": 2027,
+  "toSetAside": 1300.00,
+  "quarters": [
+    {
+      "quarter": 1,
+      "model303": { "estimated": 840.00, "declared": null, "toSetAside": 840.00 },
+      "model130": { "required": true, "reason": null, "payment": 460.00, "declared": null, "toSetAside": 460.00 },
+      "differences": []
+    }
+  ]
+}
+```
+
+Los errores usan el formato de ABP:
+
+| Código | Cuándo |
+|---|---|
+| 400 | Datos no válidos |
+| 401 / 403 | Sin sesión / sin permiso |
+| 404 | No existe o es de otro usuario |
+| 409 | Número de ingreso repetido |
+| 422 | Perfil no soportado, ingreso sin IVA o fichero no admitido |
+| 429 | Demasiados intentos |
+| 502 / 504 | Mistral falla o rechaza la clave / no responde en 30 s |
+
+ABP devuelve 403 en los errores de negocio, así que los códigos 409, 422, 502 y 504 hay que asignarlos en `AbpExceptionHttpStatusCodeOptions`.
+
+## OCR
+
+```mermaid
+sequenceDiagram
+    actor U as Autónomo
+    participant W as Angular
+    participant A as API
+    participant X as Mistral
+    U->>W: Elige gasto o ingreso y un fichero
+    W->>A: POST /ocr/extractions
+    A->>A: Comprueba tamaño, formato real y páginas
+    A->>X: Fichero, con la clave del usuario
+    X-->>A: Respuesta
+    A->>A: Valida contra el esquema y descarta el fichero
+    A-->>W: Propuesta y avisos
+    U->>W: Corrige y confirma
+    W->>A: POST /expenses o /incomes
+```
+
+- `IDocumentExtractor` tiene dos versiones, `MistralExtractor` y `SimulatedExtractor`. La integración continua solo usa la simulada.
+- Lo que no pasa el esquema llega vacío a la pantalla. El texto leído es siempre un dato: no se interpreta como instrucción ni como HTML.
+- Los registros técnicos guardan el resultado y la duración, nunca el contenido, la clave ni el nombre del fichero. La auditoría de ABP se desactiva en los parámetros de `/ocr-key` y `/ocr/extractions`.
+- **La clave se cifra con AES-GCM** y un *nonce* aleatorio. La clave maestra, de 32 bytes, llega como secreto del entorno. No se usa `IStringEncryptionService` de ABP porque su vector de inicialización es fijo y no detecta si alguien altera el dato.
+
+## Acceso y seguridad
+
+- La web usa código de autorización con PKCE. En el cliente que crea la plantilla se quitan los permisos `password` y `client_credentials`.
+- El registro de ABP avisa si un email ya existe. Se sustituye por el mensaje genérico de RF-01, tanto en la API como en la página de registro.
+- El CSV neutraliza las celdas que empiezan por `=`, `+`, `-` o `@` en los campos de texto, para que una hoja de cálculo no las ejecute.
+- El límite de intentos por IP se aplica al acceso, al registro y al OCR. Detrás de nginx, la API solo se fía de la IP que le pasa ese proxy.
+
+## Demo
+
+`Demo:Enabled` activa los datos de ejemplo, el aviso fijo y la restauración, que se ejecuta cada noche a las 3:00 (hora de Madrid) en una sola transacción. Borra las cuentas de visitantes con todo lo suyo y deja la de prueba como al principio.
+
+La cuenta de prueba no puede guardar una clave de OCR ni cambiar su contraseña, su email o su nombre de usuario: un visitante dejaría fuera a los demás. La API lo rechaza aunque la pantalla lo oculte.
+
+## Pantallas
+
+Todas se diseñan primero para 360 px.
+
+| Pantalla | Contenido |
+|---|---|
+| Inicio | Impuestos a apartar y desglose por trimestre |
+| Ingresos / Gastos | Lista, alta manual, alta con OCR y anulación |
+| Detalle de modelo | Casillas, registros que las forman y lo que no incluye |
+| Declarado | Historial y alta por modelo y trimestre |
+| Perfil fiscal | Datos del ejercicio, o por qué no está soportado |
+| Ajustes | Clave de OCR y avisos sobre Mistral |
+
+## Identidad visual
+
+**Tique, en tonos Bruma.** El importe que hay que apartar aparece en un tique de papel blanco, con el borde inferior en zigzag, sobre un azul pastel. El logotipo es ese mismo tique.
+
+| Uso | Color |
+|---|---|
+| Fondo de marca | `#CBDDEE` |
+| Texto y logotipo | `#1C2F45` |
+| Texto secundario | `#4A5D73` |
+| Botones y enlaces | `#2F5D9B` |
+| Acento | `#FF9F66` |
+| Tique, tablas y formularios | `#FFFFFF` |
+| Confirmación | `#1F7A4D` |
+| Error | `#B3261E` |
+
+- **El fondo de marca a toda pantalla** se usa solo en el inicio, el acceso y el icono de Android. En el resto va en la cabecera, y el contenido sobre blanco.
+- **El tique** se reserva para el importe que hay que apartar y el detalle de cada modelo.
+- **El acento** es siempre un fondo con texto oscuro. Marca el trimestre actual o lo pendiente, nunca un error.
+- El verde y el rojo van sobre blanco. Ningún aviso depende solo del color: lleva también icono o texto.
+- La letra es Familjen Grotesk, servida desde la propia aplicación, sin llamar a Google Fonts.
+- Solo hay modo claro.
+
+Los colores se definen una vez, como variables CSS, y se aplican al tema LeptonX Lite. La página de acceso la sirve la API y necesita sus propios estilos.
+
+### Componentes
+
+Se usan los que trae la plantilla: Bootstrap 5, los componentes de ABP, ng-bootstrap y ngx-datatable en escritorio, con tarjetas en móvil. No se añade otra librería. Las fechas usan el campo nativo del navegador.
+
+ng-bootstrap declara soporte hasta Angular 21 y ngx-datatable hasta Angular 20. En `B1-01` se comprobó con Angular 22 que funcionan la tabla, los menús, las ventanas y las pestañas.
+
+## App Android (RF-13, opcional)
+
+Capacitor empaqueta el mismo Angular. `PlatformService` es el único sitio que pregunta si se ejecuta dentro de la app. Tiene su propio cliente de acceso, `Contelva_Android`, y vuelve a la app mediante App Links. Lo primero es un prototipo del inicio de sesión: si no funciona bien, se queda en web.
+
+## Pruebas
+
+| Nivel | Qué cubre |
+|---|---|
+| Unitarias | CP-01 a CP-13 y las reglas del motor |
+| Integración, con PostgreSQL real | Endpoints, acceso cruzado, números repetidos y restauración |
+| Extremo a extremo | Registro, perfil, ingreso, gasto y estimación; OCR simulado; axe |
+
+## Decisiones
+
+| Decisión | Alternativa descartada | Motivo |
+|---|---|---|
+| ABP gratuito | ASP.NET Core sin ABP | Trae cuentas, permisos y auditoría |
+| Un proyecto de API | Plantilla por capas | Una sola persona y pocos módulos |
+| Filtro por usuario | Un *tenant* por autónomo | Cada autónomo es un único usuario |
+| Calcular al consultar | Guardar estimaciones | Evita datos desfasados; son pocos registros |
+| Reglas en código | Reglas en base de datos | Cambian una vez al año y necesitan pruebas |
+| Componentes de la plantilla | PrimeNG o Angular Material | Evita duplicar estilos y peso |
+| No guardar documentos | Almacén de ficheros | Menos coste y menos datos que proteger |
+
+## Por decidir
+
+- [ ] Alojamiento y dominio.
+- [ ] Biblioteca para contar las páginas de un PDF, con licencia compatible.
+- [ ] Modelo de Mistral, después de probar el modo gratuito.

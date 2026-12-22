@@ -1,0 +1,102 @@
+@font-face {
+  font-family: 'Familjen Grotesk';
+  src: url('fonts/familjen-grotesk.woff2') format('woff2');
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+html:root {
+  --ct-brand: #cbddee;
+  --ct-ink: #1c2f45;
+  --ct-ink-soft: #4a5d73;
+  --ct-action: #2f5d9b;
+  --ct-accent: #ff9f66;
+  --ct-paper: #ffffff;
+  --ct-success: #1f7a4d;
+  --ct-danger: #b3261e;
+
+  --lpx-logo: url('/images/logo.svg');
+  --lpx-logo-icon: url('/images/icon.svg');
+}
+
+/* The free theme hard-codes its palette, so these rules need higher specificity than its own. */
+html:root {
+  --lpx-primary: var(--ct-action);
+  --lpx-brand: var(--ct-action);
+  --lpx-success: var(--ct-success);
+  --lpx-danger: var(--ct-danger);
+  --bs-primary: var(--ct-action);
+  --bs-primary-rgb: 47, 93, 155;
+  --bs-link-color: var(--ct-action);
+  --bs-link-color-rgb: 47, 93, 155;
+  --bs-link-hover-color: var(--ct-ink);
+  --bs-link-hover-color-rgb: 28, 47, 69;
+  --bs-body-font-family: 'Familjen Grotesk', system-ui, sans-serif;
+}
+
+html .btn-primary {
+  --bs-btn-bg: var(--ct-action);
+  --bs-btn-border-color: var(--ct-action);
+  --bs-btn-hover-bg: var(--ct-ink);
+  --bs-btn-hover-border-color: var(--ct-ink);
+  --bs-btn-active-bg: var(--ct-ink);
+  --bs-btn-active-border-color: var(--ct-ink);
+  --bs-btn-disabled-bg: var(--ct-action);
+  --bs-btn-disabled-border-color: var(--ct-action);
+  --bs-btn-focus-shadow-rgb: 47, 93, 155;
+}
+
+html .btn-secondary {
+  --bs-btn-bg: var(--ct-ink-soft);
+  --bs-btn-border-color: var(--ct-ink-soft);
+  --bs-btn-hover-bg: var(--ct-ink);
+  --bs-btn-hover-border-color: var(--ct-ink);
+  --bs-btn-active-bg: var(--ct-ink);
+  --bs-btn-active-border-color: var(--ct-ink);
+}
+
+html .form-check-input:checked,
+html .form-check-input[type='checkbox']:indeterminate {
+  background-color: var(--ct-action);
+  border-color: var(--ct-action) !important;
+}
+
+html .btn-outline-primary {
+  --bs-btn-color: var(--ct-action);
+  --bs-btn-border-color: var(--ct-action);
+  --bs-btn-hover-bg: var(--ct-action);
+  --bs-btn-hover-border-color: var(--ct-action);
+  --bs-btn-active-bg: var(--ct-action);
+  --bs-btn-active-border-color: var(--ct-action);
+}
+
+html .nav-tabs {
+  --bs-nav-tabs-link-active-color: var(--ct-action);
+}
+
+html .nav-tabs .nav-item .nav-link.active {
+  border-bottom-color: var(--ct-action);
+}
+
+html .nav-pills {
+  --bs-nav-pills-link-active-color: var(--ct-action);
+}
+
+html .dropdown-menu {
+  --bs-dropdown-link-active-bg: var(--ct-action);
+}
+
+html .form-control:focus,
+html .form-select:focus {
+  border-color: var(--ct-action);
+}
+
+/* Sign-in, registration and password pages, served by the API. */
+html .abp-account-layout,
+html .abp-account-layout .lpx-content-container {
+  background: var(--ct-brand);
+}
+
+html .abp-account-layout .lpx-brand-name {
+  color: var(--ct-ink);
+}

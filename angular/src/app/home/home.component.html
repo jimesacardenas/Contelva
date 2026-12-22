@@ -1,0 +1,14 @@
+<section class="home">
+  <div class="ticket">
+    @if (hasLoggedIn) {
+      <p class="ticket-text">{{ '::Home:LoggedIn' | abpLocalization }}</p>
+    } @else {
+      <h1 class="ticket-title">{{ '::Home:Title' | abpLocalization }}</h1>
+      <p class="ticket-text">{{ '::Home:Text' | abpLocalization }}</p>
+      <hr class="ticket-divider" />
+      <button type="button" class="btn btn-primary w-100" (click)="login()">
+        {{ '::Home:Login' | abpLocalization }}
+      </button>
+    }
+  </div>
+</section>

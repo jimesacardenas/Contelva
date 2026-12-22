@@ -1,8 +1,8 @@
 # Contelva: requisitos del TFM
 
-**Este documento manda** sobre cualquier otro del repositorio. Objetivo: una aplicación desplegada en la que un autónomo registra ingresos y gastos y ve cuánto apartar para el IVA y el IRPF.
+El objetivo es tener una aplicación desplegada en la que un autónomo registre sus ingresos y gastos y vea cuánto apartar para el IVA y el IRPF. **Si otro documento del repositorio dice algo distinto, manda este.**
 
-> Fecha: 2026-12-22. Cifras **sin validez fiscal**: ningún asesor las ha firmado. Las reglas aplican el RDL 43/2026, [convalidado el 2026-12-22 según la prensa](https://www.idealista.com/news/inmobiliario/vivienda/2026/12/22/930319-la-diputacion-permanente-aprueba-prorrogar-el-impuesto-a-la-banca-y-destinar-lo); falta verlo publicado en el BOE.
+> Fecha: 2026-12-22. Las cifras **no tienen validez fiscal**: ningún asesor las ha firmado. Las reglas aplican el RDL 43/2026, [convalidado el 2026-12-22 según la prensa](https://www.idealista.com/news/inmobiliario/vivienda/2026/12/22/930319-la-diputacion-permanente-aprueba-prorrogar-el-impuesto-a-la-banca-y-destinar-lo); falta verlo publicado en el BOE.
 
 ## Alcance
 
@@ -10,9 +10,16 @@
 
 **Incluye OCR real de gastos e ingresos** (tickets, facturas recibidas y facturas emitidas con otro programa), con la clave de cada autónomo: RF-11 y RF-12.
 
-**Fuera de alcance:** emitir facturas, presentar impuestos, guardar los ficheros de los justificantes, estimación directa simplificada, rectificativas, inversión del sujeto pasivo, criterio de caja, modelo 115, criterio de cobros y pagos en el IRPF, bienes de inversión y amortizaciones, facturas con varios tipos de IVA, ingresos sin IVA (exentos, clientes de fuera de España, exportaciones y donativos al 0 %), cierre automático de periodos, banca, gestorías, avisos por email, datos reales.
+**Versión móvil, solo Android y opcional:** la misma aplicación Angular empaquetada con Capacitor (RF-13).
 
-La estimación directa simplificada es muy común entre autónomos. Dejarla fuera es la **principal limitación** y la primera ampliación.
+**Fuera de alcance:**
+
+- **Funciones:** emitir facturas, presentar impuestos, guardar los ficheros de los justificantes, cierre automático de periodos, banca, gestorías, avisos por email, versión iOS y publicación en Google Play.
+- **IVA:** rectificativas, inversión del sujeto pasivo, criterio de caja, facturas con varios tipos de IVA e ingresos sin IVA (exentos, clientes de fuera de España, exportaciones y donativos al 0 %).
+- **IRPF:** estimación directa simplificada, modelo 115, criterio de cobros y pagos, bienes de inversión y amortizaciones.
+- **Datos reales.**
+
+La estimación directa simplificada es muy común entre autónomos. No incluirla es la **principal limitación** de esta versión, y es lo primero que habría que añadir después.
 
 ## Actores
 
@@ -58,6 +65,7 @@ MoSCoW: **M** imprescindible, **S** si no compromete el plazo, **C** solo si sob
 | RF-10 | Exportar ingresos y gastos a CSV | S |
 | RF-11 | Subir un documento, revisar los datos extraídos y confirmarlo como gasto o ingreso | S |
 | RF-12 | Guardar, sustituir y borrar la clave de OCR propia | S |
+| RF-13 | Usar Contelva como app Android y fotografiar documentos | C |
 
 RF-11 y RF-12 están en el plan, pero son **S** porque la aplicación funciona sin ellos.
 
@@ -72,7 +80,7 @@ RF-11 y RF-12 están en el plan, pero son **S** porque la aplicación funciona s
 - Dado cualquiera de estos casos, cuando lo declaro, entonces veo «Contelva aún no soporta tu caso», la causa y ninguna cifra: módulos, simplificada, IVA anual, recargo de equivalencia, REAGP, actividad exenta o prorrata, criterio de caja en IVA, criterio de cobros y pagos en IRPF, operaciones intracomunitarias, clientes de fuera de España, exportaciones, Canarias, Ceuta, Melilla, territorio foral, sociedad, empleados, 250.000 € o más de cifra de negocios, deducción por vivienda en el 130, u opciones de pago fraccionado por cuartas partes o del 25 %.
 - Dado un perfil soportado, cuando lo guardo, entonces indico los datos siguientes, que se piden en cada ejercicio:
   - si la actividad es profesional o empresarial, y su fecha de inicio;
-  - rendimiento neto del año anterior (0 si no hubo actividad) y saldo de IVA a compensar;
+  - rendimiento neto del año anterior (0 si no hubo actividad) y saldo de IVA a compensar, este último solo si el ejercicio anterior no está en Contelva;
   - si es profesional, porcentaje de ingresos del año anterior que tuvo retención;
   - del año de referencia: cifra de negocios, cuota diferencial del IRPF y pagos fraccionados hechos.
 - Dada una actividad iniciada durante el año de referencia, cuando indico la cifra de negocios, entonces se eleva al año antes de compararla con los límites.
@@ -108,6 +116,7 @@ RF-11 y RF-12 están en el plan, pero son **S** porque la aplicación funciona s
 **RF-09 · Demo**
 - Dada la cuenta publicada en el README, cuando añado un ingreso, entonces la estimación cambia; al día siguiente vuelven los datos iniciales.
 - La restauración nocturna borra también las cuentas registradas por visitantes.
+- Dada la cuenta de prueba, cuando intento cambiar su contraseña, email o nombre de usuario, entonces no se permite.
 - Toda pantalla pública avisa: «Usa solo datos ficticios. Sin validez fiscal».
 
 **RF-10 · CSV**
@@ -131,6 +140,13 @@ RF-11 y RF-12 están en el plan, pero son **S** porque la aplicación funciona s
 - Dada una clave guardada, cuando abro los ajustes, entonces veo solo sus 4 últimos caracteres, y puedo sustituirla o borrarla.
 - Antes de guardarla veo que el documento se envía a Mistral, que su modo gratuito puede usar los datos para entrenar y cómo desactivarlo.
 - Dada la cuenta de prueba compartida, cuando intento guardar una clave, entonces no se permite: otros visitantes podrían gastarla.
+
+**RF-13 · App Android**
+- La app sale del mismo código Angular que la web. Lo que cambia entre las dos se decide en un único servicio de plataforma.
+- Dada la app en Android, cuando inicio sesión, entonces vuelvo a la app con la sesión abierta, sin quedarme en el navegador.
+- Dada la app con mi clave de OCR guardada, cuando fotografío un documento, entonces sigue el mismo proceso que un fichero subido (RF-11).
+- Dada una opción oculta en el móvil, cuando se llama a su API directamente, entonces se aplican los mismos permisos que en la web: ocultar no protege.
+- La app se entrega como APK en las *releases* de GitHub.
 
 ## Reglas fiscales
 
@@ -171,7 +187,8 @@ Fuentes: [RDL 43/2026](https://www.boe.es/buscar/doc.php?id=BOE-A-2026-24701), a
 Pendiente de asesor:
 - imputar retenciones por devengo o cobro;
 - que el año de referencia de 2027 sea 2025 (deducido de los plazos, no consta como tal en la norma);
-- que al iniciar la actividad el 70 % se mida sobre el acumulado del año.
+- que al iniciar la actividad el 70 % se mida sobre el acumulado del año;
+- que un trimestre sin obligación de presentar el 130 no cuente en las casillas 05 y 15 de los siguientes.
 
 ## Casos de prueba de referencia
 
@@ -204,33 +221,41 @@ Neto del año anterior superior a 12.000 €, salvo en CP-07. Obligado al 130, s
 | RNF-03 | Panel en menos de 2 s con 500 registros | Medición en la demo desplegada |
 | RNF-04 | Usable a 360 px de ancho y con teclado, sin errores críticos de accesibilidad | axe en las pantallas principales |
 | RNF-05 | El motor fiscal es puro y sin acceso a datos | Pruebas unitarias de CP-01 a CP-13 |
-| RNF-06 | Instalable en local siguiendo solo el README | Prueba en una copia limpia |
+| RNF-06 | El entorno completo se levanta con `docker compose up --build`, siguiendo solo el README | Prueba en una copia limpia, sin .NET, Node ni PostgreSQL instalados |
 | RNF-07 | Las claves de OCR se cifran en la base de datos, con la clave maestra fuera de ella, y nunca salen en respuestas ni logs | Prueba automática e inspección de la base de datos |
 | RNF-08 | La respuesta del OCR se trata como no confiable: se valida contra un esquema y nunca ejecuta acciones | Prueba con un documento que contiene instrucciones |
 | RNF-09 | El proveedor de OCR se puede cambiar sin tocar ingresos, gastos ni motor fiscal | El simulado y Mistral comparten interfaz y pruebas |
+| RNF-10 | Solo se usan módulos, temas y paquetes gratuitos de ABP; ninguna clave ni código de licencia en el repositorio | Comprobación en CI: falla si aparece `AbpLicenseCode`, `nuget.abp.io` o un paquete Pro |
+| RNF-11 | La web y la app usan la misma API, que solo acepta los orígenes autorizados | Prueba con un origen no autorizado |
 
 ## Restricciones
 
 - Una persona, 15 h por semana.
-- .NET 10, PostgreSQL 18 y Angular 22, con **un solo proyecto de API** organizado en carpetas por módulo.
+- ABP 10.6 en su versión gratuita ([LGPL-3.0](https://github.com/abpframework/abp)), con .NET 10, PostgreSQL 18, Angular 22 y el tema LeptonX Lite.
+- Plantilla abierta de una capa (`app-nolayers`): **un solo proyecto de API** organizado en carpetas por módulo.
+- Sin multi-tenancy. ABP no separa por sí solo los datos de cada usuario: el filtro es propio y lo verifica RNF-01.
+- ABP aporta cuentas, permisos, ajustes y auditoría. No se vuelven a programar.
+- Docker Compose en local y en la demo, con las mismas imágenes. La app Android se compila fuera de Docker.
 - Entrega del TFM: README completo, repositorio en GitHub, despliegue, slides, vídeo y usuario de prueba.
 
 ## Plan y esfuerzo
 
-Horas **supuestas**, sin medir. Los bloques 1 a 4 suman 148 h. Si al terminar el bloque 4 se han gastado más de 170 h, se quita primero el aviso de diferencias de RF-07 y, si no basta, el OCR real, dejando solo el simulado.
+Las horas son **supuestas**; todavía no se ha medido nada. Los bloques 1 a 4 suman 144 h. Si al terminar el bloque 4 se han gastado más de 165 h, primero se quita el aviso de diferencias de RF-07. Si no basta, se quita también el OCR real y queda solo el simulado.
 
 | Bloque | Contenido | Horas |
 |---|---|---|
-| 1 | Esqueleto, CI y primer despliegue | 30 |
-| 2 | RF-01 y RF-02 | 30 |
+| 1 | Esqueleto con ABP, inicio de sesión, Docker, CI y primer despliegue | 36 |
+| 2 | RF-01 y RF-02 | 20 |
 | 3 | RF-03 y RF-04 | 44 |
 | 4 | Motor fiscal: RF-05 y RF-06 | 44 |
 | 5 | RF-07, RF-08 y RF-09 | 24 |
 | 6 | OCR de gastos e ingresos: RF-11 y RF-12 | 44 |
 | 7 | README, slides y vídeo | 20 |
-| | **Total** | **236** |
+| | **Total** | **232** |
 
-236 h son unas **16 semanas**; sin el OCR serían 192 h. RF-10 queda fuera de esa cifra.
+232 h son unas **16 semanas**. Sin el OCR serían 188 h. No están contados RF-10 ni la app Android (RF-13), que sumaría unas 30 h y solo se empieza con la web desplegada.
+
+Las pantallas se diseñan para móvil desde el bloque 2, se haga o no la app.
 
 ## Cerrado significa
 
@@ -238,17 +263,26 @@ Horas **supuestas**, sin medir. Los bloques 1 a 4 suman 148 h. Si al terminar el
 - [ ] Los criterios de los RF imprescindibles y los RNF se verifican.
 - [ ] La demo desplegada cumple RF-09.
 - [ ] RF-11 y RF-12 funcionan con una clave real, en un gasto y en un ingreso ficticios.
+- [ ] El entorno se levanta con Docker en una copia limpia.
 - [ ] El README tiene los seis apartados del TFM.
 - [ ] Slides y vídeo están publicados y enlazados.
 - [ ] `output/` y `tmp/` no están en el repositorio publicado.
 
 ## Riesgo abierto: OCR gratuito
 
-**Sin confirmar:** que el modo gratuito de Mistral incluya OCR, y con qué límites. Se comprueba antes del bloque 6 con una clave propia y diez documentos ficticios: cinco gastos y cinco ingresos.
+**Falta confirmar** si el modo gratuito de Mistral incluye OCR y con qué límites. Hay que probarlo antes del bloque 6 con una clave propia y diez documentos ficticios: cinco gastos y cinco ingresos.
 
-- Si no lo incluye: Tesseract en el servidor (gratis, menos preciso) o uso de pago por cada autónomo.
+- Si no lo incluye, quedan dos opciones: Tesseract en el servidor, gratis pero menos preciso, o que cada autónomo pague su uso.
 - Gemini gratuito está descartado: [sus condiciones](https://aistudio.google.com/docs/terms) exigen el servicio de pago en aplicaciones para usuarios del Espacio Económico Europeo.
+
+## Riesgos abiertos de ABP y Android
+
+- **Plantilla abierta: probada el 2026-12-22.** `--use-open-source-template` genera ABP 10.6.1 sin paquetes de pago; la API y Angular compilan, y las migraciones y el inicio de sesión contra la API funcionan con PostgreSQL 18.
+- **Dependencias vulnerables:** la plantilla arrastra `YamlDotNet` 16.3.0 (gravedad alta) y `MessagePack` 3.1.7 (moderada). Hay que actualizarlas en el bloque 1.
+- **Valores por defecto:** antes de publicar hay que cambiar la contraseña de `admin`, la frase de cifrado, la del certificado y las contraseñas de Docker que trae la plantilla.
+- **Inicio de sesión:** el navegador y los contenedores ven la API con direcciones distintas. Se resuelve en el bloque 1, antes de programar funciones.
+- **Inicio de sesión en Android:** ABP no documenta Capacitor. Se prueba antes de invertir en el resto de RF-13.
 
 ## Siguiente paso
 
-Cinco entrevistas cortas a autónomos, en paralelo al bloque 1. Después, `design.md` con el modelo de datos y el contrato de API.
+Hacer cinco entrevistas cortas a autónomos, en paralelo al bloque 1, y empezar ese bloque siguiendo el [diseño técnico](design.md).
