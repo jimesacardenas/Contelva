@@ -1,0 +1,13 @@
+# Only what the API image needs. Secrets must never reach an image.
+*
+!Contelva
+!NuGet.Config
+!common.props
+**/.env*
+**/appsettings.secrets.json
+**/*.pfx
+**/bin
+**/obj
+**/node_modules
+**/Logs
+Contelva/wwwroot/libs

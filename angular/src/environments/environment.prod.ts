@@ -8,11 +8,13 @@ const oAuthConfig = {
   clientId: 'Contelva_App',
   responseType: 'code',
   scope: 'offline_access Contelva',
-  requireHttps: true,
+  requireHttps: 'remoteOnly',
 };
 
 export const environment = {
   production: true,
+  // nginx answers with the public URLs, so one image works in every environment.
+  remoteEnv: { url: '/getEnvConfig', mergeStrategy: 'deepmerge' },
   application: {
     baseUrl,
     name: 'Contelva',

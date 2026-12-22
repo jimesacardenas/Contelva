@@ -1,0 +1,24 @@
+server {
+    listen 80;
+    root /usr/share/nginx/html;
+
+    # These names carry a content hash, so browsers can keep them. Everything else is revalidated.
+    location ~ "-[A-Z0-9]{8}\.(js|css|woff2)$" {
+        try_files $uri =404;
+        add_header Cache-Control "public, max-age=31536000, immutable";
+    }
+
+    location / {
+        try_files $uri /index.html;
+        add_header Cache-Control "no-cache";
+        add_header X-Content-Type-Options "nosniff";
+        add_header X-Frame-Options "SAMEORIGIN";
+    }
+
+    # Public URLs of this environment, read by Angular at start-up.
+    location = /getEnvConfig {
+        default_type application/json;
+        add_header Cache-Control "no-store";
+        return 200 '{"application":{"baseUrl":"${WEB_URL}"},"oAuthConfig":{"issuer":"${API_URL}/","redirectUri":"${WEB_URL}"},"apis":{"default":{"url":"${API_URL}"},"AbpAccountPublic":{"url":"${API_URL}/"}}}';
+    }
+}

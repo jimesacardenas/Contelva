@@ -20,19 +20,21 @@ Cómo publicar la demo definida en los [requisitos](../requirements.md). Todaví
 | Servicio | Qué hace |
 |---|---|
 | `db` | PostgreSQL 18, con los datos en un volumen |
-| `migrator` | Crea las tablas y los datos de ejemplo, y termina |
+| `migrator` | Crea las tablas y el certificado que firma los accesos, y termina. Más adelante, también los datos de ejemplo |
 | `api` | API con ABP y .NET 10 |
 | `web` | Angular compilado, servido con nginx |
 
-La plantilla de ABP trae un Compose solo para local, que hay que adaptar: usa PostgreSQL 14, imágenes que exigen compilar antes fuera de Docker y el nombre de contenedor `postgres-db`, que choca con otros proyectos.
+Las imágenes se compilan enteras dentro de Docker. No se usa el Compose de la plantilla de ABP: exige compilar antes fuera y su contenedor `postgres-db` choca con otros proyectos.
+
+La API se ejecuta en modo producción también en local. La web recibe las direcciones públicas al arrancar (`WEB_URL` y `API_URL`), así que la misma imagen sirve para cualquier entorno.
 
 Local y demo usan las mismas imágenes; cambia la configuración:
 
 | Fichero | Contenido |
 |---|---|
 | `compose.yaml` | Lo común |
-| `compose.override.yaml` | Local: puertos y contraseñas de desarrollo. PostgreSQL en el 5434 |
-| `compose.prod.yaml` | Demo: HTTPS y secretos del alojamiento |
+| `compose.override.yaml` | Local: puertos (web 4200, API 5080, PostgreSQL 5434) y acceso sin HTTPS |
+| `compose.prod.yaml` | Demo: HTTPS y secretos del alojamiento. Se crea en `B1-06` |
 | `.env.example` | Variables necesarias, sin valores reales |
 
 Para programar basta con `db` en Docker; la API y Angular se ejecutan directamente. El entorno completo se levanta antes de publicar.

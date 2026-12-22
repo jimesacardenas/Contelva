@@ -1,5 +1,24 @@
 name: contelva
 
+x-api: &api
+  image: contelva-api
+  environment: &api-environment
+    ConnectionStrings__Default: Host=db;Database=contelva;Username=contelva;Password=${POSTGRES_PASSWORD:?Create .env from .env.example}
+    # The API checks these values and names the missing ones, so that `up db` works without them.
+    StringEncryption__DefaultPassPhrase: ${ENCRYPTION_PASSPHRASE:-}
+    AuthServer__CertificatePassPhrase: ${CERTIFICATE_PASSPHRASE:-}
+    AuthServer__CertificatePath: /keys/openiddict.pfx
+    AuthServer__Authority: ${API_URL:-http://localhost:5080}
+    DataProtection__KeysPath: /keys
+    App__SelfUrl: ${API_URL:-http://localhost:5080}
+    App__ClientUrl: ${WEB_URL:-http://localhost:4200}
+    App__CorsOrigins: ${WEB_URL:-http://localhost:4200}
+    App__RedirectAllowedUrls: ${WEB_URL:-http://localhost:4200}
+    OpenIddict__Applications__Contelva_App__RootUrl: ${WEB_URL:-http://localhost:4200}
+    OpenIddict__Applications__Contelva_Swagger__RootUrl: ${API_URL:-http://localhost:5080}
+  volumes:
+    - keys:/keys
+
 services:
   db:
     image: postgres:18
@@ -7,15 +26,56 @@ services:
       POSTGRES_DB: contelva
       POSTGRES_USER: contelva
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Create .env from .env.example}
-    ports:
-      - "127.0.0.1:5434:5432"
     volumes:
       - db-data:/var/lib/postgresql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U contelva -d contelva"]
+      test: ["CMD-SHELL", "pg_isready -h localhost -U contelva -d contelva"]
       interval: 5s
       timeout: 3s
       retries: 10
 
+  # Creates the tables and the token certificate, then exits.
+  migrator:
+    <<: *api
+    build:
+      context: .
+      dockerfile: Contelva/Dockerfile
+    command: ["--migrate-database"]
+    environment:
+      <<: *api-environment
+      Seed__AdminPassword: ${ADMIN_PASSWORD:-}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    <<: *api
+    depends_on:
+      migrator:
+        condition: service_completed_successfully
+    healthcheck:
+      # The runtime image has no curl.
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/localhost/8080 && printf 'GET /health-status HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n' >&3 && grep -q Healthy <&3"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 30s
+
+  web:
+    image: contelva-web
+    build: angular
+    environment:
+      API_URL: ${API_URL:-http://localhost:5080}
+      WEB_URL: ${WEB_URL:-http://localhost:4200}
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1/getEnvConfig"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
 volumes:
   db-data:
+  keys:

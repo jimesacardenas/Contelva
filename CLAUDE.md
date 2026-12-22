@@ -4,7 +4,7 @@ Aplicación web para que un autónomo en España sepa cuánto apartar para el IV
 
 Este repositorio **sí es un proyecto de software**. Si un `CLAUDE.md` de una carpeta superior habla de materiales de un curso, no se aplica aquí.
 
-**Estado:** esqueleto creado (`B1-01`) y secretos fuera del código (`B1-02`). Todavía no hay funciones fiscales.
+**Estado:** esqueleto creado (`B1-01`), secretos fuera del código (`B1-02`) y entorno completo en Docker (`B1-03`). Todavía no hay funciones fiscales.
 
 ## Qué leer antes de trabajar
 
@@ -24,7 +24,8 @@ La primera instalación está en el [README](README.md#arrancar-en-local).
 
 | Acción | Comando |
 |---|---|
-| Base de datos | `docker compose up -d --wait` |
+| Base de datos | `docker compose up -d --wait db` |
+| Todo en Docker, como en la demo | `docker compose up --build --wait` |
 | Aplicar migraciones | `dotnet run -- --migrate-database`, desde `Contelva` |
 | API | `dotnet run --project Contelva` |
 | Web | `yarn start`, desde `angular` |
