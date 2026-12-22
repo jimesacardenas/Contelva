@@ -2,7 +2,7 @@
 
 **Este documento manda** sobre cualquier otro del repositorio. Objetivo: una aplicación desplegada en la que un autónomo registra ingresos y gastos y ve cuánto apartar para el IVA y el IRPF.
 
-> Fecha: 2026-12-22. Cifras **sin validez fiscal**: ningún asesor las ha firmado. Las reglas suponen convalidado el RDL 43/2026, cuya votación es el 2026-12-22 (resultado sin confirmar).
+> Fecha: 2026-12-22. Cifras **sin validez fiscal**: ningún asesor las ha firmado. Las reglas aplican el RDL 43/2026, [convalidado el 2026-12-22 según la prensa](https://www.idealista.com/news/inmobiliario/vivienda/2026/12/22/930319-la-diputacion-permanente-aprueba-prorrogar-el-impuesto-a-la-banca-y-destinar-lo); falta verlo publicado en el BOE.
 
 ## Alcance
 
@@ -10,7 +10,7 @@
 
 **Incluye OCR real de gastos e ingresos** (tickets, facturas recibidas y facturas emitidas con otro programa), con la clave de cada autónomo: RF-11 y RF-12.
 
-**Fuera de alcance:** emitir facturas, presentar impuestos, guardar los ficheros de los justificantes, estimación directa simplificada, rectificativas, inversión del sujeto pasivo, criterio de caja, modelo 115, criterio de cobros y pagos en el IRPF, bienes de inversión y amortizaciones, facturas con varios tipos de IVA, cierre automático de periodos, banca, gestorías, avisos por email, datos reales.
+**Fuera de alcance:** emitir facturas, presentar impuestos, guardar los ficheros de los justificantes, estimación directa simplificada, rectificativas, inversión del sujeto pasivo, criterio de caja, modelo 115, criterio de cobros y pagos en el IRPF, bienes de inversión y amortizaciones, facturas con varios tipos de IVA, ingresos sin IVA (exentos, clientes de fuera de España, exportaciones y donativos al 0 %), cierre automático de periodos, banca, gestorías, avisos por email, datos reales.
 
 La estimación directa simplificada es muy común entre autónomos. Dejarla fuera es la **principal limitación** y la primera ampliación.
 
@@ -32,6 +32,8 @@ La estimación directa simplificada es muy común entre autónomos. Dejarla fuer
 | Retención | Parte de la base que el cliente ingresa en Hacienda a cuenta del IRPF |
 | Devengo | Fecha que decide el trimestre: la de operación o, si no hay, la de expedición |
 | 303 / 130 | Autoliquidación trimestral del IVA / pago a cuenta del IRPF |
+| Cifra de negocios | Ingresos sin IVA de todas las actividades en un ejercicio |
+| Año de referencia | Último IRPF cuyo plazo de presentación acabó antes del primer pago a cuenta del ejercicio: para 2027, el de 2025 |
 | Declarado | Importe que el usuario anota como ya presentado |
 | Impuestos a apartar | Suma de lo estimado y aún no declarado |
 | Clave de OCR | Clave de API de Mistral que crea y aporta cada autónomo |
@@ -67,14 +69,21 @@ RF-11 y RF-12 están en el plan, pero son **S** porque la aplicación funciona s
 - Dado un usuario autenticado, cuando pide un registro de otro, entonces recibe 404.
 
 **RF-02 · Perfil**
-- Dado cualquiera de estos casos, cuando lo declaro, entonces veo «Contelva aún no soporta tu caso», la causa y ninguna cifra: módulos, simplificada, IVA anual, recargo de equivalencia, REAGP, actividad exenta o prorrata, criterio de caja en IVA, criterio de cobros y pagos en IRPF, operaciones intracomunitarias, Canarias, Ceuta, Melilla, territorio foral, sociedad, empleados, 250.000 € o más de cifra de negocios, deducción por vivienda en el 130, u opciones de pago fraccionado por cuartas partes o del 25 %.
-- Dado un perfil soportado, cuando lo guardo, entonces indico el ejercicio, el rendimiento neto del año anterior (0 si no hubo actividad), si estoy obligado al 130 y el saldo de IVA a compensar de ejercicios anteriores. El rendimiento neto se pide en cada ejercicio.
+- Dado cualquiera de estos casos, cuando lo declaro, entonces veo «Contelva aún no soporta tu caso», la causa y ninguna cifra: módulos, simplificada, IVA anual, recargo de equivalencia, REAGP, actividad exenta o prorrata, criterio de caja en IVA, criterio de cobros y pagos en IRPF, operaciones intracomunitarias, clientes de fuera de España, exportaciones, Canarias, Ceuta, Melilla, territorio foral, sociedad, empleados, 250.000 € o más de cifra de negocios, deducción por vivienda en el 130, u opciones de pago fraccionado por cuartas partes o del 25 %.
+- Dado un perfil soportado, cuando lo guardo, entonces indico los datos siguientes, que se piden en cada ejercicio:
+  - si la actividad es profesional o empresarial, y su fecha de inicio;
+  - rendimiento neto del año anterior (0 si no hubo actividad) y saldo de IVA a compensar;
+  - si es profesional, porcentaje de ingresos del año anterior que tuvo retención;
+  - del año de referencia: cifra de negocios, cuota diferencial del IRPF y pagos fraccionados hechos.
+- Dada una actividad iniciada durante el año de referencia, cuando indico la cifra de negocios, entonces se eleva al año antes de compararla con los límites.
+- El sistema decide si estoy obligado al 130 (ver Reglas fiscales) y muestra la causa. El usuario no lo elige.
 - El cálculo empieza siempre el 1 de enero: si me doy de alta a mitad de año, registro los ingresos y gastos desde esa fecha y anoto los trimestres ya declarados.
-- Dado que al menos el 70 % de los ingresos del año anterior tuvo retención, cuando consulto el 130, entonces veo «no obligado» y no se suma nada.
+- Dado que no estoy obligado, cuando consulto el 130, entonces veo «no obligado», no se suma nada y se avisa de que el IRPF se pagará en la declaración anual.
 
 **RF-03 · Ingresos**
-- Datos: número, cliente, fecha de expedición, fecha de operación (opcional), base, tipo de IVA (21, 10, 4 o 0 %) y retención (0, 7, 15 o 19 %).
+- Datos: número, cliente, fecha de expedición, fecha de operación (opcional), base, tipo de IVA (21, 10 o 4 %) y retención (0, 7, 15 o 19 %).
 - La cuota y la retención se calculan: `base × porcentaje`.
+- Dado un ingreso sin IVA, cuando intento registrarlo, entonces se rechaza y se explica por qué: no es lo mismo exento, no sujeto, exportación y tipo 0 %, y ninguno está soportado.
 - Dada una operación del 28/09 facturada el 05/10, cuando guardo ambas fechas, entonces computa en el 3T.
 - Dado un número usado por un ingreso no anulado del mismo año, cuando lo repito, entonces se rechaza.
 - Dado un registro erróneo, cuando lo anulo, entonces deja de computar y sigue visible como anulado. No se edita.
@@ -83,7 +92,7 @@ RF-11 y RF-12 están en el plan, pero son **S** porque la aplicación funciona s
 - Datos: proveedor, fecha, concepto, base, cuota, % deducible en IVA y % deducible en IRPF (100 por defecto).
 - Dado un gasto de base 100 y cuota 21 con 50 % en IVA y 0 % en IRPF, cuando lo guardo, entonces deduce 10,50 en el 303 y nada en el 130.
 - El gasto en el 130 es `(base + cuota no deducible en IVA) × % IRPF`.
-- La cuota se teclea tal como figura en el justificante.
+- La cuota se teclea tal como figura en el justificante; puede ser 0 (por ejemplo, un seguro).
 - Los gastos se listan y se anulan igual que los ingresos (RF-03).
 - El formulario avisa: «No registres bienes de inversión».
 
@@ -144,16 +153,29 @@ Se guardan **por ejercicio**. Redondeo a 2 decimales, con el medio alejándose d
 | 19 | c14 − c15 |
 | Pago | `max(0, c19)` |
 
+**Obligación de presentar el 130.** No está obligado quien cumpla cualquiera de estas:
+
+| Causa | Condición | Desde |
+|---|---|---|
+| Retenciones | Actividad profesional y al menos el 70 % de los ingresos del año anterior con retención | 2026 |
+| Retenciones, al iniciar la actividad | Lo mismo, medido sobre los ingresos del 1 de enero al fin del trimestre | 2026 |
+| Devolución | En el año de referencia, cifra de negocios inferior a 85.000 € **y** cuota diferencial negativa que, en valor absoluto, iguala o supera los pagos fraccionados | 2027 |
+
 | Ejercicio | Tipo del 130 |
 |---|---|
 | 2026 | 20 % |
-| 2027 | 19 % (cifra de negocios inferior a 250.000 €) |
+| 2027 | 19 % (cifra de negocios del año de referencia inferior a 250.000 €, o sin actividad en él) |
 
-Pendiente de asesor: imputar retenciones por devengo o cobro, y qué año determina el límite de 250.000 € (para 2027 podría ser 2025; sin verificar).
+Fuentes: [RDL 43/2026](https://www.boe.es/buscar/doc.php?id=BOE-A-2026-24701), art. 2, y [Reglamento del IRPF](https://www.boe.es/buscar/act.php?id=BOE-A-2007-6820), arts. 109 y 110.
+
+Pendiente de asesor:
+- imputar retenciones por devengo o cobro;
+- que el año de referencia de 2027 sea 2025 (deducido de los plazos, no consta como tal en la norma);
+- que al iniciar la actividad el 70 % se mida sobre el acumulado del año.
 
 ## Casos de prueba de referencia
 
-Neto del año anterior superior a 12.000 €, salvo en CP-07.
+Neto del año anterior superior a 12.000 €, salvo en CP-07. Obligado al 130, salvo en CP-13.
 
 | ID | Datos | Esperado |
 |---|---|---|
@@ -164,6 +186,14 @@ Neto del año anterior superior a 12.000 €, salvo en CP-07.
 | CP-05 | 1T: cuotas de ingresos 100, deducibles 300. 2T: cuotas de ingresos 500, deducibles 0 | 303 a apartar: 1T **0,00** · 2T **300,00** |
 | CP-06 | Datos de CP-01 y CP-03 en 2027, con el 1T **sin declarar** | 130: 1T 460,00 y 2T 365,00 (suma **825,00**) · Apartar **2.400,00** |
 | CP-07 | 2027, neto anterior 8.000, sin retenciones. 1T: ingresos 1.000, gastos 600. 2T (solo el trimestre): ingresos 2.000, gastos 600 | 1T: c19 −24,00, pago **0,00** · 2T: c05 76,00, c15 24,00, pago **142,00** |
+| CP-08 | Datos de CP-03, pero el 1T se declaró con c07 de 400,00 en vez de 460,00 | 130 del 2T: c05 400,00, pago **425,00** · aviso de diferencias en el 1T |
+| CP-09 | 4T: cuotas de ingresos 200, deducibles 1.000. 1T siguiente: ingresos 1.000, deducibles 200 | 4T: −800,00 · 1T: **0,00** si se compensa, **800,00** si se devuelve |
+| CP-10 | Sin retenciones. 2026 completo: ingresos 10.000, gastos 2.000, c07 declaradas de 1T a 3T 1.200. 1T 2027: ingresos 2.000, gastos 500 | 4T 2026: c04 1.600,00, pago **400,00** · 1T 2027: c04 285,00, c05 0,00, pago **285,00** |
+| CP-11 | Ingreso de base 0,50 al 21 % | Cuota **0,11** (no 0,10) |
+| CP-12 | CP-01, anulando un ingreso de base 1.000, IVA 210 y sin retención | 303: **630,00** · 130: c04 570,00, pago **270,00** · su número se puede volver a usar |
+| CP-13a | Profesional con el 70,00 % del año anterior con retención / con el 69,99 % | **No obligado** / obligado |
+| CP-13b | 2027. Año de referencia: cifra 84.999,99, cuota −1.500, pagos 1.500 / pagos 1.600 | **No obligado** / obligado |
+| CP-13c | Profesional que inicia en 2027. 1T: ingresos 1.000, de ellos 700 con retención | **No obligado** en el 1T |
 
 ## Requisitos no funcionales
 
@@ -173,7 +203,7 @@ Neto del año anterior superior a 12.000 €, salvo en CP-07.
 | RNF-02 | Contraseñas con hash, HTTPS y sin datos personales en logs | Revisión y escaneo de secretos en CI |
 | RNF-03 | Panel en menos de 2 s con 500 registros | Medición en la demo desplegada |
 | RNF-04 | Usable a 360 px de ancho y con teclado, sin errores críticos de accesibilidad | axe en las pantallas principales |
-| RNF-05 | El motor fiscal es puro y sin acceso a datos | Pruebas unitarias de CP-01 a CP-07 |
+| RNF-05 | El motor fiscal es puro y sin acceso a datos | Pruebas unitarias de CP-01 a CP-13 |
 | RNF-06 | Instalable en local siguiendo solo el README | Prueba en una copia limpia |
 | RNF-07 | Las claves de OCR se cifran en la base de datos, con la clave maestra fuera de ella, y nunca salen en respuestas ni logs | Prueba automática e inspección de la base de datos |
 | RNF-08 | La respuesta del OCR se trata como no confiable: se valida contra un esquema y nunca ejecuta acciones | Prueba con un documento que contiene instrucciones |
@@ -187,24 +217,24 @@ Neto del año anterior superior a 12.000 €, salvo en CP-07.
 
 ## Plan y esfuerzo
 
-Horas **supuestas**, sin medir. Los bloques 1 a 4 suman 144 h. Si al terminar el bloque 4 se han gastado más de 165 h, se quita primero el aviso de diferencias de RF-07 y, si no basta, el OCR real, dejando solo el simulado.
+Horas **supuestas**, sin medir. Los bloques 1 a 4 suman 148 h. Si al terminar el bloque 4 se han gastado más de 170 h, se quita primero el aviso de diferencias de RF-07 y, si no basta, el OCR real, dejando solo el simulado.
 
 | Bloque | Contenido | Horas |
 |---|---|---|
 | 1 | Esqueleto, CI y primer despliegue | 30 |
 | 2 | RF-01 y RF-02 | 30 |
 | 3 | RF-03 y RF-04 | 44 |
-| 4 | Motor fiscal: RF-05 y RF-06 | 40 |
+| 4 | Motor fiscal: RF-05 y RF-06 | 44 |
 | 5 | RF-07, RF-08 y RF-09 | 24 |
 | 6 | OCR de gastos e ingresos: RF-11 y RF-12 | 44 |
 | 7 | README, slides y vídeo | 20 |
-| | **Total** | **232** |
+| | **Total** | **236** |
 
-232 h son unas **16 semanas**; sin el OCR serían 188 h. RF-10 queda fuera de esa cifra.
+236 h son unas **16 semanas**; sin el OCR serían 192 h. RF-10 queda fuera de esa cifra.
 
 ## Cerrado significa
 
-- [ ] CP-01 a CP-07 pasan en CI.
+- [ ] CP-01 a CP-13 pasan en CI.
 - [ ] Los criterios de los RF imprescindibles y los RNF se verifican.
 - [ ] La demo desplegada cumple RF-09.
 - [ ] RF-11 y RF-12 funcionan con una clave real, en un gasto y en un ingreso ficticios.

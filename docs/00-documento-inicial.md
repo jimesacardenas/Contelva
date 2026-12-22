@@ -37,7 +37,7 @@ El plazo del temario (20/07/2026) ha pasado. Se admiten entregas posteriores, co
 
 ## Abierto
 
-- [ ] Confirmar la convalidación del RDL 43/2026 (votación del 2026-12-22).
+- [ ] Ver publicada en el BOE la convalidación del RDL 43/2026 (aprobada el 2026-12-22, según la prensa).
 - [ ] Revisar las reglas fiscales con un asesor antes de usar datos reales.
 - [ ] Elegir alojamiento.
 - [ ] Comprobar que el modo gratuito de Mistral incluye OCR.
