@@ -100,4 +100,8 @@
 
 
 
+  <ItemGroup>
+    <Content Update="appsettings.secrets.json" CopyToOutputDirectory="Never" CopyToPublishDirectory="Never" />
+  </ItemGroup>
+
 </Project>
