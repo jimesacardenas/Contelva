@@ -65,7 +65,16 @@ Las contraseñas locales van en `.env` y `Contelva/appsettings.secrets.json`, qu
 - Una tarea por requisito (RF) o por parte de él, con cambios pequeños.
 - En el motor fiscal y las reglas de negocio, escribe antes la prueba y comprueba que falla.
 - Código, identificadores y mensajes de commit en inglés. Interfaz y documentación en español.
-- Commits convencionales (`feat:`, `fix:`, `docs:`), sin atribución a herramientas de IA. Haz commit o push solo cuando se pida.
+- Commits convencionales (`feat:`, `fix:`, `docs:`), sin atribución a herramientas de IA. Haz commit solo cuando se pida o al terminar una tarea.
+
+### Ramas y pull requests
+
+- Cada tarea se hace en su propia rama, creada desde `master`. No se trabaja ni se hace commit directamente en `master`.
+- La rama se queda en local hasta que el usuario dé la orden de hacer push.
+- Esa orden incluye dos pasos: subir la rama de la tarea y abrir su pull request hacia `master`.
+- El pull request lleva el mismo título que el issue, un resumen, las comprobaciones hechas, lo que no se ha probado y `Closes #N`. Sin atribución a herramientas de IA.
+- La orden de push no autoriza a fusionar. El usuario decide cuándo se fusiona.
+- No se usa `push --force`, `--all` ni `--mirror`.
 
 ## Una tarea está terminada cuando
 
