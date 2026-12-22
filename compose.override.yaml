@@ -1,0 +1,18 @@
+# Local settings. Docker Compose loads this file by default; a public deployment must not use it.
+services:
+  db:
+    ports:
+      - "127.0.0.1:5434:5432"
+
+  migrator:
+    environment: &local
+      AuthServer__RequireHttps: "false"
+
+  api:
+    environment: *local
+    ports:
+      - "127.0.0.1:5080:8080"
+
+  web:
+    ports:
+      - "127.0.0.1:4200:80"

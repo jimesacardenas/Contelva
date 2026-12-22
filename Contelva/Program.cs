@@ -58,6 +58,13 @@ public class Program
                 });
             if (IsMigrateDatabase(args))
             {
+                if (!builder.Environment.IsDevelopment() && TokenCertificate.CreateIfMissing(
+                        builder.Configuration["AuthServer:CertificatePath"]!,
+                        builder.Configuration[RequiredSecrets.CertificatePassPhrase]!))
+                {
+                    Log.Information("Created the token certificate.");
+                }
+
                 builder.Services.AddDataMigrationEnvironment();
             }
             await builder.AddApplicationAsync<ContelvaModule>();

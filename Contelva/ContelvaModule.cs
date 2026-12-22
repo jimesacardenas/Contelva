@@ -144,6 +144,12 @@ public class ContelvaModule : AbpModule
                 serverBuilder.AddProductionEncryptionAndSigningCertificate(
                     configuration["AuthServer:CertificatePath"]!,
                     configuration[RequiredSecrets.CertificatePassPhrase]!);
+
+                // Only for running the containers on localhost, where there is no HTTPS.
+                if (!configuration.GetValue("AuthServer:RequireHttps", true))
+                {
+                    serverBuilder.UseAspNetCore().DisableTransportSecurityRequirement();
+                }
             });
         }
 
@@ -315,7 +321,14 @@ public class ContelvaModule : AbpModule
 
     private void ConfigureDataProtection(ServiceConfigurationContext context)
     {
-        context.Services.AddDataProtection().SetApplicationName("Contelva");
+        var dataProtection = context.Services.AddDataProtection().SetApplicationName("Contelva");
+
+        // Containers lose their file system when recreated, and with it every open session.
+        var keysPath = context.Services.GetConfiguration()["DataProtection:KeysPath"];
+        if (!string.IsNullOrEmpty(keysPath))
+        {
+            dataProtection.PersistKeysToFileSystem(new DirectoryInfo(keysPath));
+        }
     }
 
     private void ConfigureVirtualFiles(IWebHostEnvironment hostingEnvironment)

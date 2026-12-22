@@ -4,7 +4,24 @@ Contelva ayuda a un autónomo en España a saber **cuánto apartar para el IVA y
 
 **Estado:** esqueleto de la aplicación con inicio de sesión. Todavía no calcula impuestos ni está desplegada.
 
+## Arrancar con Docker
+
+Solo necesitas Docker.
+
+1. Crea `.env` a partir de `.env.example` y da un valor a cada variable. Usa letras y números; `ADMIN_PASSWORD` debe tener 12 caracteres como mínimo.
+2. Levanta todo:
+
+```bash
+docker compose up --build --wait
+```
+
+La web queda en <http://localhost:4200> y la API en <http://localhost:5080>. Entra con el usuario `admin` y la contraseña de `ADMIN_PASSWORD`. La primera vez tarda unos minutos, porque compila las imágenes.
+
+Para pararlo, `docker compose down`. Los datos se conservan en un volumen; con `docker compose down -v` se borran.
+
 ## Arrancar en local
+
+Es la forma cómoda de programar: solo la base de datos va en Docker. Para antes la web de Docker, porque usa el mismo puerto.
 
 Necesitas Docker, .NET SDK 10 o posterior, Node.js 24.15 o posterior, Yarn 1 y el [CLI de ABP](https://abp.io/docs/latest/cli).
 
@@ -13,7 +30,7 @@ Necesitas Docker, .NET SDK 10 o posterior, Node.js 24.15 o posterior, Yarn 1 y e
 3. Prepara la base de datos y las dependencias:
 
 ```bash
-docker compose up -d --wait
+docker compose up -d --wait db
 cd Contelva
 abp install-libs
 dotnet run -- --migrate-database
@@ -32,6 +49,8 @@ La web queda en <http://localhost:4200> y la API en <https://localhost:44393>. S
 
 ### Secretos
 
+En `.env`, para Docker: `POSTGRES_PASSWORD`, `ADMIN_PASSWORD`, `ENCRYPTION_PASSPHRASE` y `CERTIFICATE_PASSPHRASE`. Compose los pasa a la API con los nombres de la tabla.
+
 La API no arranca si falta un valor obligatorio, y tampoco si conserva `CHANGE_ME` o una contraseña pública de ABP.
 
 | Valor | Variable de entorno | Cuándo hace falta |
@@ -41,6 +60,8 @@ La API no arranca si falta un valor obligatorio, y tampoco si conserva `CHANGE_M
 | Frase de cifrado | `StringEncryption__DefaultPassPhrase` | Fuera de desarrollo |
 | Contraseña del certificado | `AuthServer__CertificatePassPhrase` | Fuera de desarrollo |
 | Ruta del certificado | `AuthServer__CertificatePath` | Fuera de desarrollo, si no es `openiddict.pfx` en la carpeta de la API |
+
+El certificado firma los accesos; no es el de HTTPS. Si no existe, se crea al aplicar migraciones fuera de desarrollo, y dura cinco años. Si cambias su contraseña, borra también el fichero: con Docker, `docker compose down` y `docker volume rm contelva_keys`. Habrá que volver a iniciar sesión.
 
 `appsettings.secrets.json` solo se lee en desarrollo, y las variables de entorno tienen prioridad sobre él. `Seed:AdminPassword` solo se usa al crear el usuario `admin`; cambiarla después no modifica una cuenta que ya existe.
 
