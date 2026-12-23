@@ -87,6 +87,15 @@ public sealed class ContelvaApi : WebApplicationFactory<Program>, IAsyncLifetime
         return await command.ExecuteScalarAsync();
     }
 
+    /// <summary>Inserts a copy of the user's row under another id, to check what the database rejects.</summary>
+    public Task<object?> DuplicateRowAsync(string table, Guid userId) => ScalarAsync(
+        $"""
+        INSERT INTO "{table}"
+        SELECT (jsonb_populate_record(r, jsonb_build_object('Id', gen_random_uuid()))).*
+        FROM "{table}" r WHERE "UserId" = @user
+        """,
+        userId);
+
     /// <summary>Everything the API writes to its log, with the levels of appsettings.json.</summary>
     public LogRecorder Log { get; } = new();
 

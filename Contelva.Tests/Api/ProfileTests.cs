@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using static Contelva.Tests.Api.HttpResponses;
 
 namespace Contelva.Tests.Api;
 
@@ -24,13 +25,6 @@ public class ProfileTests(ContelvaApi api)
         ["referenceTaxBalance"] = -1500.75m,
         ["referenceInstalments"] = 1600.00m,
     };
-
-    private static async Task<JsonElement> ReadAsync(HttpResponseMessage response)
-    {
-        var body = await response.Content.ReadAsStringAsync();
-        Assert.True(response.IsSuccessStatusCode, $"{(int)response.StatusCode} {body}");
-        return JsonDocument.Parse(body).RootElement;
-    }
 
     private static void AssertSameData(JsonObject expected, JsonElement actual)
     {
@@ -102,13 +96,7 @@ public class ProfileTests(ContelvaApi api)
         var client = await api.SignInAsNewUserAsync();
         await ReadAsync(await client.PutAsJsonAsync(Url(2027), Profile()));
 
-        var error = await Assert.ThrowsAsync<Npgsql.PostgresException>(async () => await api.ScalarAsync(
-            """
-            INSERT INTO "AppTaxProfiles"
-            SELECT (jsonb_populate_record(p, jsonb_build_object('Id', gen_random_uuid()))).*
-            FROM "AppTaxProfiles" p WHERE "UserId" = @user
-            """,
-            await ContelvaApi.UserIdAsync(client)));
+        var error = await Assert.ThrowsAsync<Npgsql.PostgresException>(async () => await api.DuplicateRowAsync("AppTaxProfiles", await ContelvaApi.UserIdAsync(client)));
 
         Assert.Equal(Npgsql.PostgresErrorCodes.UniqueViolation, error.SqlState);
     }

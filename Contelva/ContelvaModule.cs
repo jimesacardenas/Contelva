@@ -1,5 +1,7 @@
 using System.Net;
+using Contelva.Ledger;
 using Contelva.Profiles;
+using Contelva.Taxes;
 using Microsoft.AspNetCore.DataProtection;
 using Volo.Abp.AspNetCore.ExceptionHandling;
 using Microsoft.Extensions.DependencyInjection;
@@ -298,9 +300,11 @@ public class ContelvaModule : AbpModule
     {
         Configure<AbpExceptionHttpStatusCodeOptions>(options =>
         {
-            options.Map(ProfileErrorCodes.UnsupportedTaxYear, HttpStatusCode.UnprocessableEntity);
+            options.Map(TaxErrorCodes.UnsupportedTaxYear, HttpStatusCode.UnprocessableEntity);
             options.Map(ProfileErrorCodes.UnsupportedCase, HttpStatusCode.UnprocessableEntity);
             options.Map(ProfileErrorCodes.ProfileSavedTwice, HttpStatusCode.Conflict);
+            options.Map(IncomeErrorCodes.WithoutVat, HttpStatusCode.UnprocessableEntity);
+            options.Map(IncomeErrorCodes.NumberInUse, HttpStatusCode.Conflict);
         });
     }
 
