@@ -142,6 +142,7 @@ La seguridad de la cuenta se hace en tres fases: contraseña (RF-01), doble fact
 - Dado un móvil, cuando subo un documento, entonces puedo hacer una foto con la cámara o elegir un fichero. La foto sigue el mismo proceso que un fichero subido y, si pasa de 5 MB, la web la reduce antes de enviarla.
 - Dado otro formato, comprobado por su contenido y no por la extensión, o un tamaño mayor, cuando lo subo, entonces se rechaza sin pasarlo al modelo.
 - Dado un dato que no se lee, cuando veo la propuesta, entonces aparece vacío, nunca inventado.
+- Dada una lectura con cuota 0 y base igual al total, cuando veo la propuesta, entonces la base y la cuota aparecen vacías: el modelo responde así cuando el documento no desglosa el IVA.
 - Dada una propuesta cuyo total difiere en más de 0,02 € de base + cuota (en ingresos, menos la retención), cuando la veo, entonces hay un aviso. En ingresos se admite también el total sin descontar la retención.
 - Dado un fallo o 30 s sin respuesta, cuando ocurre, entonces veo la causa y puedo registrar el gasto o el ingreso a mano.
 - El fichero no se guarda ni sale del servidor: se descarta al terminar la extracción.
@@ -301,13 +302,29 @@ Las pantallas se diseñan para móvil desde el bloque 2, se haga o no la app.
 - [ ] Slides y vídeo están publicados y enlazados.
 - [ ] `output/` y `tmp/` no están en el repositorio publicado.
 
-## Riesgo abierto: OCR local
+## Modelo de OCR
 
 Decidido el 2026-12-23: el OCR usa un modelo local. Se descarta Mistral porque [su modo gratuito no incluye uso de la API](https://docs.mistral.ai/admin/billing-usage/usage-limits), y los modelos gratuitos en la nube, porque un justificante lleva datos personales.
 
-El modelo se sirve con [llama.cpp](https://llama.app). **Falta elegirlo:** el candidato es [GLM-OCR](https://huggingface.co/ggml-org/GLM-OCR-GGUF), que se compara con PaddleOCR-VL; se les piden los campos en JSON. Hay que probarlos antes del bloque 6 con diez documentos ficticios (cinco gastos y cinco ingresos), limitando el contenedor a 4 CPU y 8 GB.
+**El modelo es [NuExtract3](https://huggingface.co/numind/NuExtract3-GGUF)** (Q4_K_M, licencia Apache 2.0), servido con [llama.cpp](https://llama.app). Se eligió con una [prueba](../tools/ocr-benchmark/README.md) de diez documentos ficticios, cinco gastos y cinco ingresos, con 4 CPU y 8 GB:
 
-- Sirve si acierta al menos el 90 % de los campos de RF-11, no inventa ningún dato y tarda menos de 30 s por documento.
+| Modelo | Campos correctos | Datos inventados | Documento más lento | Pico de memoria |
+|---|---|---|---|---|
+| Mínimo | 63 de 70 | 0 | menos de 30 s | 8 GB |
+| **NuExtract3** | 65 | 2, en un documento | 26,7 s | 6,0 GB |
+| Qwen3.5-2B | 65 | 4 | 24,2 s | 5,2 GB |
+| Granite Vision 5.0 4B | 65 | 3 | 51,6 s | 7,2 GB |
+| GLM-OCR | 49 | 5 | 41,2 s | 3,6 GB |
+| PaddleOCR-VL 1.8 | 0 | 9 | 46,9 s | 3,8 GB |
+
+**Ningún modelo cumple por sí solo «nada inventado».** NuExtract3 falla en un ticket que solo dice «IVA incluido»: da el total como base y 0 de cuota. Ese caso lo corrige la API (RF-11).
+
+Límites conocidos:
+
+- De una factura con varios tipos de IVA solo lee el primero y no avisa. Falta decidir cómo se detecta (B6-03).
+- El margen hasta los 30 s es de unos 3 s en el equipo de la prueba. Hay que repetir la medida en el servidor real.
+- Un gasto sin IVA, como un seguro, se lee igual que un ticket sin desglose: la base y la cuota quedan vacías y se rellenan a mano.
+- Son diez documentos ficticios: sirven para elegir, no garantizan el mismo acierto con facturas reales.
 - La estimación del bloque 6 no se ha revisado tras este cambio.
 
 ## Riesgos abiertos de ABP y Android

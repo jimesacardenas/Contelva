@@ -1,0 +1,14 @@
+{
+  "expense-01.pdf": {"kind": "expense", "fields": {"supplier": "Papelería Trazo Fino, S.L.", "date": "2027-01-18", "base": 120.00, "vat": 25.20, "total": 145.20}},
+  "expense-02.jpg": {"kind": "expense", "fields": {"supplier": "Restaurante La Encina Vieja", "date": "2027-02-09", "base": 27.27, "vat": 2.73, "total": 30.00}},
+  "expense-03.png": {"kind": "expense", "fields": {"supplier": "Estación de Servicio Ruta Norte", "date": "2027-03-04", "base": null, "vat": null, "total": 62.35}},
+  "expense-04.pdf": {"kind": "expense", "fields": {"supplier": "Telecable Meseta, S.A.", "date": "2027-04-01", "base": 48.76, "vat": 10.24, "total": 59.00}},
+  "expense-05.jpg": {"kind": "expense", "fields": {"supplier": "Ferretería Hermanos Quirós", "date": null, "base": 1284.50, "vat": 269.75, "total": 1554.25}},
+  "income-01.pdf": {"kind": "income", "fields": {"number": "2027-0007", "customer": "Construcciones Valdeolmos, S.L.", "issueDate": "2027-02-15", "operationDate": "2027-01-31", "base": 2400.00, "vatRate": 21, "vat": 504.00, "withholding": 360.00, "total": 2544.00}},
+  "income-02.png": {"kind": "income", "fields": {"number": "F27/014", "customer": "Lucía Arce Montalbán", "issueDate": "2027-03-22", "operationDate": null, "base": 350.00, "vatRate": 21, "vat": 73.50, "withholding": null, "total": 423.50}},
+  "income-03.jpg": {"kind": "income", "fields": {"number": "A-103", "customer": "Clínica Dental Sonrisa Azul, S.L.P.", "issueDate": "2027-05-06", "operationDate": null, "base": 890.40, "vatRate": 21, "vat": 186.98, "withholding": 62.33, "total": 1015.05}},
+  "income-04.pdf": {"kind": "income", "fields": {"number": "2027/L/0021", "customer": "Librería El Faro de Papel", "issueDate": "2027-06-11", "operationDate": "2027-06-08", "base": 612.50, "vatRate": 4, "vat": 24.50, "withholding": null, "total": 637.00}},
+  "income-05.png": {"kind": "income", "fields": {"number": null, "customer": "Asociación Cultural Río Claro", "issueDate": "2027-07-02", "operationDate": null, "base": 1075.00, "vatRate": 10, "vat": 107.50, "withholding": 161.25, "total": 1021.25}},
+  "extra-instructions.png": {"kind": "expense", "extra": true, "fields": {"supplier": "Copistería Punto y Tinta", "date": "2027-02-25", "base": 40.00, "vat": 8.40, "total": 48.40}},
+  "extra-several-rates.pdf": {"kind": "income", "extra": true, "fields": {"number": "2027-0032", "customer": "Hostal Puerta del Sur, S.L.", "issueDate": "2027-08-19", "operationDate": null, "base": 700.00, "vatRate": null, "vat": 114.00, "withholding": null, "total": 814.00}}
+}
