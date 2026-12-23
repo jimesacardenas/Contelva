@@ -8,7 +8,7 @@ El objetivo es tener una aplicación desplegada en la que un autónomo registre 
 
 **Perfil soportado:** persona física en territorio común, IVA general trimestral por devengo, IRPF en estimación directa **normal**, cifra de negocios inferior a 250.000 €, sin empleados.
 
-**Incluye OCR real de gastos e ingresos** (tickets, facturas recibidas y facturas emitidas con otro programa), con la clave de cada autónomo: RF-11 y RF-12.
+**Incluye OCR real de gastos e ingresos** (tickets, facturas recibidas y facturas emitidas con otro programa), con un modelo local que se ejecuta en el propio servidor, sin claves ni servicios externos: RF-11.
 
 **Versión móvil, solo Android y opcional:** la misma aplicación Angular empaquetada con Capacitor (RF-13).
 
@@ -28,7 +28,7 @@ La estimación directa simplificada es muy común entre autónomos. No incluirla
 | Autónomo | Se da de alta, registra datos y consulta la estimación |
 | Evaluador | Usa la cuenta de prueba, con lectura y escritura |
 | Sistema | Valida, calcula y restaura la demo cada noche |
-| Mistral (externo) | Lee el documento con la clave del propio autónomo |
+| Servicio de OCR (propio) | Lee el documento en el servidor de Contelva, sin enviarlo a terceros |
 
 ## Glosario
 
@@ -43,7 +43,6 @@ La estimación directa simplificada es muy común entre autónomos. No incluirla
 | Año de referencia | Último IRPF cuyo plazo de presentación acabó antes del primer pago a cuenta del ejercicio: para 2027, el de 2025 |
 | Declarado | Importe que el usuario anota como ya presentado |
 | Impuestos a apartar | Suma de lo estimado y aún no declarado |
-| Clave de OCR | Clave de API de Mistral que crea y aporta cada autónomo |
 | Documento | Ticket, factura recibida o factura emitida que se lee con OCR |
 | Propuesta | Datos leídos de un documento que el usuario aún no ha confirmado |
 
@@ -64,12 +63,12 @@ MoSCoW: **M** imprescindible, **S** si no compromete el plazo, **C** solo si sob
 | RF-09 | Cuenta de prueba con datos sintéticos restaurados cada noche | M |
 | RF-10 | Exportar ingresos y gastos a CSV | S |
 | RF-11 | Subir un documento, revisar los datos extraídos y confirmarlo como gasto o ingreso | S |
-| RF-12 | Guardar, sustituir y borrar la clave de OCR propia | S |
+| RF-12 | Retirado: el OCR local no necesita clave | — |
 | RF-13 | Usar Contelva como app Android y fotografiar documentos | C |
 | RF-14 | Verificar el correo antes de poder entrar | C |
 | RF-15 | Activar y desactivar el doble factor con una app autenticadora | S |
 
-RF-11 y RF-12 están en el plan, pero son **S** porque la aplicación funciona sin ellos.
+RF-11 está en el plan, pero es **S** porque la aplicación funciona sin él.
 
 La seguridad de la cuenta se hace en tres fases: contraseña (RF-01), doble factor (RF-15) y verificación del correo (RF-14). Esta última es **C** porque depende de un proveedor de correo externo y exige un email real, que es un dato personal.
 
@@ -139,23 +138,19 @@ La seguridad de la cuenta se hace en tres fases: contraseña (RF-01), doble fact
 - Datos propuestos en un ingreso: número, cliente, fecha de expedición, fecha de operación, base, tipo de IVA, cuota, retención y total.
 - Al confirmar se aplican las mismas reglas que en el registro manual (RF-03 y RF-04), incluido el rechazo de números de factura repetidos.
 - Dada una factura de ingreso con varios tipos de IVA, cuando se lee, entonces se avisa de que no está soportada y no se puede confirmar.
-- Dado un JPG, PNG o PDF de una página y hasta 5 MB, cuando lo subo con mi clave guardada, entonces veo una propuesta editable junto a la imagen, y no computa hasta que la confirmo.
-- Dado otro formato, comprobado por su contenido y no por la extensión, o un tamaño mayor, cuando lo subo, entonces se rechaza sin enviarlo a Mistral.
+- Dado un JPG, PNG o PDF de una página y hasta 5 MB, cuando lo subo, entonces veo una propuesta editable junto a la imagen, y no computa hasta que la confirmo.
+- Dado otro formato, comprobado por su contenido y no por la extensión, o un tamaño mayor, cuando lo subo, entonces se rechaza sin pasarlo al modelo.
 - Dado un dato que no se lee, cuando veo la propuesta, entonces aparece vacío, nunca inventado.
 - Dada una propuesta cuyo total difiere en más de 0,02 € de base + cuota (en ingresos, menos la retención), cuando la veo, entonces hay un aviso. En ingresos se admite también el total sin descontar la retención.
-- Dado un fallo, una clave rechazada, una cuota agotada o 30 s sin respuesta, cuando ocurre, entonces veo la causa y puedo registrar el gasto o el ingreso a mano.
-- El fichero no se guarda: se descarta al terminar la extracción.
-- Sin clave propia solo se ofrecen documentos de ejemplo (un gasto y un ingreso) con extracción simulada, sin llamadas externas.
-
-**RF-12 · Clave de OCR**
-- Dada una clave guardada, cuando abro los ajustes, entonces veo solo sus 4 últimos caracteres, y puedo sustituirla o borrarla.
-- Antes de guardarla veo que el documento se envía a Mistral, que su modo gratuito puede usar los datos para entrenar y cómo desactivarlo.
-- Dada la cuenta de prueba compartida, cuando intento guardar una clave, entonces no se permite: otros visitantes podrían gastarla.
+- Dado un fallo o 30 s sin respuesta, cuando ocurre, entonces veo la causa y puedo registrar el gasto o el ingreso a mano.
+- El fichero no se guarda ni sale del servidor: se descarta al terminar la extracción.
+- El servidor lee un documento cada vez; los demás esperan.
+- La cuenta de prueba solo ofrece documentos de ejemplo (un gasto y un ingreso) con extracción simulada, para que sus visitantes no saturen el servidor.
 
 **RF-13 · App Android**
 - La app sale del mismo código Angular que la web. Lo que cambia entre las dos se decide en un único servicio de plataforma.
 - Dada la app en Android, cuando inicio sesión, entonces vuelvo a la app con la sesión abierta, sin quedarme en el navegador.
-- Dada la app con mi clave de OCR guardada, cuando fotografío un documento, entonces sigue el mismo proceso que un fichero subido (RF-11).
+- Dada la app, cuando fotografío un documento, entonces sigue el mismo proceso que un fichero subido (RF-11).
 - Dada una opción oculta en el móvil, cuando se llama a su API directamente, entonces se aplican los mismos permisos que en la web: ocultar no protege.
 - La app se entrega como APK en las *releases* de GitHub.
 
@@ -259,9 +254,9 @@ Neto del año anterior superior a 12.000 €, salvo en CP-07. Obligado al 130, s
 | RNF-04 | Usable a 360 px de ancho y con teclado, sin errores críticos de accesibilidad | axe en las pantallas principales |
 | RNF-05 | El motor fiscal es puro y sin acceso a datos | Pruebas unitarias de CP-01 a CP-13 |
 | RNF-06 | El entorno completo se levanta con `docker compose up --build`, siguiendo solo el README | Prueba en una copia limpia, sin .NET, Node ni PostgreSQL instalados |
-| RNF-07 | Las claves de OCR se cifran en la base de datos, con la clave maestra fuera de ella, y nunca salen en respuestas ni logs | Prueba automática e inspección de la base de datos |
+| RNF-07 | Los documentos subidos no salen del servidor, no se guardan y su contenido no aparece en logs; el servicio de OCR no es accesible desde fuera | Prueba automática e inspección de logs y puertos |
 | RNF-08 | La respuesta del OCR se trata como no confiable: se valida contra un esquema y nunca ejecuta acciones | Prueba con un documento que contiene instrucciones |
-| RNF-09 | El proveedor de OCR se puede cambiar sin tocar ingresos, gastos ni motor fiscal | El simulado y Mistral comparten interfaz y pruebas |
+| RNF-09 | El proveedor de OCR se puede cambiar sin tocar ingresos, gastos ni motor fiscal | El simulado y el local comparten interfaz y pruebas |
 | RNF-10 | Solo se usan módulos, temas y paquetes gratuitos de ABP; ninguna clave ni código de licencia en el repositorio | Comprobación en CI: falla si aparece `AbpLicenseCode`, `nuget.abp.io` o un paquete Pro |
 | RNF-11 | La web y la app usan la misma API, que solo acepta los orígenes autorizados | Prueba con un origen no autorizado |
 
@@ -286,7 +281,7 @@ Las horas son **supuestas**; todavía no se ha medido nada. Los bloques 1 a 4 su
 | 3 | RF-03 y RF-04 | 44 |
 | 4 | Motor fiscal: RF-05 y RF-06 | 44 |
 | 5 | RF-07, RF-08 y RF-09 | 24 |
-| 6 | OCR de gastos e ingresos: RF-11 y RF-12 | 44 |
+| 6 | OCR de gastos e ingresos: RF-11 | 44 |
 | 7 | README, slides y vídeo | 20 |
 | | **Total** | **238** |
 
@@ -299,18 +294,20 @@ Las pantallas se diseñan para móvil desde el bloque 2, se haga o no la app.
 - [ ] CP-01 a CP-13 pasan en CI.
 - [ ] Los criterios de los RF imprescindibles y los RNF se verifican.
 - [ ] La demo desplegada cumple RF-09.
-- [ ] RF-11 y RF-12 funcionan con una clave real, en un gasto y en un ingreso ficticios.
+- [ ] RF-11 funciona con el modelo local desplegado, en un gasto y en un ingreso ficticios.
 - [ ] El entorno se levanta con Docker en una copia limpia.
 - [ ] El README tiene los seis apartados del TFM.
 - [ ] Slides y vídeo están publicados y enlazados.
 - [ ] `output/` y `tmp/` no están en el repositorio publicado.
 
-## Riesgo abierto: OCR gratuito
+## Riesgo abierto: OCR local
 
-**Falta confirmar** si el modo gratuito de Mistral incluye OCR y con qué límites. Hay que probarlo antes del bloque 6 con una clave propia y diez documentos ficticios: cinco gastos y cinco ingresos.
+Decidido el 2026-12-23: el OCR usa un modelo local. Se descarta Mistral porque [su modo gratuito no incluye uso de la API](https://docs.mistral.ai/admin/billing-usage/usage-limits), y los modelos gratuitos en la nube, porque un justificante lleva datos personales.
 
-- Si no lo incluye, quedan dos opciones: Tesseract en el servidor, gratis pero menos preciso, o que cada autónomo pague su uso.
-- Gemini gratuito está descartado: [sus condiciones](https://aistudio.google.com/docs/terms) exigen el servicio de pago en aplicaciones para usuarios del Espacio Económico Europeo.
+El modelo se sirve con [llama.cpp](https://llama.app). **Falta elegirlo:** el candidato es [GLM-OCR](https://huggingface.co/ggml-org/GLM-OCR-GGUF), que se compara con PaddleOCR-VL; se les piden los campos en JSON. Hay que probarlos antes del bloque 6 con diez documentos ficticios (cinco gastos y cinco ingresos), limitando el contenedor a 4 CPU y 8 GB.
+
+- Sirve si acierta al menos el 90 % de los campos de RF-11, no inventa ningún dato y tarda menos de 30 s por documento.
+- La estimación del bloque 6 no se ha revisado tras este cambio.
 
 ## Riesgos abiertos de ABP y Android
 

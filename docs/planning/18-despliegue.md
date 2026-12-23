@@ -8,9 +8,9 @@ Cómo publicar la demo definida en los [requisitos](../requirements.md). Todaví
 |---|---|
 | Datos | Solo sintéticos |
 | Acceso | Cuenta de prueba con lectura y escritura, y registro abierto |
-| Restauración | Cada noche se restaura la cuenta de prueba y se borran las cuentas registradas, incluidas sus claves de OCR |
+| Restauración | Cada noche se restaura la cuenta de prueba y se borran las cuentas registradas |
 | Tickets y facturas | Se procesan y se descartan; no se guardan ficheros |
-| OCR | Cuenta de prueba: solo simulado. Cuentas registradas: con su propia clave de Mistral |
+| OCR | Cuenta de prueba: solo simulado. Cuentas registradas: modelo local en el servidor, sin claves ni servicios externos |
 | Clave maestra de cifrado | En los secretos del alojamiento, nunca en la base de datos ni en el repositorio |
 | Aviso | «Usa solo datos ficticios. Sin validez fiscal» en toda pantalla pública |
 | Seguridad | HTTPS, límite de intentos por IP en el acceso y sin secretos en el repositorio |
@@ -24,6 +24,8 @@ Cómo publicar la demo definida en los [requisitos](../requirements.md). Todaví
 | `api` | API con ABP y .NET 10 |
 | `web` | Angular compilado, servido con nginx |
 | `proxy` | Solo en la demo: Caddy, que da HTTPS y es el único accesible desde fuera |
+
+El bloque 6 añadirá el servicio `ocr`: el servidor de [llama.cpp](https://llama.app) (imagen `ghcr.io/ggml-org/llama.cpp:server`, con una versión fija) y un modelo con visión. Solo lo llama la API: no publica puertos. Carga el modelo al arrancar y lee un documento cada vez. Todavía no existe.
 
 Las imágenes se compilan enteras dentro de Docker. No se usa el Compose de la plantilla de ABP: exige compilar antes fuera y su contenedor `postgres-db` choca con otros proyectos.
 
@@ -43,7 +45,15 @@ Para programar basta con `db` en Docker; la API y Angular se ejecutan directamen
 
 ## Desplegar
 
-Hace falta un servidor Linux con Docker y Git, 4 GB de memoria y los puertos 80 y 443 abiertos. En marcha, los contenedores ocupan unos 400 MB; el resto es margen para compilar las imágenes. Con menos memoria no se ha probado.
+Hace falta un servidor Linux con Docker y Git y los puertos 80 y 443 abiertos:
+
+| Recurso | Sin OCR (hoy) | Con OCR local (estimado) |
+|---|---|---|
+| Procesador | Sin requisito probado | 4 vCPU x86-64, sin GPU |
+| Memoria | 4 GB | 8 GB y 4 GB de *swap* |
+| Disco | Sin requisito probado | 40 GB SSD |
+
+En marcha, los contenedores actuales ocupan unos 400 MB; el resto es margen para compilar las imágenes. Con menos de 4 GB no se ha probado. La columna del OCR **no se ha medido**: hay que confirmarla con la prueba de los [requisitos](../requirements.md#riesgo-abierto-ocr-local) antes de contratar el servidor.
 
 1. Apuntar al servidor dos direcciones del dominio, una para la web y otra para la API. Ejemplo: `example.com` y `api.example.com`. Solo registros A (IPv4): con IPv6, la API vería la misma IP para todos los visitantes.
 2. En el servidor, descargar el proyecto:
@@ -118,7 +128,7 @@ docker compose up -d --wait --force-recreate
 
 La segunda línea comprueba que la copia se puede leer antes de borrar nada. Si falla, hay que parar ahí.
 
-Esta copia no incluye `.env` ni el volumen `keys`. Sin `keys`, los usuarios tienen que volver a entrar, pero no se pierden datos. Sin `.env` no se podrán leer los datos cifrados, como las claves de OCR.
+Esta copia no incluye `.env` ni el volumen `keys`. Sin `keys`, los usuarios tienen que volver a entrar, pero no se pierden datos. Sin `.env` no se podrán leer los datos cifrados.
 
 `docker compose down` conserva los datos; `docker compose down -v` los borra.
 
@@ -134,7 +144,7 @@ Se compila en el equipo de desarrollo, se prueba en un emulador y se publica com
 
 ## Pendiente de decidir
 
-Falta decidir el proveedor, la región, la URL y el coste. El alojamiento debe admitir Docker Compose. Se resuelve en `B1-07`, antes de que acabe el bloque 2.
+Falta decidir el proveedor, la región, la URL y el coste. El alojamiento debe admitir Docker Compose y tener los recursos de [Desplegar](#desplegar). Se resuelve en `B1-07`, antes de que acabe el bloque 2.
 
 ## Antes de publicar
 
@@ -142,7 +152,7 @@ Falta decidir el proveedor, la región, la URL y el coste. El alojamiento debe a
 - [ ] Un usuario no puede ver los datos de otro.
 - [ ] La restauración nocturna se ha probado.
 - [ ] El aviso se muestra.
-- [ ] La cuenta de prueba no admite claves de OCR.
+- [ ] La cuenta de prueba solo usa el OCR simulado y el servicio `ocr` no es accesible desde fuera.
 - [ ] Se han cambiado la contraseña de `admin` y los secretos de la plantilla.
 - [ ] No hay paquetes de pago de ABP ni claves de licencia.
 - [ ] El README incluye la URL y el usuario de prueba.
