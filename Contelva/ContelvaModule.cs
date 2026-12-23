@@ -387,12 +387,15 @@ public class ContelvaModule : AbpModule
         app.UseDynamicClaims();
         app.UseAuthorization();
 
-        app.UseSwagger();
-        app.UseAbpSwaggerUI(options =>
+        if (env.IsDevelopment())
         {
-            options.SwaggerEndpoint("/swagger/v1/swagger.json", "Contelva API");
-            options.OAuthClientId(context.GetConfiguration()["AuthServer:SwaggerClientId"]);
-        });
+            app.UseSwagger();
+            app.UseAbpSwaggerUI(options =>
+            {
+                options.SwaggerEndpoint("/swagger/v1/swagger.json", "Contelva API");
+                options.OAuthClientId(context.GetConfiguration()["AuthServer:SwaggerClientId"]);
+            });
+        }
 
         app.UseAuditing();
         app.UseAbpSerilogEnrichers();

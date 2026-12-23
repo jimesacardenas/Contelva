@@ -99,6 +99,9 @@ jobs:
           grep -q '"https://api.contelva.localhost/connect/token"' openid.json
           get https://api.contelva.localhost/Account/Login > login.html
           grep -q 'class="demo-notice"' login.html
+          # Swagger does not show the notice, so it must not be public.
+          curl -sL --cacert ca.crt --resolve "*:443:127.0.0.1" https://api.contelva.localhost/swagger/index.html > swagger.html
+          grep -q 'class="demo-notice"' swagger.html
           published=$(docker compose ps --format '{{.Ports}}' | grep -oE '(0\.0\.0\.0|127\.0\.0\.1):[0-9]+' | cut -d: -f2 | sort -un | xargs)
           test "$published" = "80 443"
       - name: Show logs

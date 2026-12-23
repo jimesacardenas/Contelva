@@ -45,7 +45,7 @@ Para programar basta con `db` en Docker; la API y Angular se ejecutan directamen
 
 Hace falta un servidor Linux con Docker y Git, 4 GB de memoria y los puertos 80 y 443 abiertos. En marcha, los contenedores ocupan unos 400 MB; el resto es margen para compilar las imágenes. Con menos memoria no se ha probado.
 
-1. Apuntar al servidor dos direcciones del dominio, una para la web y otra para la API. Ejemplo: `example.com` y `api.example.com`.
+1. Apuntar al servidor dos direcciones del dominio, una para la web y otra para la API. Ejemplo: `example.com` y `api.example.com`. Solo registros A (IPv4): con IPv6, la API vería la misma IP para todos los visitantes.
 2. En el servidor, descargar el proyecto:
 
    ```bash
@@ -55,15 +55,14 @@ Hace falta un servidor Linux con Docker y Git, 4 GB de memoria y los puertos 80 
 3. Crear `.env` con secretos aleatorios, cambiando las dos direcciones. Se hace **una sola vez**: repetirlo deja inservibles la base de datos y el certificado de accesos.
 
    ```bash
-   umask 077
-   {
+   (umask 077; {
      echo "COMPOSE_FILE=compose.yaml:compose.prod.yaml"
      echo "WEB_URL=https://example.com"
      echo "API_URL=https://api.example.com"
      for name in POSTGRES_PASSWORD ADMIN_PASSWORD ENCRYPTION_PASSPHRASE CERTIFICATE_PASSPHRASE; do
        echo "$name=$(openssl rand -hex 24)"
      done
-   } > .env
+   } > .env)
    ```
 
    Las direcciones van sin barra final. `COMPOSE_FILE` evita levantar por error la configuración local.
@@ -81,28 +80,43 @@ Caddy pide los certificados al arrancar y los renueva solo. Si la web no abre po
 
 ### Actualizar
 
-Primero, una copia de la base de datos. Después:
+Primero, una [copia de la base de datos](#copiar-y-restaurar). Después:
 
 ```bash
-git pull --ff-only && docker compose up -d --build --wait
+git switch master && git pull --ff-only
+docker compose pull db proxy && docker compose build --pull
+docker compose up -d --wait --force-recreate
 ```
 
-Las tablas se actualizan solas. Para volver atrás, `git checkout <commit>` y el mismo `docker compose up`; si la versión nueva cambió las tablas, hay que restaurar también la copia.
+La segunda línea trae también los parches de seguridad de las imágenes base. La web se corta unos segundos y las tablas se actualizan solas.
+
+### Volver a una versión anterior
+
+```bash
+docker compose stop proxy web api
+git checkout <commit>
+docker compose build
+```
+
+Si la versión nueva cambió las tablas, hay que restaurar la copia hecha antes de actualizar. Si no, basta con `docker compose up -d --wait --force-recreate`.
 
 ### Copiar y restaurar
 
 ```bash
-umask 077
-docker compose exec -T db pg_dump -U contelva -Fc contelva > ../contelva-$(date +%F-%H%M).dump
+(umask 077; docker compose exec -T db pg_dump -U contelva -Fc contelva > ../contelva-$(date +%F-%H%M).dump)
 ```
 
-La copia debe guardarse fuera del servidor. Para restaurarla:
+La copia debe guardarse fuera del servidor. Restaurarla **borra los datos actuales**, así que antes conviene hacer otra copia:
 
 ```bash
 docker compose stop proxy web api
-docker compose exec -T db pg_restore -U contelva -d contelva --clean --if-exists --single-transaction < ../<copia>.dump
-docker compose up -d --wait
+docker compose exec -T db pg_restore --list < ../<copia>.dump > /dev/null && docker compose exec -T db dropdb -U contelva --force contelva
+docker compose exec -T db createdb -U contelva contelva
+docker compose exec -T db pg_restore -U contelva -d contelva --single-transaction < ../<copia>.dump
+docker compose up -d --wait --force-recreate
 ```
+
+La segunda línea comprueba que la copia se puede leer antes de borrar nada. Si falla, hay que parar ahí.
 
 Esta copia no incluye `.env` ni el volumen `keys`. Sin `keys`, los usuarios tienen que volver a entrar, pero no se pierden datos. Sin `.env` no se podrán leer los datos cifrados, como las claves de OCR.
 
@@ -111,6 +125,8 @@ Esta copia no incluye `.env` ni el volumen `keys`. Sin `keys`, los usuarios tien
 ### Probarlo en local
 
 Con `WEB_URL=https://contelva.localhost` y `API_URL=https://api.contelva.localhost`, Caddy usa un certificado propio y el navegador avisa de que no es de confianza. La integración continua hace esta prueba en cada pull request.
+
+Swagger solo está disponible en desarrollo.
 
 ## App Android (opcional)
 
