@@ -99,6 +99,16 @@ El código ya está en `master`, así que el bloque se revisa desde su tag de in
 - Un worktree nuevo no trae los ficheros que Git ignora. Antes de arrancar la aplicación, copia `.env` y `Contelva/appsettings.secrets.json` desde el checkout principal, sin mostrar su contenido.
 - Todos los worktrees comparten los mismos contenedores, puertos y base de datos (`name: contelva` en `compose.yaml`). Usa Docker, las migraciones y `yarn e2e` en un solo worktree a la vez. Si otra tarea los está usando, espera o pregunta.
 
+### Cambios en la interfaz
+
+Se aplica a toda tarea que cree o cambie una pantalla, dentro de los pasos anteriores:
+
+- Usar siempre las skills `frontend-design`, `web-design-guidelines` y `accessibility` (en `.claude/skills`): la primera al construir y las otras dos al revisar, antes del paso 2. Mandan [docs/requirements.md](docs/requirements.md) y [docs/design.md](docs/design.md): las skills pulen ese diseño, no lo cambian ni añaden librerías. Tampoco se instala lo que sugieran (`npx`, `npm -g`): para axe basta `yarn e2e`.
+- La prueba e2e de la pantalla se ejecuta en móvil (360×740) y en web (1280×800). En los dos tamaños: el flujo funciona, no hay desplazamiento horizontal y axe no da errores graves ni críticos.
+- Comprobar que el flujo se puede completar con teclado.
+- Mirar una captura de cada tamaño antes de dar la pantalla por buena.
+- El móvil es una emulación en Chrome. Si no se ha probado en un teléfono real, se dice.
+
 ### Ramas y pull requests
 
 - Cada tarea se hace en su propia rama, creada desde `master`. No se trabaja ni se hace commit directamente en `master`.
@@ -113,5 +123,5 @@ El código ya está en `master`, así que el bloque se revisa desde su tag de in
 
 - [ ] Se cumplen los criterios de aceptación de su RF.
 - [ ] Las pruebas pasan y se han ejecutado de verdad.
-- [ ] La pantalla funciona a 360 px y con teclado, si la hay.
+- [ ] La pantalla funciona en móvil (360 px), en web (1280 px) y con teclado, si la hay.
 - [ ] Lo que no se haya podido comprobar está dicho.

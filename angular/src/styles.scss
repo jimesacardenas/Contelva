@@ -24,6 +24,8 @@ html:root {
   --lpx-primary: var(--ct-action);
   --lpx-brand: var(--ct-action);
   --lpx-success: var(--ct-success);
+  --bs-success: var(--ct-success);
+  --bs-success-rgb: 31, 122, 77;
   --lpx-danger: var(--ct-danger);
   --bs-primary: var(--ct-action);
   --bs-primary-rgb: 47, 93, 155;
@@ -32,6 +34,8 @@ html:root {
   --bs-link-hover-color: var(--ct-ink);
   --bs-link-hover-color-rgb: 28, 47, 69;
   --bs-body-font-family: 'Familjen Grotesk', system-ui, sans-serif;
+  /* Help texts: the theme's grey does not reach the minimum contrast. */
+  --bs-secondary-color: var(--ct-ink-soft);
 }
 
 html .btn-primary {
@@ -102,15 +106,23 @@ html .lpx-mobile-nav-items {
   background-color: var(--ct-brand);
 }
 
-/* The logo already includes the name. */
+/* The logo already shows the name, but the home link still needs it for screen readers. */
 html .lpx-brand-name {
-  display: none;
+  /* The theme hides it when the sidebar is collapsed. */
+  display: block !important;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 html .lpx-nav,
 html .lpx-nav-menu .lpx-menu-item-link,
 html .lpx-mobile-navbar .lpx-icon,
-html .lpx-mobile-navbar .user-menu .lpx-icon {
+html .lpx-mobile-navbar .user-menu .lpx-icon,
+html .user-menu-groups :is(.btn-toggle, .action, .lpx-icon) {
   color: var(--ct-ink);
 }
 
@@ -139,4 +151,18 @@ html .lpx-footbar-container .lpx-footbar {
   padding: 0.5rem 1rem;
   color: var(--ct-ink-soft);
   font-size: 0.8125rem;
+}
+
+/* ABP hard-codes the colors of its toasts, and white on them does not reach the minimum contrast. */
+@each $type, $color in (success: --ct-success, info: --ct-action, error: --ct-danger) {
+  html .abp-toast.abp-toast-#{$type} {
+    border-color: var($color) !important;
+    background-color: var($color) !important;
+  }
+}
+
+html .abp-toast.abp-toast-warning {
+  border-color: var(--ct-accent) !important;
+  background-color: var(--ct-accent) !important;
+  color: var(--ct-ink) !important;
 }

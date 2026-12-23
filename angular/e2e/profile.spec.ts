@@ -1,11 +1,10 @@
-import { expect, Page, test } from '@playwright/test';
-import { signIn } from './sign-in';
+import { expect, test } from '@playwright/test';
+import { SIGNED_IN } from './sign-in';
 import { expectUsable } from './usable';
 
-test.use({ viewport: { width: 360, height: 740 } });
+test.use({ storageState: SIGNED_IN });
 
 test('saves the tax profile with the keyboard, and blocks an unsupported case', async ({ page }) => {
-  await signIn(page);
   await page.goto('/profile');
   await page.getByLabel('Ejercicio').selectOption('2027');
 
@@ -25,7 +24,7 @@ test('saves the tax profile with the keyboard, and blocks an unsupported case', 
 
   await expect(page.getByText('Perfil guardado.')).toBeVisible();
   await expect(page.getByRole('region', { name: 'Modelo 130' })).toContainText('No obligado');
-  await expectUsable(page);
+  await expectUsable(page, 'saved');
 
   await page.reload();
   await page.getByLabel('Ejercicio').selectOption('2027');
@@ -39,5 +38,5 @@ test('saves the tax profile with the keyboard, and blocks an unsupported case', 
   await expect(blocked).toBeFocused();
   await expect(page.getByRole('spinbutton')).toHaveCount(0);
   await expect(page.getByRole('region', { name: 'Modelo 130' })).toBeHidden();
-  await expectUsable(page);
+  await expectUsable(page, 'unsupported');
 });

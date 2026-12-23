@@ -9,6 +9,18 @@ if (existsSync('../.env')) {
 export default defineConfig({
   testDir: 'e2e',
   forbidOnly: !!process.env['CI'],
+  // Both sizes share the data of "admin".
+  workers: 1,
+  // Every test runs on a phone and on a desktop. The phone is emulated in Chrome.
+  projects: [
+    { name: 'setup', testMatch: 'sign-in.setup.ts' },
+    {
+      name: 'mobile',
+      use: { viewport: { width: 360, height: 740 }, hasTouch: true, isMobile: true },
+      dependencies: ['setup'],
+    },
+    { name: 'web', use: { viewport: { width: 1280, height: 800 } }, dependencies: ['setup'] },
+  ],
   // The first request to an API that has just started is slow.
   expect: { timeout: 15_000 },
   use: {
