@@ -51,7 +51,7 @@ Las contraseñas locales van en `.env` y `Contelva/appsettings.secrets.json`, qu
 
 **Seguridad y datos**
 - Usa solo datos ficticios.
-- No escribas claves, contraseñas ni claves de Mistral en el código, los logs o los commits. El repositorio es público.
+- No escribas claves ni contraseñas en el código, los logs o los commits. El repositorio es público.
 - Toda entidad del usuario implementa `IUserOwned`, y todo endpoint nuevo lleva su prueba de acceso cruzado.
 - Ocultar una opción en la pantalla no la protege: el permiso se comprueba en la API.
 

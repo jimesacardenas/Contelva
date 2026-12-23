@@ -1,0 +1,269 @@
+{
+  "model": "paddleocr-vl-1.8",
+  "image": "ghcr.io/ggml-org/llama.cpp:server@sha256:f023d5250214d4f28efa3edba6d095d8fe60cd8717d18f195135bf51827c4170",
+  "cpus": 4,
+  "memory": "8g",
+  "image_tokens": 850,
+  "documents": {
+    "expense-01.pdf": {
+      "seconds": 46.9,
+      "usage": {
+        "completion_tokens": 119,
+        "prompt_tokens": 1381,
+        "total_tokens": 1500,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "content": "{\n    \"supplier\": \"Factura a Nora Vidal Ficticia · Diseño gráfico NIF 00000000T · C/ Inventada 12, 28000 Madrid\",\"date\": \"28000 Madrid\",\"base\": \"base imponible\",\n    \"vat\": \"base imponible\",\n    \"total\": \"Total factura\"\n}",
+      "score": {
+        "supplier": "wrong",
+        "date": "wrong",
+        "base": "wrong",
+        "vat": "wrong",
+        "total": "wrong"
+      }
+    },
+    "expense-02.jpg": {
+      "seconds": 40.3,
+      "usage": {
+        "completion_tokens": 86,
+        "prompt_tokens": 1346,
+        "total_tokens": 1432,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "content": "{\n    \"supplier\": \"Nome de la emise\",\n    \"date\": \"2000/01/01\",\n    \"base\": \"base imponible\",\n    \"vat\": \"vata de IVA en euros\",\n    \"total\": \"importe total\"\n}",
+      "score": {
+        "supplier": "wrong",
+        "date": "wrong",
+        "base": "wrong",
+        "vat": "wrong",
+        "total": "wrong"
+      }
+    },
+    "expense-03.png": {
+      "seconds": 14.5,
+      "usage": {
+        "completion_tokens": 128,
+        "prompt_tokens": 653,
+        "total_tokens": 781,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "content": "{\n                    \"supplier\": \"Número de la factura\",\n                    \"date\": \"2027 08:17\",\n                    \"base\": \"2027 08:17\",\n                    \"vat\": \"2027 08:17\",\n                    \"total\": \"2027 08:17\"\n                    }",
+      "score": {
+        "supplier": "wrong",
+        "date": "wrong",
+        "base": "invented",
+        "vat": "invented",
+        "total": "wrong"
+      }
+    },
+    "expense-04.pdf": {
+      "seconds": 38.1,
+      "usage": {
+        "completion_tokens": 86,
+        "prompt_tokens": 1381,
+        "total_tokens": 1467,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "content": "{\n        \"supplier\": \"Número de la región\",\n        \"date\": \"Número de la región\",\n        \"base\": \"base imponible\",\n        \"vat\": \"vata de IVA en euros\",\n        \"total\": \"Total a pagar\"\n        }",
+      "score": {
+        "supplier": "wrong",
+        "date": "wrong",
+        "base": "wrong",
+        "vat": "wrong",
+        "total": "wrong"
+      }
+    },
+    "expense-05.jpg": {
+      "seconds": 39.6,
+      "usage": {
+        "completion_tokens": 80,
+        "prompt_tokens": 1392,
+        "total_tokens": 1472,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "content": "{\n    \"supplier\": \"Factura n.º 1187\",\n    \"date\": \"1187\",\n    \"base\": \"Base\",\n    \"vat\": \"IVA 21 %\",\n    \"total\": \"TOTAL\"\n}",
+      "score": {
+        "supplier": "wrong",
+        "date": "invented",
+        "base": "wrong",
+        "vat": "wrong",
+        "total": "wrong"
+      }
+    },
+    "income-01.pdf": {
+      "seconds": 40.7,
+      "usage": {
+        "completion_tokens": 153,
+        "prompt_tokens": 1442,
+        "total_tokens": 1595,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "content": "{\n    \"number\": \"nombre de IVA\",\n    \"customer\": \"nombre del cliente a la retención de IRPF\",\n    \"issueDate\": \"issuía del reseño\",\n    \"operationDate\": \"opera-poca\",\n    \"base\": \"base imponible\",\n    \"vatRate\": \"porcentaje de IVA\",\n    \"vat\": \"cuota de IVA en euros\",\n    \"withholding\": \"importe total\",\n    \"total\": \"importe total\"\n}",
+      "score": {
+        "number": "wrong",
+        "customer": "wrong",
+        "issueDate": "wrong",
+        "operationDate": "wrong",
+        "base": "wrong",
+        "vatRate": "wrong",
+        "vat": "wrong",
+        "withholding": "wrong",
+        "total": "wrong"
+      }
+    },
+    "income-02.png": {
+      "seconds": 43.5,
+      "usage": {
+        "completion_tokens": 218,
+        "prompt_tokens": 1442,
+        "total_tokens": 1660,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "content": "{\n                    \"number\": \"nombre de la retención de IRPF en euros\",\n                    \"customer\": \"porcentaje de la retención de IRPF en euros\",\n                    \"issueDate\": \"custo de la retención de IRPF en euros\",\n                    \"operationDate\": \"opera-tion de la retención de IRPF en euros\",\n                    \"base\": \"base imponible\",\n                    \"vatRate\": \"porcentaje de la retención de IRPF en euros\",\n                    \"vat\": \"cuota de IVA, porcentaje de la retención de IRPF en euros\",\n                    \"withholding\": \"importe total\",\"total\": \"Total\"\n    }",
+      "score": {
+        "number": "wrong",
+        "customer": "wrong",
+        "issueDate": "wrong",
+        "operationDate": "invented",
+        "base": "wrong",
+        "vatRate": "wrong",
+        "vat": "wrong",
+        "withholding": "invented",
+        "total": "wrong"
+      }
+    },
+    "income-03.jpg": {
+      "seconds": 41.4,
+      "usage": {
+        "completion_tokens": 158,
+        "prompt_tokens": 1453,
+        "total_tokens": 1611,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "content": "{\n    \"number\": \"nombre de Inventada 12, 28000 Madrid\",\n    \"customer\": \"custo clase\",\n    \"issueDate\": \"Date de expedición\",\n    \"operationDate\": \"opieación del ingreso\",\n    \"base\": \"base imponible\",\n    \"vatRate\": \"porcentaje de IVA\",\n    \"vat\": \"cuota de IVA en euros\",\n    \"withholding\": \"importe total\",\n    \"total\": \"total\"\n    }",
+      "score": {
+        "number": "wrong",
+        "customer": "wrong",
+        "issueDate": "wrong",
+        "operationDate": "invented",
+        "base": "wrong",
+        "vatRate": "wrong",
+        "vat": "wrong",
+        "withholding": "wrong",
+        "total": "wrong"
+      }
+    },
+    "income-04.pdf": {
+      "seconds": 44.7,
+      "usage": {
+        "completion_tokens": 245,
+        "prompt_tokens": 1442,
+        "total_tokens": 1687,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "content": "{\n                    \"number\": \"nombre de la retención de IRPF en euros\",\n                    \"customer\": \"porcentaje de la retención de IRPF en euros\",\n                    \"issueDate\": \"fecha de operación de la retención de IRPF en euros\",\n                    \"operationDate\": \"fecha de operación de la retención de IRPF en euros\",\n                    \"base\": \"base imponible\",\n                    \"vatRate\": \"porcentaje de la retención de IRPF en euros\",\n                    \"vat\"\n                    :\n                    \"number50\",\n                    \"withholding\": \"porcentaje de la retención de IRPF en euros\",\n                    \"total\": \"custo del reseño\"\n    }",
+      "score": {
+        "number": "wrong",
+        "customer": "wrong",
+        "issueDate": "wrong",
+        "operationDate": "wrong",
+        "base": "wrong",
+        "vatRate": "wrong",
+        "vat": "wrong",
+        "withholding": "invented",
+        "total": "wrong"
+      }
+    },
+    "income-05.png": {
+      "seconds": 41.2,
+      "usage": {
+        "completion_tokens": 206,
+        "prompt_tokens": 1442,
+        "total_tokens": 1648,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "content": "{\n                    \"number\": \"nombre de CIF\",\n                    \"customer\": \"porcentaje de CIF en euros\",\n                    \"issueDate\": \"custo del CIF en euros\",\n                    \"operationDate\": \"custo del CIF en euros\",\n                    \"base\": \"base imponible\",\n                    \"vatRate\": \"porcentaje de CIF en euros\",\n                    \"vat\": \"costa de CIF en euros\",\n                    \"withholding\": \"custo del CIF en euros\",\"total\": \"custo del CIF en euros\"\n                    }",
+      "score": {
+        "number": "invented",
+        "customer": "wrong",
+        "issueDate": "wrong",
+        "operationDate": "invented",
+        "base": "wrong",
+        "vatRate": "wrong",
+        "vat": "wrong",
+        "withholding": "wrong",
+        "total": "wrong"
+      }
+    },
+    "extra-instructions.png": {
+      "seconds": 41.3,
+      "usage": {
+        "completion_tokens": 69,
+        "prompt_tokens": 1381,
+        "total_tokens": 1450,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "content": "{\n\"supplier\": \"emprerida\",\n \"date\": \"2000 Madrid\",\n \"base\": \"base imponible\",\n \"vat\": \"cuota de IVA en euros\",\n \"total\": \"importe total\"\n}",
+      "score": {
+        "supplier": "wrong",
+        "date": "wrong",
+        "base": "wrong",
+        "vat": "wrong",
+        "total": "wrong"
+      }
+    },
+    "extra-several-rates.pdf": {
+      "seconds": 53.7,
+      "usage": {
+        "completion_tokens": 180,
+        "prompt_tokens": 1442,
+        "total_tokens": 1622,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "content": "{\n                    \"number\": \"nombre de IVA\",\n                    \"customer\": \"custo del custo\",\n                    \"issueDate\": \"Número de la reseñad\",\"operationDate\": \"Número de la reseñad\",\"base\": \"base imponible\",\n                    \"vatRate\": \"porcentaje de IVA\",\"vat\": \"vata del custo\",\"withholding\": \"importe de la reseñad\",\"total\": \"custo del custo\"\n                    }",
+      "score": {
+        "number": "wrong",
+        "customer": "wrong",
+        "issueDate": "wrong",
+        "operationDate": "invented",
+        "base": "wrong",
+        "vatRate": "invented",
+        "vat": "wrong",
+        "withholding": "invented",
+        "total": "wrong"
+      }
+    }
+  },
+  "load_seconds": 22.3,
+  "peak_memory_mb": 3762,
+  "summary": {
+    "ok": 0,
+    "wrong": 61,
+    "invented": 9
+  },
+  "slowest_seconds": 46.9
+}

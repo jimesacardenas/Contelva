@@ -14,7 +14,7 @@ El autónomo cobra facturas con IVA y retenciones, todo mezclado con su propio d
 |---|---|
 | Perfil | Alta y bloqueo de los casos no soportados |
 | Ingresos y gastos | Registro manual, listado y anulación |
-| Tickets y facturas | OCR de gastos e ingresos con la clave de Mistral de cada autónomo; se revisa antes de confirmar |
+| Tickets y facturas | OCR de gastos e ingresos con un modelo local en el servidor; se revisa antes de confirmar |
 | Estimación | Modelo 303 (IVA) y 130 (IRPF), con desglose |
 | Declarado | Se anota lo presentado; si los datos cambian, se avisa |
 | Impuestos a apartar | Suma de lo estimado y aún no declarado |
@@ -42,6 +42,6 @@ El plazo del temario (20/07/2026) ya ha pasado, pero se puede entregar más tard
 - [ ] Ver publicada en el BOE la convalidación del RDL 43/2026 (aprobada el 2026-12-22, según la prensa).
 - [ ] Revisar las reglas fiscales con un asesor antes de usar datos reales.
 - [ ] Elegir un alojamiento con Docker.
-- [ ] Comprobar que el modo gratuito de Mistral incluye OCR.
+- [x] Elegir el [modelo de OCR local](requirements.md#modelo-de-ocr).
 - [x] Escribir el [diseño técnico](design.md): modelo de datos y contrato de API.
 - [ ] Validar el problema con autónomos reales.

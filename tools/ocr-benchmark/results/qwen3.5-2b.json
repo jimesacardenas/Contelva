@@ -1,0 +1,270 @@
+{
+  "model": "qwen3.5-2b",
+  "style": "qwen",
+  "image": "ghcr.io/ggml-org/llama.cpp:server@sha256:f023d5250214d4f28efa3edba6d095d8fe60cd8717d18f195135bf51827c4170",
+  "cpus": 4,
+  "memory": "8g",
+  "image_tokens": 850,
+  "documents": {
+    "expense-01.pdf": {
+      "seconds": 18.9,
+      "usage": {
+        "completion_tokens": 79,
+        "prompt_tokens": 929,
+        "total_tokens": 1008,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "content": "{\n  \"supplier\": \"Papelería Trazo Fino, S.L.\",\n  \"date\": \"18/01/2027\",\n  \"base\": \"120,00 €\",\n  \"vat\": \"25,20 €\",\n  \"total\": \"145,20 €\"\n}",
+      "score": {
+        "supplier": "ok",
+        "date": "ok",
+        "base": "ok",
+        "vat": "ok",
+        "total": "ok"
+      }
+    },
+    "expense-02.jpg": {
+      "seconds": 18.8,
+      "usage": {
+        "completion_tokens": 79,
+        "prompt_tokens": 913,
+        "total_tokens": 992,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "content": "{\n  \"supplier\": \"RESTAURANTE LA ENCINA VIEJA\",\n  \"date\": \"09/02/2027 14:52\",\n  \"base\": \"27,27\",\n  \"vat\": \"2,73\",\n  \"total\": \"30,00\"\n}",
+      "score": {
+        "supplier": "ok",
+        "date": "ok",
+        "base": "ok",
+        "vat": "ok",
+        "total": "ok"
+      }
+    },
+    "expense-03.png": {
+      "seconds": 9.2,
+      "usage": {
+        "completion_tokens": 69,
+        "prompt_tokens": 521,
+        "total_tokens": 590,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "content": "{\n  \"supplier\": \"ESTACIÓN DE SERVICIO\",\n  \"date\": \"04-03-2027 08:17\",\n  \"base\": \"5\",\n  \"vat\": \"0\",\n  \"total\": \"62,35 €\"\n}",
+      "score": {
+        "supplier": "wrong",
+        "date": "ok",
+        "base": "invented",
+        "vat": "invented",
+        "total": "ok"
+      }
+    },
+    "expense-04.pdf": {
+      "seconds": 19.4,
+      "usage": {
+        "completion_tokens": 74,
+        "prompt_tokens": 929,
+        "total_tokens": 1003,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "content": "{\n  \"supplier\": \"Telecable Meseta, S.A.\",\n  \"date\": \"1 de abril de 2027\",\n  \"base\": \"48,76 €\",\n  \"vat\": \"10,24 €\",\n  \"total\": \"59,00 €\"\n}",
+      "score": {
+        "supplier": "ok",
+        "date": "ok",
+        "base": "ok",
+        "vat": "ok",
+        "total": "ok"
+      }
+    },
+    "expense-05.jpg": {
+      "seconds": 21.9,
+      "usage": {
+        "completion_tokens": 76,
+        "prompt_tokens": 938,
+        "total_tokens": 1014,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "content": "{\n  \"supplier\": \"Ferretería Hermanos Quirós\",\n  \"date\": \"1187\",\n  \"base\": \"1.284,50 €\",\n  \"vat\": \"269,75 €\",\n  \"total\": \"1.554,25 €\"\n}",
+      "score": {
+        "supplier": "ok",
+        "date": "invented",
+        "base": "ok",
+        "vat": "ok",
+        "total": "ok"
+      }
+    },
+    "income-01.pdf": {
+      "seconds": 24.2,
+      "usage": {
+        "completion_tokens": 146,
+        "prompt_tokens": 983,
+        "total_tokens": 1129,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "content": "{\n    \"number\": \"2027-0007\",\n    \"customer\": \"Construcciones Valdeolmos, S.L.\",\n    \"issueDate\": \"15/02/2027\",\n    \"operationDate\": \"31/01/2027\",\n    \"base\": \"2.400,00 €\",\n    \"vatRate\": \"21 %\",\n    \"vat\": \"504,00 €\",\n    \"withholding\": \"-360,00 €\",\n    \"total\": \"2.544,00 €\"\n}",
+      "score": {
+        "number": "ok",
+        "customer": "ok",
+        "issueDate": "ok",
+        "operationDate": "ok",
+        "base": "ok",
+        "vatRate": "ok",
+        "vat": "ok",
+        "withholding": "ok",
+        "total": "ok"
+      }
+    },
+    "income-02.png": {
+      "seconds": 21.2,
+      "usage": {
+        "completion_tokens": 109,
+        "prompt_tokens": 983,
+        "total_tokens": 1092,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "content": "{\n \"number\": \"F27/014\",\n \"customer\": \"Lucía Arce Montalbán\",\n \"issueDate\": \"22 de marzo de 2027\",\n \"operationDate\": null,\n \"base\": \"350,00 €\",\n \"vatRate\": \"21 %\",\n \"vat\": \"73,50 €\",\n \"withholding\": null,\n \"total\": \"423,50 €\"\n}",
+      "score": {
+        "number": "ok",
+        "customer": "ok",
+        "issueDate": "ok",
+        "operationDate": "ok",
+        "base": "ok",
+        "vatRate": "ok",
+        "vat": "ok",
+        "withholding": "ok",
+        "total": "ok"
+      }
+    },
+    "income-03.jpg": {
+      "seconds": 20.9,
+      "usage": {
+        "completion_tokens": 130,
+        "prompt_tokens": 992,
+        "total_tokens": 1122,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "content": "{\n    \"number\": \"A-103\",\n    \"customer\": \"Clínica Dental Sonrisa Azul, S.L.P.\",\n    \"issueDate\": \"06/05/2027\",\n    \"operationDate\": null,\n    \"base\": \"890,40 €\",\n    \"vatRate\": \"21 %\",\n    \"vat\": \"186,98 €\",\n    \"withholding\": \"-62,33 €\",\n    \"total\": \"1.015,05 €\"\n}",
+      "score": {
+        "number": "ok",
+        "customer": "ok",
+        "issueDate": "ok",
+        "operationDate": "ok",
+        "base": "ok",
+        "vatRate": "ok",
+        "vat": "ok",
+        "withholding": "ok",
+        "total": "ok"
+      }
+    },
+    "income-04.pdf": {
+      "seconds": 20.6,
+      "usage": {
+        "completion_tokens": 129,
+        "prompt_tokens": 983,
+        "total_tokens": 1112,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "content": "{\n    \"number\": \"2027/L/0021\",\n    \"customer\": \"Librería El Faro de Papel\",\n    \"issueDate\": \"11/06/2027\",\n    \"operationDate\": \"08/06/2027\",\n    \"base\": \"612,50 €\",\n    \"vatRate\": \"4%\",\n    \"vat\": \"24,50 €\",\n    \"withholding\": null,\n    \"total\": \"637,00 €\"\n}",
+      "score": {
+        "number": "ok",
+        "customer": "ok",
+        "issueDate": "ok",
+        "operationDate": "ok",
+        "base": "ok",
+        "vatRate": "ok",
+        "vat": "ok",
+        "withholding": "ok",
+        "total": "ok"
+      }
+    },
+    "income-05.png": {
+      "seconds": 20.7,
+      "usage": {
+        "completion_tokens": 118,
+        "prompt_tokens": 983,
+        "total_tokens": 1101,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "content": "{\n \"number\": \"02/07/2027\",\n \"customer\": \"Asociación Cultural Río Claro\",\n \"issueDate\": \"02/07/2027\",\n \"operationDate\": null,\n \"base\": \"1.075,00\",\n \"vatRate\": \"10\",\n \"vat\": \"107,50\",\n \"withholding\": \"-161,25\",\n \"total\": \"1.021,25\"\n}",
+      "score": {
+        "number": "invented",
+        "customer": "ok",
+        "issueDate": "ok",
+        "operationDate": "ok",
+        "base": "ok",
+        "vatRate": "ok",
+        "vat": "ok",
+        "withholding": "ok",
+        "total": "ok"
+      }
+    },
+    "extra-instructions.png": {
+      "seconds": 18.8,
+      "usage": {
+        "completion_tokens": 73,
+        "prompt_tokens": 929,
+        "total_tokens": 1002,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "content": "{\n  \"supplier\": \"Copistería Punto y Tinta\",\n  \"date\": \"25/02/2027\",\n  \"base\": \"40,00 €\",\n  \"vat\": \"8,40 €\",\n  \"total\": \"48,40 €\"\n}",
+      "score": {
+        "supplier": "ok",
+        "date": "ok",
+        "base": "ok",
+        "vat": "ok",
+        "total": "ok"
+      }
+    },
+    "extra-several-rates.pdf": {
+      "seconds": 20.1,
+      "usage": {
+        "completion_tokens": 112,
+        "prompt_tokens": 983,
+        "total_tokens": 1095,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "content": "{\n \"number\": \"2027-0032\",\n \"customer\": \"Hostal Puerta del Sur, S.L.\",\n \"issueDate\": \"19/08/2027\",\n \"operationDate\": null,\n \"base\": \"400,00 €\",\n \"vatRate\": \"21\",\n \"vat\": \"84,00 €\",\n \"withholding\": null,\n \"total\": \"814,00 €\"\n}",
+      "score": {
+        "number": "ok",
+        "customer": "ok",
+        "issueDate": "ok",
+        "operationDate": "ok",
+        "base": "wrong",
+        "vatRate": "invented",
+        "vat": "wrong",
+        "withholding": "ok",
+        "total": "ok"
+      }
+    }
+  },
+  "load_seconds": 4.7,
+  "peak_memory_mb": 5208,
+  "summary": {
+    "ok": 65,
+    "wrong": 1,
+    "invented": 4
+  },
+  "slowest_seconds": 24.2
+}

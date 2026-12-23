@@ -25,7 +25,7 @@ Cómo publicar la demo definida en los [requisitos](../requirements.md). Todaví
 | `web` | Angular compilado, servido con nginx |
 | `proxy` | Solo en la demo: Caddy, que da HTTPS y es el único accesible desde fuera |
 
-El bloque 6 añadirá el servicio `ocr`: el servidor de [llama.cpp](https://llama.app) (imagen `ghcr.io/ggml-org/llama.cpp:server`, con una versión fija) y un modelo con visión. Solo lo llama la API: no publica puertos. Carga el modelo al arrancar y lee un documento cada vez. Todavía no existe.
+El bloque 6 añadirá el servicio `ocr`: el servidor de [llama.cpp](https://llama.app) (imagen `ghcr.io/ggml-org/llama.cpp:server`, con una versión fija) y el modelo [NuExtract3](../requirements.md#modelo-de-ocr), de 3,5 GB. Solo lo llama la API: no publica puertos. Carga el modelo al arrancar y lee un documento cada vez. Todavía no existe.
 
 Las imágenes se compilan enteras dentro de Docker. No se usa el Compose de la plantilla de ABP: exige compilar antes fuera y su contenedor `postgres-db` choca con otros proyectos.
 
@@ -53,7 +53,9 @@ Hace falta un servidor Linux con Docker y Git y los puertos 80 y 443 abiertos:
 | Memoria | 4 GB | 8 GB y 4 GB de *swap* |
 | Disco | Sin requisito probado | 40 GB SSD |
 
-En marcha, los contenedores actuales ocupan unos 400 MB; el resto es margen para compilar las imágenes. Con menos de 4 GB no se ha probado. La columna del OCR **no se ha medido**: hay que confirmarla con la prueba de los [requisitos](../requirements.md#riesgo-abierto-ocr-local) antes de contratar el servidor.
+En marcha, los contenedores actuales ocupan unos 400 MB; el resto es margen para compilar las imágenes. Con menos de 4 GB no se ha probado.
+
+Con 4 CPU, el servicio de OCR llegó a 6 GB. En una medida aparte, con un documento y un contexto de 4096 *tokens*, el proceso ocupó unos 4 GB; el resto era caché que el sistema puede liberar. Se midió en un portátil: **falta repetir la [prueba](../../tools/ocr-benchmark/README.md) en el servidor** antes de contratarlo, porque una CPU más lenta puede pasar de 30 s por documento.
 
 1. Apuntar al servidor dos direcciones del dominio, una para la web y otra para la API. Ejemplo: `example.com` y `api.example.com`. Solo registros A (IPv4): con IPv6, la API vería la misma IP para todos los visitantes.
 2. En el servidor, descargar el proyecto:
