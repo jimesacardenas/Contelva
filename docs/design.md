@@ -13,7 +13,7 @@ flowchart LR
     W[web<br/>Angular + nginx] --> A[api<br/>ABP, .NET 10]
     A --> D[(db<br/>PostgreSQL 18)]
     G[migrator] --> D
-    A -->|clave del usuario| X[Mistral]
+    A --> X[ocr<br/>llama.cpp + modelo con visión]
 ```
 
 La página de acceso y registro la sirve la API, porque es la que trae ABP. El resto de pantallas son de Angular.
@@ -29,7 +29,7 @@ Un solo proyecto de API, con una carpeta por módulo. Cada una contiene sus enti
 | `Ledger/` | Ingresos, gastos y exportación CSV | RF-03, RF-04, RF-10 |
 | `Taxes/` | Estimaciones y declarado | RF-05 a RF-08 |
 | `Taxes/Engine/` | Motor fiscal | RF-05, RF-06 |
-| `Ocr/` | Extracción y clave propia | RF-11, RF-12 |
+| `Ocr/` | Extracción de datos de documentos | RF-11 |
 | `Demo/` | Datos de ejemplo y restauración | RF-09 |
 
 Las pruebas van en un proyecto aparte, `Contelva.Tests`.
@@ -57,7 +57,6 @@ erDiagram
     USER ||--o{ INCOME : registra
     USER ||--o{ EXPENSE : registra
     USER ||--o{ TAX_FILING : anota
-    USER ||--o| OCR_KEY : guarda
 
     TAX_PROFILE {
         uuid Id
@@ -112,13 +111,6 @@ erDiagram
         string NegativeOption "compensar o devolver"
         timestamp CreationTime
     }
-    OCR_KEY {
-        uuid UserId
-        bytes Ciphertext
-        bytes Nonce
-        bytes Tag
-        string Last4
-    }
 ```
 
 `USER` es la tabla de usuarios de ABP. Reglas que garantiza la base de datos:
@@ -132,7 +124,7 @@ No hay tabla de documentos ni de propuestas de OCR: el fichero no se guarda y la
 
 ## Aislamiento entre usuarios
 
-Las cinco entidades implementan `IUserOwned`. Un filtro global de Entity Framework añade `UserId = usuario actual` a todas las consultas, y el servidor asigna `UserId` al crear: nunca se acepta desde el cliente.
+Las cuatro entidades implementan `IUserOwned`. Un filtro global de Entity Framework añade `UserId = usuario actual` a todas las consultas, y el servidor asigna `UserId` al crear: nunca se acepta desde el cliente.
 
 Pedir un registro ajeno equivale a que no exista, así que devuelve 404. Solo la restauración de la demo desactiva el filtro. Cada endpoint tiene su prueba de acceso cruzado (RNF-01).
 
@@ -172,7 +164,6 @@ Rutas bajo `/api/app`, con sesión obligatoria. El cliente de Angular se genera 
 | `GET /estimates/{year}` | Impuestos a apartar, los cuatro trimestres y avisos, incluido lo pendiente de otros años |
 | `GET /estimates/{year}/{quarter}/{model}` | Casillas y registros de un modelo |
 | `GET`, `POST /filings` | Historial de lo declarado o anotar uno nuevo |
-| `GET`, `PUT`, `DELETE /ocr-key` | `GET` solo devuelve los 4 últimos caracteres |
 | `POST /ocr/extractions` | Fichero y tipo (gasto o ingreso). Devuelve la propuesta |
 | `POST /ocr/samples/{kind}` | Propuesta simulada, sin fichero |
 
@@ -203,7 +194,7 @@ Los errores usan el formato de ABP:
 | 409 | Número de ingreso repetido o perfil guardado a la vez desde dos sitios |
 | 422 | Perfil no soportado, ejercicio sin reglas fiscales, ingreso sin IVA o fichero no admitido |
 | 429 | Demasiados intentos |
-| 502 / 504 | Mistral falla o rechaza la clave / no responde en 30 s |
+| 502 / 504 | El servicio de OCR falla / no responde en 30 s |
 
 Fuera de `/api`, la API sí redirige: a la página de acceso o a la de error.
 
@@ -216,11 +207,11 @@ sequenceDiagram
     actor U as Autónomo
     participant W as Angular
     participant A as API
-    participant X as Mistral
+    participant X as ocr (llama.cpp)
     U->>W: Elige gasto o ingreso y un fichero
     W->>A: POST /ocr/extractions
     A->>A: Comprueba tamaño, formato real y páginas
-    A->>X: Fichero, con la clave del usuario
+    A->>X: Imagen y esquema, por la red interna
     X-->>A: Respuesta
     A->>A: Valida contra el esquema y descarta el fichero
     A-->>W: Propuesta y avisos
@@ -228,10 +219,12 @@ sequenceDiagram
     W->>A: POST /expenses o /incomes
 ```
 
-- `IDocumentExtractor` tiene dos versiones, `MistralExtractor` y `SimulatedExtractor`. La integración continua solo usa la simulada.
+- `IDocumentExtractor` tiene dos versiones, `LocalExtractor` y `SimulatedExtractor`. La integración continua solo usa la simulada.
 - Lo que no pasa el esquema llega vacío a la pantalla. El texto leído es siempre un dato: no se interpreta como instrucción ni como HTML.
-- Los registros técnicos guardan el resultado y la duración, nunca el contenido, la clave ni el nombre del fichero. La auditoría de ABP no guarda los parámetros de ninguna llamada.
-- **La clave se cifra con AES-GCM** y un *nonce* aleatorio. La clave maestra, de 32 bytes, llega como secreto del entorno. No se usa `IStringEncryptionService` de ABP porque su vector de inicialización es fijo y no detecta si alguien altera el dato.
+- Los registros técnicos guardan el resultado y la duración, nunca el contenido ni el nombre del fichero. La auditoría de ABP no guarda los parámetros de ninguna llamada.
+- `ocr` es el servidor de [llama.cpp](https://llama.app) (`ghcr.io/ggml-org/llama.cpp:server`, con una versión fija), con la API compatible con OpenAI. No publica puertos (RNF-07). El modelo está [por elegir](requirements.md#riesgo-abierto-ocr-local).
+- Carga el modelo al arrancar y lee un documento cada vez; los demás esperan.
+- Un PDF hay que convertirlo en imagen antes de pasarlo al modelo.
 
 ## Acceso y seguridad
 
@@ -251,14 +244,14 @@ sequenceDiagram
 
 - **Contraseña (RF-01):** longitud mínima y bloqueo se fijan con los ajustes de ABP Identity. La lista de contraseñas comunes es un validador propio en `Accounts/`, con la lista en el repositorio. Al programarlo, el mínimo de `RequiredSecrets.AdminPasswordMinLength` y el del README pasan de 12 a 15: ABP no valida la contraseña inicial de `admin`.
 - **Mensajes del acceso (RF-01):** ABP avisa de que una cuenta está bloqueada, y eso revela que existe. Se sustituye por el mensaje de credenciales incorrectas, en la página y en la API. Hay que comprobarlo con una prueba en la versión instalada.
-- **Doble factor (RF-15):** TOTP de ASP.NET Core Identity, desactivado por defecto. Las pantallas de activación y del segundo paso del acceso son páginas propias en `Accounts/`, junto a las de ABP. La clave TOTP se cifra, como la de OCR (RNF-07): quien copie la base de datos no puede generar códigos. La web no cambia su flujo: el segundo paso ocurre en la página de acceso de la API.
+- **Doble factor (RF-15):** TOTP de ASP.NET Core Identity, desactivado por defecto. Las pantallas de activación y del segundo paso del acceso son páginas propias en `Accounts/`, junto a las de ABP. La clave TOTP se cifra con AES-GCM y un *nonce* aleatorio, con una clave maestra de 32 bytes que llega como secreto del entorno: quien copie la base de datos no puede generar códigos. No se usa `IStringEncryptionService` de ABP porque su vector de inicialización es fijo y no detecta si alguien altera el dato. La web no cambia su flujo: el segundo paso ocurre en la página de acceso de la API.
 - **Verificación del correo (RF-14):** confirmación de ASP.NET Core Identity, con el inicio de sesión cerrado hasta confirmar. Se activa por configuración y está apagada en la demo. Donde se active necesita un servidor SMTP; en desarrollo hoy no se envía ningún correo.
 
 ## Demo
 
 `Demo:Enabled` activa los datos de ejemplo, el aviso fijo y la restauración, que se ejecuta cada noche a las 3:00 (hora de Madrid) en una sola transacción. Borra las cuentas de visitantes con todo lo suyo y deja la de prueba como al principio.
 
-La cuenta de prueba no puede guardar una clave de OCR ni cambiar su contraseña, su email o su nombre de usuario: un visitante dejaría fuera a los demás. La API lo rechaza aunque la pantalla lo oculte.
+La cuenta de prueba solo usa el OCR simulado, para no saturar el servidor, y no puede cambiar su contraseña, su email o su nombre de usuario: un visitante dejaría fuera a los demás. La API lo rechaza aunque la pantalla lo oculte.
 
 ## Pantallas
 
@@ -271,7 +264,6 @@ Todas se diseñan primero para 360 px.
 | Detalle de modelo | Casillas, registros que las forman y lo que no incluye |
 | Declarado | Historial y alta por modelo y trimestre |
 | Perfil fiscal | Datos del ejercicio, o por qué no está soportado |
-| Ajustes | Clave de OCR y avisos sobre Mistral |
 
 **Selector de ejercicio.** Inicio, Ingresos, Gastos, Declarado y Perfil fiscal muestran el año elegido y permiten cambiarlo. Se abren en el año actual, y la elección se mantiene al pasar de una pantalla a otra. Solo ofrece los años con reglas fiscales, y en todos se puede consultar, registrar y declarar.
 
@@ -329,11 +321,12 @@ Capacitor empaqueta el mismo Angular. `PlatformService` es el único sitio que p
 | Calcular al consultar | Guardar estimaciones | Evita datos desfasados; son pocos registros |
 | Reglas en código | Reglas en base de datos | Cambian una vez al año y necesitan pruebas |
 | Componentes de la plantilla | PrimeNG o Angular Material | Evita duplicar estilos y peso |
+| OCR con un modelo local | Mistral u otro servicio en la nube | Sin claves ni coste por documento, y los datos no salen del servidor |
 | No guardar documentos | Almacén de ficheros | Menos coste y menos datos que proteger |
 
 ## Por decidir
 
 - [ ] Alojamiento y dominio.
-- [ ] Biblioteca para contar las páginas de un PDF, con licencia compatible.
-- [ ] Modelo de Mistral, después de probar el modo gratuito.
+- [ ] Biblioteca para contar las páginas de un PDF y convertirlo en imagen, con licencia compatible.
+- [ ] Modelo de OCR, después de probar los candidatos.
 - [ ] Proveedor SMTP, si se activa RF-14.
