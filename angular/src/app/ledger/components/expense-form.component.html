@@ -1,0 +1,134 @@
+<p class="alert alert-warning">{{ '::Expenses:CapitalGoods' | abpLocalization }}</p>
+
+<form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <div class="mb-3">
+    <label class="form-label" for="supplier">{{ '::Expenses:Supplier' | abpLocalization }}</label>
+    <input
+      id="supplier"
+      formControlName="supplier"
+      [class.is-invalid]="invalid('supplier')"
+      [attr.aria-invalid]="invalid('supplier')"
+      [attr.aria-describedby]="invalid('supplier') ? 'supplier-error' : null"
+      class="form-control"
+      type="text"
+      maxlength="200"
+      autocomplete="off"
+    />
+    @if (invalid('supplier')) {
+      <div id="supplier-error" class="invalid-feedback d-block">{{ message('supplier') | abpLocalization }}</div>
+    }
+  </div>
+  <div class="mb-3">
+    <label class="form-label" for="date">{{ '::Expenses:Date' | abpLocalization }}</label>
+    <input
+      id="date"
+      formControlName="date"
+      [class.is-invalid]="invalid('date')"
+      [attr.aria-invalid]="invalid('date')"
+      [attr.aria-describedby]="invalid('date') ? 'date-error' : null"
+      class="form-control"
+      type="date"
+    />
+    @if (invalid('date')) {
+      <div id="date-error" class="invalid-feedback d-block">{{ message('date') | abpLocalization }}</div>
+    }
+  </div>
+  <div class="mb-3">
+    <label class="form-label" for="concept">{{ '::Expenses:Concept' | abpLocalization }}</label>
+    <input
+      id="concept"
+      formControlName="concept"
+      [class.is-invalid]="invalid('concept')"
+      [attr.aria-invalid]="invalid('concept')"
+      [attr.aria-describedby]="invalid('concept') ? 'concept-error' : null"
+      class="form-control"
+      type="text"
+      maxlength="200"
+      autocomplete="off"
+    />
+    @if (invalid('concept')) {
+      <div id="concept-error" class="invalid-feedback d-block">{{ message('concept') | abpLocalization }}</div>
+    }
+  </div>
+  <div class="mb-3">
+    <label class="form-label" for="base">{{ '::Expenses:Base' | abpLocalization }}</label>
+    <input
+      id="base"
+      formControlName="base"
+      [class.is-invalid]="invalid('base')"
+      [attr.aria-invalid]="invalid('base')"
+      [attr.aria-describedby]="invalid('base') ? 'base-error' : null"
+      class="form-control"
+      type="number"
+      step="0.01"
+      min="0.01"
+      inputmode="decimal"
+    />
+    @if (invalid('base')) {
+      <div id="base-error" class="invalid-feedback d-block">{{ message('base') | abpLocalization }}</div>
+    }
+  </div>
+  <div class="mb-3">
+    <label class="form-label" for="vatAmount">{{ '::Expenses:VatAmount' | abpLocalization }}</label>
+    <input
+      id="vatAmount"
+      formControlName="vatAmount"
+      [class.is-invalid]="invalid('vatAmount')"
+      [attr.aria-invalid]="invalid('vatAmount')"
+      [attr.aria-describedby]="invalid('vatAmount') ? 'vatAmount-error vatAmount-help' : 'vatAmount-help'"
+      class="form-control"
+      type="number"
+      step="0.01"
+      min="0"
+      inputmode="decimal"
+    />
+    @if (invalid('vatAmount')) {
+      <div id="vatAmount-error" class="invalid-feedback d-block">{{ message('vatAmount') | abpLocalization }}</div>
+    }
+    <div id="vatAmount-help" class="form-text">{{ '::Expenses:VatAmount:Help' | abpLocalization }}</div>
+  </div>
+  <div class="mb-3">
+    <label class="form-label" for="vatDeductiblePct">{{ '::Expenses:VatDeductiblePct' | abpLocalization }}</label>
+    <input
+      id="vatDeductiblePct"
+      formControlName="vatDeductiblePct"
+      [class.is-invalid]="invalid('vatDeductiblePct')"
+      [attr.aria-invalid]="invalid('vatDeductiblePct')"
+      [attr.aria-describedby]="invalid('vatDeductiblePct') ? 'vatDeductiblePct-error' : null"
+      class="form-control"
+      type="number"
+      step="0.01"
+      min="0"
+      max="100"
+      inputmode="decimal"
+    />
+    @if (invalid('vatDeductiblePct')) {
+      <div id="vatDeductiblePct-error" class="invalid-feedback d-block">{{ message('vatDeductiblePct') | abpLocalization }}</div>
+    }
+  </div>
+  <div class="mb-3">
+    <label class="form-label" for="incomeTaxDeductiblePct">{{ '::Expenses:IncomeTaxDeductiblePct' | abpLocalization }}</label>
+    <input
+      id="incomeTaxDeductiblePct"
+      formControlName="incomeTaxDeductiblePct"
+      [class.is-invalid]="invalid('incomeTaxDeductiblePct')"
+      [attr.aria-invalid]="invalid('incomeTaxDeductiblePct')"
+      [attr.aria-describedby]="invalid('incomeTaxDeductiblePct') ? 'incomeTaxDeductiblePct-error' : null"
+      class="form-control"
+      type="number"
+      step="0.01"
+      min="0"
+      max="100"
+      inputmode="decimal"
+    />
+    @if (invalid('incomeTaxDeductiblePct')) {
+      <div id="incomeTaxDeductiblePct-error" class="invalid-feedback d-block">{{ message('incomeTaxDeductiblePct') | abpLocalization }}</div>
+    }
+  </div>
+
+  @if (error(); as message) {
+    <div class="alert alert-danger" role="alert">{{ message | abpLocalization }}</div>
+  }
+
+  <button type="submit" class="btn btn-primary" [disabled]="saving()">{{ 'AbpUi::Save' | abpLocalization }}</button>
+</form>
