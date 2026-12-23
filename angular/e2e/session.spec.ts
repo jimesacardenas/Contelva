@@ -1,7 +1,5 @@
-import { expect, Page, test } from '@playwright/test';
-
-const API = 'http://localhost:5080';
-const PROTECTED_PAGE = '/identity/users';
+import { expect, test } from '@playwright/test';
+import { expectSignInPage, PROTECTED_PAGE, signIn } from './sign-in';
 
 test('asks to sign in when there is no session', async ({ page }) => {
   await page.goto(PROTECTED_PAGE);
@@ -38,18 +36,3 @@ test('shows a message when the API answers 403', async ({ page }) => {
 
   await expect(page.getByText('[403]')).toBeVisible();
 });
-
-async function signIn(page: Page) {
-  await page.goto(PROTECTED_PAGE);
-  // Never type the password into another application that uses the same port.
-  await expectSignInPage(page);
-  await page.locator('[name="LoginInput.UserNameOrEmailAddress"]').fill('admin');
-  const password = page.locator('[name="LoginInput.Password"]');
-  await password.fill(process.env['ADMIN_PASSWORD']!);
-  await password.press('Enter');
-  await expect(page).toHaveURL(PROTECTED_PAGE);
-}
-
-async function expectSignInPage(page: Page) {
-  await expect(page).toHaveURL(url => url.origin === API && url.pathname === '/Account/Login');
-}

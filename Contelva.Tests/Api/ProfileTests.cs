@@ -43,6 +43,18 @@ public class ProfileTests(ContelvaApi api)
     }
 
     [Fact]
+    public async Task The_years_with_tax_rules_are_listed_to_a_signed_in_user_only()
+    {
+        const string url = "/api/app/profiles/years";
+        var client = await api.SignInAsNewUserAsync();
+
+        var years = await ReadAsync(await client.GetAsync(url));
+
+        Assert.Equal([2026, 2027], years.EnumerateArray().Select(x => x.GetInt32()));
+        Assert.Equal(HttpStatusCode.Unauthorized, (await api.CreateAnonymousClient().GetAsync(url)).StatusCode);
+    }
+
+    [Fact]
     public async Task A_saved_profile_is_read_back_with_all_its_data()
     {
         var client = await api.SignInAsNewUserAsync();
@@ -290,7 +302,8 @@ public class ProfileTests(ContelvaApi api)
 
         await AssertUnsupportedAsync(
             await client.PutAsJsonAsync(Url(2027), profile),
-            "Canarias; empleados; 250.000 € o más de cifra de negocios");
+            "Canarias; empleados; 250.000 € o más de cifra de negocios",
+            "CanaryIslands,Employees,TurnoverLimit");
 
         AssertSameData(Profile(), await ReadAsync(await client.GetAsync(Url(2027))));
     }
@@ -318,11 +331,15 @@ public class ProfileTests(ContelvaApi api)
         Assert.Equal(expected, read.GetProperty("model130").GetInt32());
     }
 
-    private static async Task AssertUnsupportedAsync(HttpResponseMessage response, string causes)
+    private static async Task AssertUnsupportedAsync(HttpResponseMessage response, string causes, string? names = null)
     {
         var body = await response.Content.ReadAsStringAsync();
         Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
-        var message = JsonDocument.Parse(body).RootElement.GetProperty("error").GetProperty("message").GetString();
-        Assert.Equal($"Contelva aún no soporta tu caso: {causes}.", message);
+        var error = JsonDocument.Parse(body).RootElement.GetProperty("error");
+        Assert.Equal($"Contelva aún no soporta tu caso: {causes}.", error.GetProperty("message").GetString());
+        if (names is not null)
+        {
+            Assert.Equal(names, error.GetProperty("data").GetProperty("CaseNames").GetString());
+        }
     }
 }

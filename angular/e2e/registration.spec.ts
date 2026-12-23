@@ -1,6 +1,5 @@
 import { Browser, expect, Page, test } from '@playwright/test';
-
-const API = 'http://localhost:5080';
+import { API, expectSignInPage } from './sign-in';
 
 // The attempt limit is not tested here: using it up would block the sign-in of the other tests for a minute.
 test('registers from the web, and does not say that an email is taken', async ({ browser }) => {
@@ -22,7 +21,7 @@ test('registers from the web, and does not say that an email is taken', async ({
 async function openRegistration(browser: Browser): Promise<Page> {
   const page = await (await browser.newContext()).newPage();
   await page.goto('/identity/users');
-  await expect(page).toHaveURL(url => url.origin === API && url.pathname === '/Account/Login');
+  await expectSignInPage(page);
   await page.getByRole('link', { name: 'Registrarse' }).click();
   await expect(page).toHaveURL(url => url.origin === API && url.pathname === '/Account/Register');
   return page;

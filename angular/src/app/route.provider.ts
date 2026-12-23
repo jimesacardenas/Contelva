@@ -15,5 +15,12 @@ function configureRoutes() {
       order: 1,
       layout: eLayoutType.application,
     },
+    {
+      path: '/profile',
+      name: '::Menu:Profile',
+      iconClass: 'fas fa-id-card',
+      order: 2,
+      layout: eLayoutType.application,
+    },
   ]);
 }
