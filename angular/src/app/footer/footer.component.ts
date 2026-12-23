@@ -8,6 +8,8 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
       <div class="lpx-footbar">{{ '::DemoNotice' | abpLocalization }}</div>
     </div>
   `,
+  // On a phone, LeptonX lifts it above a bar that the free theme does not have, and it covers the buttons.
+  styles: '.lpx-footbar-container { bottom: 0 !important; }',
   imports: [LocalizationPipe],
   changeDetection: ChangeDetectionStrategy.Eager,
 })

@@ -1,0 +1,129 @@
+<form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <div class="mb-3">
+    <label class="form-label" for="number">{{ '::Incomes:Number' | abpLocalization }}</label>
+    <input
+      id="number"
+      formControlName="number"
+      [class.is-invalid]="invalid('number')"
+      [attr.aria-invalid]="invalid('number')"
+      [attr.aria-describedby]="invalid('number') ? 'number-error' : null"
+      class="form-control"
+      type="text"
+      maxlength="50"
+      autocomplete="off"
+    />
+    @if (invalid('number')) {
+      <div id="number-error" class="invalid-feedback d-block">{{ message('number') | abpLocalization }}</div>
+    }
+  </div>
+  <div class="mb-3">
+    <label class="form-label" for="customer">{{ '::Incomes:Customer' | abpLocalization }}</label>
+    <input
+      id="customer"
+      formControlName="customer"
+      [class.is-invalid]="invalid('customer')"
+      [attr.aria-invalid]="invalid('customer')"
+      [attr.aria-describedby]="invalid('customer') ? 'customer-error' : null"
+      class="form-control"
+      type="text"
+      maxlength="200"
+      autocomplete="off"
+    />
+    @if (invalid('customer')) {
+      <div id="customer-error" class="invalid-feedback d-block">{{ message('customer') | abpLocalization }}</div>
+    }
+  </div>
+  <div class="mb-3">
+    <label class="form-label" for="issueDate">{{ '::Incomes:IssueDate' | abpLocalization }}</label>
+    <input
+      id="issueDate"
+      formControlName="issueDate"
+      [class.is-invalid]="invalid('issueDate')"
+      [attr.aria-invalid]="invalid('issueDate')"
+      [attr.aria-describedby]="invalid('issueDate') ? 'issueDate-error' : null"
+      class="form-control"
+      type="date"
+    />
+    @if (invalid('issueDate')) {
+      <div id="issueDate-error" class="invalid-feedback d-block">{{ message('issueDate') | abpLocalization }}</div>
+    }
+  </div>
+  <div class="mb-3">
+    <label class="form-label" for="operationDate">{{ '::Incomes:OperationDate' | abpLocalization }}</label>
+    <input
+      id="operationDate"
+      formControlName="operationDate"
+      [class.is-invalid]="invalid('operationDate')"
+      [attr.aria-invalid]="invalid('operationDate')"
+      [attr.aria-describedby]="invalid('operationDate') ? 'operationDate-error operationDate-help' : 'operationDate-help'"
+      class="form-control"
+      type="date"
+    />
+    @if (invalid('operationDate')) {
+      <div id="operationDate-error" class="invalid-feedback d-block">{{ message('operationDate') | abpLocalization }}</div>
+    }
+    <div id="operationDate-help" class="form-text">{{ '::Incomes:OperationDate:Help' | abpLocalization }}</div>
+  </div>
+  <div class="mb-3">
+    <label class="form-label" for="base">{{ '::Incomes:Base' | abpLocalization }}</label>
+    <input
+      id="base"
+      formControlName="base"
+      [class.is-invalid]="invalid('base')"
+      [attr.aria-invalid]="invalid('base')"
+      [attr.aria-describedby]="invalid('base') ? 'base-error' : null"
+      class="form-control"
+      type="number"
+      step="0.01"
+      min="0.01"
+      inputmode="decimal"
+    />
+    @if (invalid('base')) {
+      <div id="base-error" class="invalid-feedback d-block">{{ message('base') | abpLocalization }}</div>
+    }
+  </div>
+  <div class="mb-3">
+    <label class="form-label" for="vatRate">{{ '::Incomes:VatRate' | abpLocalization }}</label>
+    <select
+      id="vatRate"
+      formControlName="vatRate"
+      [class.is-invalid]="invalid('vatRate')"
+      [attr.aria-invalid]="invalid('vatRate')"
+      [attr.aria-describedby]="invalid('vatRate') ? 'vatRate-error' : null"
+      class="form-select"
+    >
+      <option [ngValue]="null" disabled>{{ '::Incomes:Choose' | abpLocalization }}</option>
+      @for (rate of vatRates; track rate) {
+        <option [ngValue]="rate">{{ rate ? rate + ' %' : ('::Incomes:WithoutVatOption' | abpLocalization) }}</option>
+      }
+    </select>
+    @if (invalid('vatRate')) {
+      <div id="vatRate-error" class="invalid-feedback d-block">{{ message('vatRate') | abpLocalization }}</div>
+    }
+  </div>
+  <div class="mb-3">
+    <label class="form-label" for="withholdingRate">{{ '::Incomes:WithholdingRate' | abpLocalization }}</label>
+    <select
+      id="withholdingRate"
+      formControlName="withholdingRate"
+      [class.is-invalid]="invalid('withholdingRate')"
+      [attr.aria-invalid]="invalid('withholdingRate')"
+      [attr.aria-describedby]="invalid('withholdingRate') ? 'withholdingRate-error' : null"
+      class="form-select"
+    >
+      <option [ngValue]="null" disabled>{{ '::Incomes:Choose' | abpLocalization }}</option>
+      @for (rate of withholdingRates; track rate) {
+        <option [ngValue]="rate">{{ rate }} %</option>
+      }
+    </select>
+    @if (invalid('withholdingRate')) {
+      <div id="withholdingRate-error" class="invalid-feedback d-block">{{ message('withholdingRate') | abpLocalization }}</div>
+    }
+  </div>
+
+  @if (error(); as message) {
+    <div class="alert alert-danger" role="alert">{{ message | abpLocalization }}</div>
+  }
+
+  <button type="submit" class="btn btn-primary" [disabled]="saving()">{{ 'AbpUi::Save' | abpLocalization }}</button>
+</form>

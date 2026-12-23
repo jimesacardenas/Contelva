@@ -1,6 +1,6 @@
-import AxeBuilder from '@axe-core/playwright';
 import { expect, Page, test } from '@playwright/test';
 import { signIn } from './sign-in';
+import { expectUsable } from './usable';
 
 test.use({ viewport: { width: 360, height: 740 } });
 
@@ -41,10 +41,3 @@ test('saves the tax profile with the keyboard, and blocks an unsupported case', 
   await expect(page.getByRole('region', { name: 'Modelo 130' })).toBeHidden();
   await expectUsable(page);
 });
-
-/** No sideways scroll at this width, and no critical accessibility errors (RNF-04). */
-async function expectUsable(page: Page) {
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
-  const { violations } = await new AxeBuilder({ page }).analyze();
-  expect(violations.filter(x => x.impact === 'critical')).toEqual([]);
-}

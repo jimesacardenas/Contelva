@@ -1,4 +1,4 @@
-import { LocalizationPipe, Rest } from '@abp/ng.core';
+import { LocalizationPipe } from '@abp/ng.core';
 import { NgTemplateOutlet } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, ElementRef, Injector, afterNextRender, effect, inject, signal, viewChild } from '@angular/core';
@@ -9,10 +9,9 @@ import { ProfileDto, ProfileService, SaveProfileDto } from '../proxy/profiles';
 import { ActivityType } from '../proxy/profiles/activity-type.enum';
 import { UnsupportedCase, unsupportedCaseOptions } from '../proxy/profiles/unsupported-case.enum';
 import { Model130Status } from '../proxy/taxes/engine/model130-status.enum';
-import { TaxYearService } from './tax-year.service';
-
-// The messages are shown in the form, instead of in the dialog that ABP opens.
-const QUIET: Partial<Rest.Config> = { skipHandleError: true };
+import { ApiError, QUIET, markRejected } from '../shared/api-rejection';
+import { TaxYearSelectComponent } from '../shared/tax-year-select.component';
+import { TaxYearService } from '../shared/tax-year.service';
 
 const amount = (min: number | null = 0) =>
   new FormControl<number | null>(null, min === null ? Validators.required : [Validators.required, Validators.min(min)]);
@@ -23,7 +22,7 @@ const caseKey = (name: string) => `::UnsupportedCase:${name}`;
   selector: 'app-profile',
   templateUrl: './profile.component.html',
   styleUrls: ['./profile.component.scss'],
-  imports: [NgTemplateOutlet, ReactiveFormsModule, LocalizationPipe],
+  imports: [NgTemplateOutlet, ReactiveFormsModule, LocalizationPipe, TaxYearSelectComponent],
 })
 export class ProfileComponent {
   private readonly service = inject(ProfileService);
@@ -177,27 +176,12 @@ export class ProfileComponent {
   }
 
   /** Each message goes to its field; what belongs to none is shown above the button. */
-  private showRejection(error?: { message?: string; validationErrors?: { message: string; members: string[] }[] }): void {
-    const others: string[] = [];
-    let marked = false;
-    for (const { message, members } of error?.validationErrors ?? []) {
-      const found = Object.entries(this.form.controls).find(
-        ([name, control]) => control.enabled && members?.some(x => x.toLowerCase() === name.toLowerCase()),
-      );
-      if (found) {
-        // It lasts until the value changes.
-        found[1].setErrors({ server: message });
-        found[1].markAsTouched();
-        marked = true;
-      } else {
-        others.push(message);
-      }
-    }
-
+  private showRejection(error?: ApiError): void {
+    const { marked, others } = markRejected(this.form, error);
     if (marked) {
       this.focusOn('.form-control.is-invalid');
     }
-    this.error.set(others.join(' ') || (marked ? null : error?.message || '::Profile:SaveFailed'));
+    this.error.set(others || (marked ? null : error?.message || '::Profile:SaveFailed'));
   }
 
   /** Once the screen shows the change. */
