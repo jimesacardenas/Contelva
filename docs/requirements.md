@@ -14,7 +14,7 @@ El objetivo es tener una aplicación desplegada en la que un autónomo registre 
 
 **Fuera de alcance:**
 
-- **Funciones:** emitir facturas, presentar impuestos, guardar los ficheros de los justificantes, cierre automático de periodos, banca, gestorías, avisos por email, versión iOS y publicación en Google Play.
+- **Funciones:** emitir facturas, presentar impuestos, guardar los ficheros de los justificantes, cierre automático de periodos, banca, gestorías, avisos por email (los correos de la cuenta, como el de verificación, no son avisos), versión iOS y publicación en Google Play.
 - **IVA:** rectificativas, inversión del sujeto pasivo, criterio de caja, facturas con varios tipos de IVA e ingresos sin IVA (exentos, clientes de fuera de España, exportaciones y donativos al 0 %).
 - **IRPF:** estimación directa simplificada, modelo 115, criterio de cobros y pagos, bienes de inversión y amortizaciones.
 - **Datos reales.**
@@ -66,15 +66,23 @@ MoSCoW: **M** imprescindible, **S** si no compromete el plazo, **C** solo si sob
 | RF-11 | Subir un documento, revisar los datos extraídos y confirmarlo como gasto o ingreso | S |
 | RF-12 | Guardar, sustituir y borrar la clave de OCR propia | S |
 | RF-13 | Usar Contelva como app Android y fotografiar documentos | C |
+| RF-14 | Verificar el correo antes de poder entrar | S |
+| RF-15 | Activar y desactivar el doble factor con una app autenticadora | S |
 
 RF-11 y RF-12 están en el plan, pero son **S** porque la aplicación funciona sin ellos.
+
+La seguridad de la cuenta se hace en tres fases: contraseña (RF-01), doble factor (RF-15) y verificación del correo (RF-14), que depende de un proveedor de correo externo.
 
 ### Criterios de aceptación
 
 **RF-01 · Acceso**
 - Dado un email ya registrado, cuando intento registrarme, entonces el mensaje de error es genérico.
-- Limitación aceptada: sin verificación por email, el alta puede revelar si una cuenta existe.
+- Limitación aceptada hasta que exista RF-14: sin verificación por email, el alta puede revelar si una cuenta existe.
 - Dado un usuario autenticado, cuando pide un registro de otro, entonces recibe 404.
+- Dada una contraseña de menos de 15 caracteres, cuando creo o cambio la mía, entonces se rechaza y se explica por qué. Se admiten al menos 64.
+- No se exigen mayúsculas, minúsculas, números ni símbolos, y la contraseña no caduca ([NIST 800-63B](https://pages.nist.gov/800-63-4/sp800-63b.html)).
+- Dada una contraseña de la lista de contraseñas comunes, cuando creo o cambio la mía, entonces se rechaza. La lista es local: la contraseña no se envía a terceros.
+- Dados 5 fallos seguidos, cuando vuelvo a intentarlo, entonces la cuenta queda bloqueada 5 minutos. La cuenta de prueba no se bloquea; el límite de intentos por IP se le sigue aplicando.
 
 **RF-02 · Perfil**
 - Dado cualquiera de estos casos, cuando lo declaro, entonces veo «Contelva aún no soporta tu caso», la causa y ninguna cifra: módulos, simplificada, IVA anual, recargo de equivalencia, REAGP, actividad exenta o prorrata, criterio de caja en IVA, criterio de cobros y pagos en IRPF, operaciones intracomunitarias, clientes de fuera de España, exportaciones, Canarias, Ceuta, Melilla, territorio foral, sociedad, empleados, 250.000 € o más de cifra de negocios, deducción por vivienda en el 130, u opciones de pago fraccionado por cuartas partes o del 25 %.
@@ -147,6 +155,23 @@ RF-11 y RF-12 están en el plan, pero son **S** porque la aplicación funciona s
 - Dada la app con mi clave de OCR guardada, cuando fotografío un documento, entonces sigue el mismo proceso que un fichero subido (RF-11).
 - Dada una opción oculta en el móvil, cuando se llama a su API directamente, entonces se aplican los mismos permisos que en la web: ocultar no protege.
 - La app se entrega como APK en las *releases* de GitHub.
+
+**RF-14 · Verificación del correo**
+- Dada una cuenta nueva, cuando me registro, entonces recibo un enlace de confirmación y no puedo entrar hasta usarlo.
+- Dado un email ya registrado, cuando intento registrarme, entonces veo la misma respuesta que con uno nuevo.
+- Dado un enlace caducado o ya usado, cuando lo abro, entonces no confirma nada y puedo pedir otro.
+- La cuenta de prueba y la de `admin` se crean ya confirmadas.
+
+**RF-15 · Doble factor**
+- Es opcional y está desactivado por defecto. Cada usuario configura el suyo desde su perfil; nadie se lo activa.
+- Al activarlo se muestra un código QR (TOTP), y solo queda activo al escribir un código válido.
+- Al activarlo se muestran códigos de recuperación de un solo uso, una única vez.
+- Dado el doble factor activo, cuando entro con la contraseña correcta, entonces no hay sesión hasta escribir el código de la app o uno de recuperación. Los códigos erróneos cuentan para el bloqueo.
+- Cambiar la contraseña por correo no desactiva el doble factor.
+- Para desactivarlo se piden la contraseña y un código.
+- Dada la cuenta de prueba, cuando intento activarlo, entonces no se permite.
+- Limitación aceptada: sin el móvil y sin códigos de recuperación, no se puede recuperar la cuenta.
+- No hay códigos por SMS ni por correo.
 
 ## Reglas fiscales
 
@@ -237,7 +262,7 @@ Neto del año anterior superior a 12.000 €, salvo en CP-07. Obligado al 130, s
 - ABP 10.6 en su versión gratuita ([LGPL-3.0](https://github.com/abpframework/abp)), con .NET 10, PostgreSQL 18, Angular 22 y el tema LeptonX Lite.
 - Plantilla abierta de una capa (`app-nolayers`): **un solo proyecto de API** organizado en carpetas por módulo.
 - Sin multi-tenancy. ABP no separa por sí solo los datos de cada usuario: el filtro es propio y lo verifica RNF-01.
-- ABP aporta cuentas, permisos, ajustes y auditoría. No se vuelven a programar.
+- ABP aporta cuentas, permisos, ajustes y auditoría. No se vuelven a programar. La excepción son las pantallas de RF-14 y RF-15, que la documentación de ABP sitúa en su versión de pago: se programan sobre ASP.NET Core Identity.
 - Docker Compose en local y en la demo, con las mismas imágenes. La app Android se compila fuera de Docker.
 - Entrega del TFM: README completo, repositorio en GitHub, despliegue, slides, vídeo y usuario de prueba.
 
@@ -256,7 +281,7 @@ Las horas son **supuestas**; todavía no se ha medido nada. Los bloques 1 a 4 su
 | 7 | README, slides y vídeo | 20 |
 | | **Total** | **232** |
 
-232 h son unas **16 semanas**. Sin el OCR serían 188 h. No están contados RF-10 ni la app Android (RF-13), que sumaría unas 30 h y solo se empieza con la web desplegada.
+232 h son unas **16 semanas**. Sin el OCR serían 188 h. No están contados RF-10, la seguridad de la cuenta (reglas de contraseña de RF-01, RF-14 y RF-15), sin estimar, ni la app Android (RF-13), que sumaría unas 30 h y solo se empieza con la web desplegada.
 
 Las pantallas se diseñan para móvil desde el bloque 2, se haga o no la app.
 

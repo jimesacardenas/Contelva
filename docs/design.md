@@ -246,6 +246,12 @@ sequenceDiagram
 - Los registros técnicos no guardan emails ni contraseñas (RNF-02). El log de texto oculta cualquier email al escribirlo. Los registros de auditoría y seguridad de ABP identifican al usuario por su id, sin su nombre, los parámetros de las llamadas ni el texto de los errores; sí guardan la IP y el navegador, para investigar ataques. Las peticiones correctas de ASP.NET Core y OpenIddict no se escriben en el log, porque incluyen la dirección completa y lo enviado.
 - En la demo solo se publican los puertos de Caddy. La API y la base de datos no son accesibles desde fuera.
 
+### Seguridad de la cuenta (pendiente de programar)
+
+- **Contraseña (RF-01):** longitud mínima y bloqueo se fijan con los ajustes de ABP Identity. La lista de contraseñas comunes es un validador propio en `Accounts/`, con la lista en el repositorio.
+- **Doble factor (RF-15):** TOTP de ASP.NET Core Identity, desactivado por defecto. Las pantallas de activación y del segundo paso del acceso son páginas propias en `Accounts/`, junto a las de ABP. La web no cambia su flujo: el segundo paso ocurre en la página de acceso de la API.
+- **Verificación del correo (RF-14):** confirmación de ASP.NET Core Identity, con el inicio de sesión cerrado hasta confirmar. Necesita un servidor SMTP en la demo; en desarrollo hoy no se envía ningún correo.
+
 ## Demo
 
 `Demo:Enabled` activa los datos de ejemplo, el aviso fijo y la restauración, que se ejecuta cada noche a las 3:00 (hora de Madrid) en una sola transacción. Borra las cuentas de visitantes con todo lo suyo y deja la de prueba como al principio.
@@ -328,3 +334,5 @@ Capacitor empaqueta el mismo Angular. `PlatformService` es el único sitio que p
 - [ ] Alojamiento y dominio.
 - [ ] Biblioteca para contar las páginas de un PDF, con licencia compatible.
 - [ ] Modelo de Mistral, después de probar el modo gratuito.
+- [ ] Proveedor SMTP para los correos de la cuenta (RF-14).
+- [ ] Si la clave TOTP de cada usuario se cifra en la base de datos, como la de OCR.
