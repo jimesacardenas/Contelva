@@ -71,15 +71,9 @@ public class AuthorizationTests(ContelvaApi api)
     [Fact]
     public async Task Each_client_acts_as_its_own_user()
     {
-        var ana = await UserIdAsync(await api.SignInAsNewUserAsync());
-        var luis = await UserIdAsync(await api.SignInAsNewUserAsync());
+        var ana = await ContelvaApi.UserIdAsync(await api.SignInAsNewUserAsync());
+        var luis = await ContelvaApi.UserIdAsync(await api.SignInAsNewUserAsync());
 
         Assert.NotEqual(ana, luis);
-    }
-
-    private static async Task<Guid> UserIdAsync(HttpClient client)
-    {
-        var configuration = await client.GetFromJsonAsync<JsonElement>("/api/abp/application-configuration");
-        return configuration.GetProperty("currentUser").GetProperty("id").GetGuid();
     }
 }

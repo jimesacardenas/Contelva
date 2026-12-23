@@ -1,4 +1,7 @@
+using System.Net;
+using Contelva.Profiles;
 using Microsoft.AspNetCore.DataProtection;
+using Volo.Abp.AspNetCore.ExceptionHandling;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.Extensions.DependencyInjection;
 using Microsoft.OpenApi;
@@ -186,6 +189,7 @@ public class ContelvaModule : AbpModule
         ConfigureSwagger(context.Services, configuration);
         ConfigureAutoApiControllers();
         ConfigureLocalization();
+        ConfigureErrorStatusCodes();
         context.Services.AddAllowedOrigins(configuration);
         context.Services.AddAttemptLimit();
         context.Services.AddGenericUserValidator();
@@ -286,6 +290,16 @@ public class ContelvaModule : AbpModule
         Configure<AbpExceptionLocalizationOptions>(options =>
         {
             options.MapCodeNamespace("Contelva", typeof(ContelvaResource));
+        });
+    }
+
+    // ABP answers 403 to every business error.
+    private void ConfigureErrorStatusCodes()
+    {
+        Configure<AbpExceptionHttpStatusCodeOptions>(options =>
+        {
+            options.Map(ProfileErrorCodes.UnsupportedTaxYear, HttpStatusCode.UnprocessableEntity);
+            options.Map(ProfileErrorCodes.ProfileSavedTwice, HttpStatusCode.Conflict);
         });
     }
 

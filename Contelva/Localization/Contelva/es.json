@@ -10,6 +10,12 @@
     "InvalidUser": "No se puede usar ese nombre de usuario o ese email. Prueba con otros. El nombre solo admite letras sin tilde, números y los signos - . _ @ +",
     "TooManyAttempts": "Demasiados intentos. Espera un minuto y vuelve a intentarlo.",
     "TooManyAttempts:Back": "Volver",
-    "DemoNotice": "Usa solo datos ficticios. Sin validez fiscal."
+    "DemoNotice": "Usa solo datos ficticios. Sin validez fiscal.",
+    "Contelva:UnsupportedTaxYear": "Contelva no tiene reglas fiscales para {Year}.",
+    "Contelva:ProfileSavedTwice": "El perfil se ha guardado a la vez desde otro sitio. Vuelve a intentarlo.",
+    "Profile:WithheldPctRequired": "Indica el porcentaje de ingresos con retención del año anterior.",
+    "Profile:OpeningVatCreditRequired": "Indica el saldo de IVA a compensar del año anterior (0 si no tienes).",
+    "Profile:ActivityStartsLater": "La actividad no puede empezar después de {0}.",
+    "Profile:NumberOutOfRange": "El valor debe estar entre {0} y {1}, con dos decimales como máximo."
   }
 }
