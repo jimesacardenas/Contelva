@@ -20,7 +20,7 @@ public static class ApiStatusCodes
     public static IApplicationBuilder UseErrorPageExceptForApi(this IApplicationBuilder app) =>
         app.UseWhen(context => !IsApiCall(context), pages => pages.UseErrorPage());
 
-    private static bool IsApiCall(HttpContext context) => context.Request.Path.StartsWithSegments("/api");
+    public static bool IsApiCall(HttpContext context) => context.Request.Path.StartsWithSegments("/api");
 
     private static Func<RedirectContext<CookieAuthenticationOptions>, Task> AnswerApiCalls(
         int statusCode, Func<RedirectContext<CookieAuthenticationOptions>, Task> redirect) => context =>

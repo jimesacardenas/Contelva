@@ -11,31 +11,49 @@ namespace Contelva.Tests.Api;
 /// <summary>Signs in as the web does: sign-in page, authorization code with PKCE, and access token.</summary>
 public static partial class SignIn
 {
-    private const string ClientId = "Contelva_App";
+    public const string ClientId = "Contelva_App";
     private const string RedirectUri = "http://localhost:4200";
 
     [GeneratedRegex("name=\"__RequestVerificationToken\"[^>]*value=\"([^\"]+)\"")]
     private static partial Regex AntiforgeryField();
 
     /// <summary>A browser after the sign-in page: it holds the cookie, but no access token.</summary>
-    public static async Task<HttpClient> InBrowserAsync(ContelvaApi api, string userName)
+    public static async Task<HttpClient> InBrowserAsync(
+        ContelvaApi api, string userName, string password = ContelvaApi.Password)
     {
         var browser = api.CreateAnonymousClient();
-        var page = await browser.GetStringAsync("/Account/Login");
-        var signedIn = await browser.PostAsync("/Account/Login", new FormUrlEncodedContent(new Dictionary<string, string>
-        {
-            ["__RequestVerificationToken"] = AntiforgeryField().Match(page).Groups[1].Value,
-            ["LoginInput.UserNameOrEmailAddress"] = userName,
-            ["LoginInput.Password"] = ContelvaApi.Password,
-            ["Action"] = "Login",
-        }));
+        var signedIn = await PostFormAsync(browser, "/Account/Login", LoginForm(userName, password));
         Assert.Equal(System.Net.HttpStatusCode.Redirect, signedIn.StatusCode);
         return browser;
     }
 
-    public static async Task<HttpClient> WithTokenAsync(ContelvaApi api, string userName)
+    public static Dictionary<string, string> LoginForm(string userName, string password) => new()
     {
-        using var browser = await InBrowserAsync(api, userName);
+        ["LoginInput.UserNameOrEmailAddress"] = userName,
+        ["LoginInput.Password"] = password,
+        ["Action"] = "Login",
+    };
+
+    public static Dictionary<string, string> RegisterForm(string userName, string email, string password) => new()
+    {
+        ["Input.UserName"] = userName,
+        ["Input.EmailAddress"] = email,
+        ["Input.Password"] = password,
+    };
+
+    /// <summary>Opens a page and submits its form.</summary>
+    public static async Task<HttpResponseMessage> PostFormAsync(
+        HttpClient browser, string path, Dictionary<string, string> fields)
+    {
+        var page = await browser.GetStringAsync(path);
+        fields["__RequestVerificationToken"] = AntiforgeryField().Match(page).Groups[1].Value;
+        return await browser.PostAsync(path, new FormUrlEncodedContent(fields));
+    }
+
+    public static async Task<HttpClient> WithTokenAsync(
+        ContelvaApi api, string userName, string password = ContelvaApi.Password)
+    {
+        using var browser = await InBrowserAsync(api, userName, password);
 
         var verifier = WebEncoders.Base64UrlEncode(RandomNumberGenerator.GetBytes(32));
         var authorized = await browser.GetAsync(QueryHelpers.AddQueryString("/connect/authorize", new Dictionary<string, string?>

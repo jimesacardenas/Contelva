@@ -4,7 +4,7 @@ Aplicación web para que un autónomo en España sepa cuánto apartar para el IV
 
 Este repositorio **sí es un proyecto de software**. Si un `CLAUDE.md` de una carpeta superior habla de materiales de un curso, no se aplica aquí.
 
-**Estado:** esqueleto creado (`B1-01`), secretos fuera del código (`B1-02`), entorno completo en Docker (`B1-03`), inicio de sesión comprobado (`B1-04`), integración continua (`B1-05`) y versión de producción probada en local (`B1-06`). Falta publicarla (`B1-07`). En marcha, el bloque 2: pruebas de la API con PostgreSQL real (`B2-01`). Todavía no hay funciones fiscales.
+**Estado:** esqueleto creado (`B1-01`), secretos fuera del código (`B1-02`), entorno completo en Docker (`B1-03`), inicio de sesión comprobado (`B1-04`), integración continua (`B1-05`) y versión de producción probada en local (`B1-06`). Falta publicarla (`B1-07`). En marcha, el bloque 2: pruebas de la API con PostgreSQL real (`B2-01`) y registro y acceso protegidos (`B2-02`). Todavía no hay funciones fiscales.
 
 ## Qué leer antes de trabajar
 

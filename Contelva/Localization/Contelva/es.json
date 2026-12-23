@@ -7,6 +7,9 @@
     "Home:Text": "Registra tus ingresos y gastos. Contelva calcula lo que debes guardar para los modelos 303 y 130.",
     "Home:Login": "Entrar",
     "Home:LoggedIn": "Has iniciado sesión. Aquí verás cuánto apartar cuando registres tus ingresos y gastos.",
+    "InvalidUser": "No se puede usar ese nombre de usuario o ese email. Prueba con otros. El nombre solo admite letras sin tilde, números y los signos - . _ @ +",
+    "TooManyAttempts": "Demasiados intentos. Espera un minuto y vuelve a intentarlo.",
+    "TooManyAttempts:Back": "Volver",
     "DemoNotice": "Usa solo datos ficticios. Sin validez fiscal."
   }
 }

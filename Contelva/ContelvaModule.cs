@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.DataProtection;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.Extensions.DependencyInjection;
 using Microsoft.OpenApi;
+using Contelva.Accounts;
 using Contelva.Configuration;
 using Contelva.Data;
 using Contelva.Localization;
@@ -12,6 +13,7 @@ using Volo.Abp;
 using Volo.Abp.Uow;
 using Volo.Abp.Account;
 using Volo.Abp.Account.Web;
+using Volo.Abp.Auditing;
 using Volo.Abp.AspNetCore.Mvc;
 using Volo.Abp.AspNetCore.Mvc.Localization;
 using Volo.Abp.AspNetCore.Mvc.UI.Bundling;
@@ -185,6 +187,9 @@ public class ContelvaModule : AbpModule
         ConfigureAutoApiControllers();
         ConfigureLocalization();
         context.Services.AddAllowedOrigins(configuration);
+        context.Services.AddAttemptLimit();
+        context.Services.AddGenericUserValidator();
+        Configure<AbpAuditingOptions>(options => options.Contributors.Add(new AuditLogPrivacy()));
         ConfigureDataProtection(context);
         ConfigureVirtualFiles(hostingEnvironment);
         ConfigureEfCore(context);
@@ -376,6 +381,7 @@ public class ContelvaModule : AbpModule
         app.UseStaticFiles();
         app.UseAbpSecurityHeaders();
         app.UseCors();
+        app.UseRateLimiter();
         app.UseAuthentication();
         app.UseAbpOpenIddictValidation();
 
