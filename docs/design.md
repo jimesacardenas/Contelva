@@ -148,7 +148,7 @@ Detalles que los requisitos dejan abiertos:
 
 | Caso | Decisión |
 |---|---|
-| Saldo de IVA al empezar el año | Sale del 4T anterior si ese ejercicio está en Contelva. Si no, se usa `OpeningVatCredit` |
+| Saldo de IVA al empezar el año | Sale del 4T anterior si ese ejercicio está en Contelva. Si no, se usa `OpeningVatCredit`. El perfil conserva el que ya tuviera aunque después se guarde el año anterior |
 | Aviso de diferencias | Se compara lo declarado con la estimación actual del mismo trimestre |
 | Trimestre sin obligación de 130 | No suma a la casilla 05 ni genera saldo negativo, salvo que se haya declarado. **Supuesto, pendiente de asesor** |
 | Redondeo | Se redondea cada registro y cada casilla, con `MidpointRounding.AwayFromZero` |
@@ -195,8 +195,8 @@ Los errores usan el formato de ABP:
 | 400 | Datos no válidos |
 | 401 / 403 | Sin sesión / sin permiso |
 | 404 | No existe o es de otro usuario |
-| 409 | Número de ingreso repetido |
-| 422 | Perfil no soportado, ingreso sin IVA o fichero no admitido |
+| 409 | Número de ingreso repetido o perfil guardado a la vez desde dos sitios |
+| 422 | Perfil no soportado, ejercicio sin reglas fiscales, ingreso sin IVA o fichero no admitido |
 | 429 | Demasiados intentos |
 | 502 / 504 | Mistral falla o rechaza la clave / no responde en 30 s |
 
