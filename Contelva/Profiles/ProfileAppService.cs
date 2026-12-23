@@ -23,7 +23,7 @@ public class ProfileAppService(IRepository<TaxProfile, Guid> profiles) : Contelv
 
         var profile = await profiles.GetAsync(x => x.Year == year);
 
-        return ObjectMapper.Map<TaxProfile, ProfileDto>(profile);
+        return ToDto(profile);
     }
 
     /// <summary>Creates the profile of the year, or replaces its data.</summary>
@@ -36,6 +36,9 @@ public class ProfileAppService(IRepository<TaxProfile, Guid> profiles) : Contelv
         {
             throw Invalid(nameof(input.ActivityStartDate), L["Profile:ActivityStartsLater", year]);
         }
+
+        // Before asking for anything else: an unsupported profile is not going to be saved.
+        CheckIsSupported(year, input);
 
         var previousYearIsHere = await profiles.AnyAsync(x => x.Year == year - 1);
         if (!previousYearIsHere && input.OpeningVatCredit is null)
@@ -70,8 +73,41 @@ public class ProfileAppService(IRepository<TaxProfile, Guid> profiles) : Contelv
             await profiles.UpdateAsync(profile, autoSave: true);
         }
 
-        return ObjectMapper.Map<TaxProfile, ProfileDto>(profile);
+        return ToDto(profile);
     }
+
+    private void CheckIsSupported(int year, SaveProfileDto input)
+    {
+        var cases = new SortedSet<UnsupportedCase>(input.UnsupportedCases ?? []);
+        if (!Turnover.IsSupported(input.ReferenceTurnover!.Value, input.ActivityStartDate!.Value, year))
+        {
+            cases.Add(UnsupportedCase.TurnoverLimit);
+        }
+
+        if (cases.Count > 0)
+        {
+            throw new BusinessException(ProfileErrorCodes.UnsupportedCase)
+                .WithData("Causes", string.Join("; ", cases.Select(x => L[$"UnsupportedCase:{x}"].Value)));
+        }
+    }
+
+    private ProfileDto ToDto(TaxProfile profile)
+    {
+        var dto = ObjectMapper.Map<TaxProfile, ProfileDto>(profile);
+        dto.Model130 = StatusOf(profile);
+
+        return dto;
+    }
+
+    private static Model130Status StatusOf(TaxProfile profile) =>
+        Model130Obligation.StatusOf(new Model130Facts(
+            profile.Year,
+            profile.ActivityType == ActivityType.Professional,
+            profile.ActivityStartDate,
+            profile.PreviousYearWithheldPct,
+            profile.ReferenceTurnover,
+            profile.ReferenceTaxBalance,
+            profile.ReferenceInstalments));
 
     private async Task InsertAsync(TaxProfile profile)
     {

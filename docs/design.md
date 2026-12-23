@@ -151,6 +151,9 @@ Detalles que los requisitos dejan abiertos:
 | Saldo de IVA al empezar el año | Sale del 4T anterior si ese ejercicio está en Contelva. Si no, se usa `OpeningVatCredit`. El perfil conserva el que ya tuviera aunque después se guarde el año anterior |
 | Aviso de diferencias | Se compara lo declarado con la estimación actual del mismo trimestre |
 | Trimestre sin obligación de 130 | No suma a la casilla 05 ni genera saldo negativo, salvo que se haya declarado. **Supuesto, pendiente de asesor** |
+| Perfil no soportado | Responde 422 con las causas y no guarda nada. El perfil que ya hubiera de ese año se queda como estaba |
+| Cifra de negocios elevada al año | Por días y sin redondear, para que el redondeo no la cruce con un límite |
+| Obligación del 130 en el perfil | `model130`: obligado, no obligado por retenciones o por devolución, o depende de cada trimestre (profesional que inicia ese año) |
 | Redondeo | Se redondea cada registro y cada casilla, con `MidpointRounding.AwayFromZero` |
 
 ## API

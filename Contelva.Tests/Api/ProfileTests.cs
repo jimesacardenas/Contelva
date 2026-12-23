@@ -165,6 +165,7 @@ public class ProfileTests(ContelvaApi api)
     [InlineData("referenceTaxBalance", null)]
     [InlineData("referenceInstalments", null)]
     [InlineData("referenceInstalments", "-1")]
+    [InlineData("unsupportedCases", "[99]")]
     public async Task Invalid_data_is_rejected_and_nothing_is_saved(string field, string? json)
     {
         var client = await api.SignInAsNewUserAsync();
@@ -218,5 +219,110 @@ public class ProfileTests(ContelvaApi api)
 
         Assert.Equal(JsonValueKind.Null, withoutIt.GetProperty("openingVatCredit").ValueKind);
         Assert.Equal(JsonValueKind.Null, withIt.GetProperty("openingVatCredit").ValueKind);
+    }
+
+    [Theory]
+    [InlineData(0, "módulos")]
+    [InlineData(1, "estimación directa simplificada")]
+    [InlineData(2, "IVA anual")]
+    [InlineData(3, "recargo de equivalencia")]
+    [InlineData(4, "REAGP")]
+    [InlineData(5, "actividad exenta o prorrata")]
+    [InlineData(6, "criterio de caja en IVA")]
+    [InlineData(7, "criterio de cobros y pagos en IRPF")]
+    [InlineData(8, "operaciones intracomunitarias")]
+    [InlineData(9, "clientes de fuera de España")]
+    [InlineData(10, "exportaciones")]
+    [InlineData(11, "Canarias")]
+    [InlineData(12, "Ceuta")]
+    [InlineData(13, "Melilla")]
+    [InlineData(14, "territorio foral")]
+    [InlineData(15, "sociedad")]
+    [InlineData(16, "empleados")]
+    [InlineData(17, "250.000 € o más de cifra de negocios")]
+    [InlineData(18, "deducción por vivienda en el 130")]
+    [InlineData(19, "pago fraccionado por cuartas partes o del 25 %")]
+    public async Task An_unsupported_case_returns_its_cause_and_saves_nothing(int unsupportedCase, string cause)
+    {
+        var client = await api.SignInAsNewUserAsync();
+        var profile = Profile();
+        profile["unsupportedCases"] = new JsonArray(unsupportedCase);
+
+        await AssertUnsupportedAsync(await client.PutAsJsonAsync(Url(2027), profile), cause);
+
+        Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync(Url(2027))).StatusCode);
+    }
+
+    [Theory]
+    [InlineData("2020-03-15", 250000, false)]
+    [InlineData("2020-03-15", 249999.99, true)]
+    // 126,028 in the second half of 2025 are 250,001.20 in a full year; 126,027 are 249,999.21.
+    [InlineData("2025-07-01", 126028, false)]
+    [InlineData("2025-07-01", 126027, true)]
+    public async Task The_turnover_limit_uses_the_turnover_of_a_full_year(string start, double turnover, bool supported)
+    {
+        var client = await api.SignInAsNewUserAsync();
+        var profile = Profile();
+        profile["activityStartDate"] = start;
+        profile["referenceTurnover"] = (decimal)turnover;
+
+        var response = await client.PutAsJsonAsync(Url(2027), profile);
+
+        if (supported)
+        {
+            await ReadAsync(response);
+        }
+        else
+        {
+            await AssertUnsupportedAsync(response, "250.000 € o más de cifra de negocios");
+        }
+    }
+
+    [Fact]
+    public async Task Every_cause_is_returned_and_the_saved_profile_stays_as_it_was()
+    {
+        var client = await api.SignInAsNewUserAsync();
+        await ReadAsync(await client.PutAsJsonAsync(Url(2027), Profile()));
+        var profile = Profile();
+        profile["unsupportedCases"] = new JsonArray(11, 16);
+        profile["referenceTurnover"] = 300000m;
+        profile["openingVatCredit"] = null;
+
+        await AssertUnsupportedAsync(
+            await client.PutAsJsonAsync(Url(2027), profile),
+            "Canarias; empleados; 250.000 € o más de cifra de negocios");
+
+        AssertSameData(Profile(), await ReadAsync(await client.GetAsync(Url(2027))));
+    }
+
+    [Theory]
+    [InlineData(Professional, "2020-03-15", 69.99, 0, 0)] // Required
+    [InlineData(Professional, "2020-03-15", 70.00, 0, 1)] // Exempt by withholdings
+    [InlineData(Business, "2020-03-15", null, -1500, 2)] // Exempt by refund
+    [InlineData(Professional, "2027-02-01", 0.0, 0, 3)] // Depends on each quarter
+    public async Task The_profile_says_whether_the_model_130_has_to_be_filed(
+        int activityType, string start, double? withheldPct, int balance, int expected)
+    {
+        var client = await api.SignInAsNewUserAsync();
+        var profile = Profile();
+        profile["activityType"] = activityType;
+        profile["activityStartDate"] = start;
+        profile["previousYearWithheldPct"] = (decimal?)withheldPct;
+        profile["referenceTaxBalance"] = balance;
+        profile["referenceInstalments"] = 0;
+
+        var saved = await ReadAsync(await client.PutAsJsonAsync(Url(2027), profile));
+        var read = await ReadAsync(await client.GetAsync(Url(2027)));
+
+        Assert.Equal(expected, saved.GetProperty("model130").GetInt32());
+        Assert.Equal(expected, read.GetProperty("model130").GetInt32());
+    }
+
+    private static async Task AssertUnsupportedAsync(HttpResponseMessage response, string causes)
+    {
+        var body = await response.Content.ReadAsStringAsync();
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
+        var message = JsonDocument.Parse(body).RootElement.GetProperty("error").GetProperty("message").GetString();
+        Assert.Equal($"Contelva aún no soporta tu caso: {causes}.", message);
     }
 }

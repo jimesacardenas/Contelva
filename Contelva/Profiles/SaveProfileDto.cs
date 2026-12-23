@@ -13,6 +13,9 @@ public class SaveProfileDto : IValidatableObject
     // The largest amount that fits in numeric(12,2).
     private const decimal MaxAmount = 9_999_999_999.99m;
 
+    /// <summary>The unsupported situations the user declares. With any of them nothing is saved.</summary>
+    public List<UnsupportedCase> UnsupportedCases { get; set; } = [];
+
     [Required]
     [EnumDataType(typeof(ActivityType))]
     public ActivityType? ActivityType { get; set; }
@@ -43,6 +46,11 @@ public class SaveProfileDto : IValidatableObject
         if (ActivityType == Profiles.ActivityType.Professional && PreviousYearWithheldPct is null)
         {
             yield return new(localizer["Profile:WithheldPctRequired"], [nameof(PreviousYearWithheldPct)]);
+        }
+
+        if (UnsupportedCases?.Any(x => !Enum.IsDefined(x)) == true)
+        {
+            yield return new(localizer["Profile:UnknownUnsupportedCase"], [nameof(UnsupportedCases)]);
         }
 
         (string Name, decimal? Value, decimal Min, decimal Max)[] numbers =
