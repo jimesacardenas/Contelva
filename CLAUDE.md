@@ -83,6 +83,13 @@ Se aplica a toda tarea que cambie código, en este orden:
 
 Si falla el paso 5 o el 6, se corrige y se repite desde el 5. Nunca se hace el commit con algo en rojo. Los cambios que solo tocan documentación no pasan por estos pasos.
 
+Se hace un solo commit por tarea, después de estos pasos. Ningún comando ni skill (por ejemplo, `/desarrollar`) puede hacer commits intermedios por criterio o por subtarea.
+
+### Trabajo en worktrees
+
+- Un worktree nuevo no trae los ficheros que Git ignora. Antes de arrancar la aplicación, copia `.env` y `Contelva/appsettings.secrets.json` desde el checkout principal, sin mostrar su contenido.
+- Todos los worktrees comparten los mismos contenedores, puertos y base de datos (`name: contelva` en `compose.yaml`). Usa Docker, las migraciones y `yarn e2e` en un solo worktree a la vez. Si otra tarea los está usando, espera o pregunta.
+
 ### Ramas y pull requests
 
 - Cada tarea se hace en su propia rama, creada desde `master`. No se trabaja ni se hace commit directamente en `master`.
