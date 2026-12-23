@@ -66,23 +66,26 @@ MoSCoW: **M** imprescindible, **S** si no compromete el plazo, **C** solo si sob
 | RF-11 | Subir un documento, revisar los datos extraídos y confirmarlo como gasto o ingreso | S |
 | RF-12 | Guardar, sustituir y borrar la clave de OCR propia | S |
 | RF-13 | Usar Contelva como app Android y fotografiar documentos | C |
-| RF-14 | Verificar el correo antes de poder entrar | S |
+| RF-14 | Verificar el correo antes de poder entrar | C |
 | RF-15 | Activar y desactivar el doble factor con una app autenticadora | S |
 
 RF-11 y RF-12 están en el plan, pero son **S** porque la aplicación funciona sin ellos.
 
-La seguridad de la cuenta se hace en tres fases: contraseña (RF-01), doble factor (RF-15) y verificación del correo (RF-14), que depende de un proveedor de correo externo.
+La seguridad de la cuenta se hace en tres fases: contraseña (RF-01), doble factor (RF-15) y verificación del correo (RF-14). Esta última es **C** porque depende de un proveedor de correo externo y exige un email real, que es un dato personal.
 
 ### Criterios de aceptación
 
 **RF-01 · Acceso**
 - Dado un email ya registrado, cuando intento registrarme, entonces el mensaje de error es genérico.
-- Limitación aceptada hasta que exista RF-14: sin verificación por email, el alta puede revelar si una cuenta existe.
+- Limitación aceptada mientras RF-14 no esté activo, como en la demo: sin verificación por email, el alta puede revelar si una cuenta existe.
 - Dado un usuario autenticado, cuando pide un registro de otro, entonces recibe 404.
 - Dada una contraseña de menos de 15 caracteres, cuando creo o cambio la mía, entonces se rechaza y se explica por qué. Se admiten al menos 64.
 - No se exigen mayúsculas, minúsculas, números ni símbolos, y la contraseña no caduca ([NIST 800-63B](https://pages.nist.gov/800-63-4/sp800-63b.html)).
 - Dada una contraseña de la lista de contraseñas comunes, cuando creo o cambio la mía, entonces se rechaza. La lista es local: la contraseña no se envía a terceros.
 - Dados 5 fallos seguidos, cuando vuelvo a intentarlo, entonces la cuenta queda bloqueada 5 minutos. La cuenta de prueba no se bloquea; el límite de intentos por IP se le sigue aplicando.
+- Dada una cuenta bloqueada, cuando intento entrar, entonces veo el mismo mensaje que con una contraseña incorrecta o una cuenta que no existe.
+- Limitación aceptada: cualquiera puede bloquear una cuenta 5 minutos, también la de `admin`, fallando a propósito.
+- La contraseña inicial de `admin` cumple el mismo mínimo de 15 caracteres.
 
 **RF-02 · Perfil**
 - Dado cualquiera de estos casos, cuando lo declaro, entonces veo «Contelva aún no soporta tu caso», la causa y ninguna cifra: módulos, simplificada, IVA anual, recargo de equivalencia, REAGP, actividad exenta o prorrata, criterio de caja en IVA, criterio de cobros y pagos en IRPF, operaciones intracomunitarias, clientes de fuera de España, exportaciones, Canarias, Ceuta, Melilla, territorio foral, sociedad, empleados, 250.000 € o más de cifra de negocios, deducción por vivienda en el 130, u opciones de pago fraccionado por cuartas partes o del 25 %.
@@ -157,15 +160,18 @@ La seguridad de la cuenta se hace en tres fases: contraseña (RF-01), doble fact
 - La app se entrega como APK en las *releases* de GitHub.
 
 **RF-14 · Verificación del correo**
+- Se activa por configuración. En la demo está apagada, porque allí solo se usan datos ficticios.
 - Dada una cuenta nueva, cuando me registro, entonces recibo un enlace de confirmación y no puedo entrar hasta usarlo.
 - Dado un email ya registrado, cuando intento registrarme, entonces veo la misma respuesta que con uno nuevo.
 - Dado un enlace caducado o ya usado, cuando lo abro, entonces no confirma nada y puedo pedir otro.
+- Dada una cuenta sin confirmar, cuando intento entrar con una contraseña incorrecta, entonces veo el mensaje genérico. Solo con la correcta se avisa de que falta confirmar el correo.
 - La cuenta de prueba y la de `admin` se crean ya confirmadas.
 
 **RF-15 · Doble factor**
 - Es opcional y está desactivado por defecto. Cada usuario configura el suyo desde su perfil; nadie se lo activa.
 - Al activarlo se muestra un código QR (TOTP), y solo queda activo al escribir un código válido.
-- Al activarlo se muestran códigos de recuperación de un solo uso, una única vez.
+- Al activarlo se muestran códigos de recuperación de un solo uso, una única vez. Puedo generar otros con la contraseña y un código, y los anteriores dejan de valer.
+- La clave que comparten el servidor y la app se cifra en la base de datos, y solo se muestra durante la activación.
 - Dado el doble factor activo, cuando entro con la contraseña correcta, entonces no hay sesión hasta escribir el código de la app o uno de recuperación. Los códigos erróneos cuentan para el bloqueo.
 - Cambiar la contraseña por correo no desactiva el doble factor.
 - Para desactivarlo se piden la contraseña y un código.
@@ -268,20 +274,20 @@ Neto del año anterior superior a 12.000 €, salvo en CP-07. Obligado al 130, s
 
 ## Plan y esfuerzo
 
-Las horas son **supuestas**; todavía no se ha medido nada. Los bloques 1 a 4 suman 144 h. Si al terminar el bloque 4 se han gastado más de 165 h, primero se quita el aviso de diferencias de RF-07. Si no basta, se quita también el OCR real y queda solo el simulado.
+Las horas son **supuestas**; todavía no se ha medido nada. Los bloques 1 a 4 suman 150 h. Si al terminar el bloque 4 se han gastado más de 165 h, primero se quita el aviso de diferencias de RF-07. Si no basta, se quita también el OCR real y queda solo el simulado.
 
 | Bloque | Contenido | Horas |
 |---|---|---|
 | 1 | Esqueleto con ABP, inicio de sesión, Docker, CI y primer despliegue | 36 |
-| 2 | RF-01 y RF-02 | 20 |
+| 2 | RF-01 y RF-02, con 6 h para las reglas de contraseña y el bloqueo | 26 |
 | 3 | RF-03 y RF-04 | 44 |
 | 4 | Motor fiscal: RF-05 y RF-06 | 44 |
 | 5 | RF-07, RF-08 y RF-09 | 24 |
 | 6 | OCR de gastos e ingresos: RF-11 y RF-12 | 44 |
 | 7 | README, slides y vídeo | 20 |
-| | **Total** | **232** |
+| | **Total** | **238** |
 
-232 h son unas **16 semanas**. Sin el OCR serían 188 h. No están contados RF-10, la seguridad de la cuenta (reglas de contraseña de RF-01, RF-14 y RF-15), sin estimar, ni la app Android (RF-13), que sumaría unas 30 h y solo se empieza con la web desplegada.
+238 h son unas **16 semanas**. Sin el OCR serían 194 h. No están contados RF-10, el doble factor (RF-15, unas 16 h), la verificación del correo (RF-14, unas 10 h) ni la app Android (RF-13), que sumaría unas 30 h y solo se empieza con la web desplegada.
 
 Las pantallas se diseñan para móvil desde el bloque 2, se haga o no la app.
 
