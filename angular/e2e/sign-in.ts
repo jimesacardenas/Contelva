@@ -2,6 +2,8 @@ import { expect, Page } from '@playwright/test';
 
 export const API = 'http://localhost:5080';
 export const PROTECTED_PAGE = '/identity/users';
+/** The saved session of "admin". Git ignores this folder. */
+export const SIGNED_IN = 'test-results/signed-in.json';
 
 export async function signIn(page: Page) {
   await page.goto(PROTECTED_PAGE);
