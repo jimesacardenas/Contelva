@@ -139,6 +139,7 @@ La seguridad de la cuenta se hace en tres fases: contraseña (RF-01), doble fact
 - Al confirmar se aplican las mismas reglas que en el registro manual (RF-03 y RF-04), incluido el rechazo de números de factura repetidos.
 - Dada una factura de ingreso con varios tipos de IVA, cuando se lee, entonces se avisa de que no está soportada y no se puede confirmar.
 - Dado un JPG, PNG o PDF de una página y hasta 5 MB, cuando lo subo, entonces veo una propuesta editable junto a la imagen, y no computa hasta que la confirmo.
+- Dado un móvil, cuando subo un documento, entonces puedo hacer una foto con la cámara o elegir un fichero. La foto sigue el mismo proceso que un fichero subido y, si pasa de 5 MB, la web la reduce antes de enviarla.
 - Dado otro formato, comprobado por su contenido y no por la extensión, o un tamaño mayor, cuando lo subo, entonces se rechaza sin pasarlo al modelo.
 - Dado un dato que no se lee, cuando veo la propuesta, entonces aparece vacío, nunca inventado.
 - Dada una propuesta cuyo total difiere en más de 0,02 € de base + cuota (en ingresos, menos la retención), cuando la veo, entonces hay un aviso. En ingresos se admite también el total sin descontar la retención.
