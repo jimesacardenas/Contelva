@@ -68,6 +68,20 @@ Las contraseñas locales van en `.env` y `Contelva/appsettings.secrets.json`, qu
 - Código, identificadores y mensajes de commit en inglés. Interfaz y documentación en español.
 - Commits convencionales (`feat:`, `fix:`, `docs:`), sin atribución a herramientas de IA. Haz commit solo cuando se pida o al terminar una tarea.
 
+### Antes del commit de una tarea
+
+Se aplica a toda tarea que cambie código, en este orden:
+
+1. Escribir el código y ejecutar solo las pruebas de esa función.
+2. Ejecutar `/simplify`.
+3. Ejecutar a la vez `/code-review` y `/security-review`, cada uno en un subagente que no haya visto la conversación. `/security-review` solo hace falta si el cambio toca acceso, datos de usuarios, API, ficheros, dependencias o despliegue.
+4. Corregir los fallos reales. Lo que se descarte se explica al usuario.
+5. Ejecutar todas las pruebas, las de .NET y las de Angular.
+6. Probar en el navegador, con todo en Docker, el flujo que cambia (e2e).
+7. Hacer el commit.
+
+Si falla el paso 5 o el 6, se corrige y se repite desde el 5. Nunca se hace el commit con algo en rojo. Los cambios que solo tocan documentación no pasan por estos pasos.
+
 ### Ramas y pull requests
 
 - Cada tarea se hace en su propia rama, creada desde `master`. No se trabaja ni se hace commit directamente en `master`.

@@ -42,7 +42,7 @@ public class AuthorizationTests(ContelvaApi api)
     [Fact]
     public async Task Api_call_with_the_sign_in_cookie_and_without_permission_returns_403()
     {
-        var browser = await SignIn.InBrowserAsync(api, await api.CreateUserAsync(), ContelvaApi.Password);
+        var browser = await SignIn.InBrowserAsync(api, await api.CreateUserAsync());
 
         var response = await browser.GetAsync(ProtectedEndpoint);
 

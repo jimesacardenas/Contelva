@@ -18,7 +18,7 @@ public static partial class SignIn
     private static partial Regex AntiforgeryField();
 
     /// <summary>A browser after the sign-in page: it holds the cookie, but no access token.</summary>
-    public static async Task<HttpClient> InBrowserAsync(ContelvaApi api, string userName, string password)
+    public static async Task<HttpClient> InBrowserAsync(ContelvaApi api, string userName)
     {
         var browser = api.CreateAnonymousClient();
         var page = await browser.GetStringAsync("/Account/Login");
@@ -26,16 +26,16 @@ public static partial class SignIn
         {
             ["__RequestVerificationToken"] = AntiforgeryField().Match(page).Groups[1].Value,
             ["LoginInput.UserNameOrEmailAddress"] = userName,
-            ["LoginInput.Password"] = password,
+            ["LoginInput.Password"] = ContelvaApi.Password,
             ["Action"] = "Login",
         }));
         Assert.Equal(System.Net.HttpStatusCode.Redirect, signedIn.StatusCode);
         return browser;
     }
 
-    public static async Task<HttpClient> WithTokenAsync(ContelvaApi api, string userName, string password)
+    public static async Task<HttpClient> WithTokenAsync(ContelvaApi api, string userName)
     {
-        using var browser = await InBrowserAsync(api, userName, password);
+        using var browser = await InBrowserAsync(api, userName);
 
         var verifier = WebEncoders.Base64UrlEncode(RandomNumberGenerator.GetBytes(32));
         var authorized = await browser.GetAsync(QueryHelpers.AddQueryString("/connect/authorize", new Dictionary<string, string?>
@@ -57,6 +57,7 @@ public static partial class SignIn
             ["redirect_uri"] = RedirectUri,
             ["code_verifier"] = verifier,
         }));
+        Assert.True(answer.IsSuccessStatusCode, await answer.Content.ReadAsStringAsync());
         var token = await answer.Content.ReadFromJsonAsync<JsonElement>();
 
         // A new client, so that only the token identifies the user, not the sign-in cookie.

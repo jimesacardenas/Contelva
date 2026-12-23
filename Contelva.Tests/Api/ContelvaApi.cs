@@ -45,7 +45,7 @@ public sealed class ContelvaApi : WebApplicationFactory<Program>, IAsyncLifetime
     }
 
     public async Task<HttpClient> SignInAsNewUserAsync() =>
-        await SignIn.WithTokenAsync(this, await CreateUserAsync(), Password);
+        await SignIn.WithTokenAsync(this, await CreateUserAsync());
 
     public async Task<string> CreateUserAsync()
     {

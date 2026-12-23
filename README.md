@@ -71,7 +71,7 @@ El certificado firma los accesos; no es el de HTTPS. Si no existe, se crea al ap
 
 ### Pruebas
 
-`dotnet test Contelva.Tests`, con Docker en marcha porque levanta una base de datos temporal, y, dentro de `angular`, `yarn test --watch=false`.
+`dotnet test Contelva.Tests`, con Docker en marcha porque levanta una base de datos temporal y después de `abp install-libs`, y, dentro de `angular`, `yarn test --watch=false`.
 
 En cada pull request, GitHub Actions repite las pruebas, levanta el entorno con Docker y busca secretos, dependencias vulnerables y paquetes de pago de ABP.
 
