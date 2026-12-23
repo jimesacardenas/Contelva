@@ -3,10 +3,11 @@ using Volo.Abp.AspNetCore.Mvc;
 
 namespace Contelva.Controllers;
 
-public class HomeController : AbpController
+/// <summary>Sends visitors of the API root to Swagger in development and to the web everywhere else.</summary>
+public class HomeController(IWebHostEnvironment environment, IConfiguration configuration) : AbpController
 {
     public ActionResult Index()
     {
-        return Redirect("~/swagger");
+        return Redirect(environment.IsDevelopment() ? "~/swagger" : configuration["App:ClientUrl"]!);
     }
 }

@@ -18,6 +18,8 @@ using Volo.Abp.AspNetCore.Mvc.UI.Bundling;
 using Volo.Abp.AspNetCore.Mvc.UI.Theme.Shared;
 using Volo.Abp.SettingManagement;
 using Volo.Abp.AspNetCore.Mvc.UI.Theme.LeptonXLite;
+using Volo.Abp.Ui.LayoutHooks;
+using Contelva.Components;
 using Volo.Abp.AspNetCore.Mvc.UI.Theme.LeptonXLite.Bundling;
 using Volo.Abp.AspNetCore.Serilog;
 using Volo.Abp.Autofac;
@@ -175,6 +177,7 @@ public class ContelvaModule : AbpModule
 
         ConfigureAuthentication(context);
         ConfigureBundles();
+        ConfigureDemoNotice();
         ConfigureMultiTenancy();
         ConfigureUrls(configuration);
         ConfigureHealthChecks(context);
@@ -228,6 +231,14 @@ public class ContelvaModule : AbpModule
                     bundle.AddFiles("/global-scripts.js");
                 }
             );
+        });
+    }
+
+    private void ConfigureDemoNotice()
+    {
+        Configure<AbpLayoutHookOptions>(options =>
+        {
+            options.Add(LayoutHooks.Body.Last, typeof(DemoNoticeViewComponent));
         });
     }
 
@@ -376,12 +387,15 @@ public class ContelvaModule : AbpModule
         app.UseDynamicClaims();
         app.UseAuthorization();
 
-        app.UseSwagger();
-        app.UseAbpSwaggerUI(options =>
+        if (env.IsDevelopment())
         {
-            options.SwaggerEndpoint("/swagger/v1/swagger.json", "Contelva API");
-            options.OAuthClientId(context.GetConfiguration()["AuthServer:SwaggerClientId"]);
-        });
+            app.UseSwagger();
+            app.UseAbpSwaggerUI(options =>
+            {
+                options.SwaggerEndpoint("/swagger/v1/swagger.json", "Contelva API");
+                options.OAuthClientId(context.GetConfiguration()["AuthServer:SwaggerClientId"]);
+            });
+        }
 
         app.UseAuditing();
         app.UseAbpSerilogEnrichers();
