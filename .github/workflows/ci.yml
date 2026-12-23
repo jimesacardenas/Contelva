@@ -24,12 +24,22 @@ jobs:
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: 10.0.x
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
       # NU1900: the audit could not run. NU1902 to NU1904: moderate, high and critical vulnerabilities.
       - name: Restore and audit dependencies
         run: dotnet restore Contelva.slnx "-warnaserror:NU1900;NU1902;NU1903;NU1904"
       - name: Build
         run: dotnet build Contelva.slnx --no-restore -c Release
-      # Includes the RNF-10 check: nothing from the paid ABP offering.
+      # The API refuses every request without these files, which are not in the repository.
+      - name: Install the libraries of the sign-in page
+        working-directory: Contelva
+        run: |
+          dotnet tool install Volo.Abp.Cli --version 10.6.1 --tool-path "$RUNNER_TEMP/abp"
+          "$RUNNER_TEMP/abp/abp" install-libs
+          test -d wwwroot/libs/jquery
+      # Starts PostgreSQL in Docker. Includes the RNF-10 check: nothing from the paid ABP offering.
       - name: Test
         run: dotnet test Contelva.Tests --no-build -c Release
 
@@ -80,6 +90,16 @@ jobs:
           allowed() { curl -fsS -o /dev/null -D - -H "Origin: $1" http://localhost:5080/health-status | grep -ci '^access-control-allow-origin' || true; }
           test "$(allowed http://localhost:4200)" = 1
           test "$(allowed https://evil.example)" = 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: yarn
+          cache-dependency-path: angular/yarn.lock
+      - name: Test in the browser
+        working-directory: angular
+        run: |
+          yarn install --frozen-lockfile --non-interactive
+          yarn e2e
       - name: Start the public version with HTTPS
         run: |
           docker compose down -v

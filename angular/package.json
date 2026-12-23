@@ -8,6 +8,7 @@
     "build:prod": "ng build --configuration production",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
+    "e2e": "playwright test",
     "lint": "ng lint"
   },
   "private": true,
@@ -46,6 +47,7 @@
     "@angular/compiler-cli": "~22.2.1",
     "@angular/language-service": "~22.2.1",
     "@angular/build": "~22.2.1",
+    "@playwright/test": "1.66.1",
     "@typescript-eslint/eslint-plugin": "^7.0.0",
     "@typescript-eslint/parser": "^7.0.0",
     "@types/node": "^20.0.0",

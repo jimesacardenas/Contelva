@@ -4,7 +4,7 @@ Aplicación web para que un autónomo en España sepa cuánto apartar para el IV
 
 Este repositorio **sí es un proyecto de software**. Si un `CLAUDE.md` de una carpeta superior habla de materiales de un curso, no se aplica aquí.
 
-**Estado:** esqueleto creado (`B1-01`), secretos fuera del código (`B1-02`), entorno completo en Docker (`B1-03`), inicio de sesión comprobado (`B1-04`), integración continua (`B1-05`) y versión de producción probada en local (`B1-06`). Falta publicarla (`B1-07`). Todavía no hay funciones fiscales.
+**Estado:** esqueleto creado (`B1-01`), secretos fuera del código (`B1-02`), entorno completo en Docker (`B1-03`), inicio de sesión comprobado (`B1-04`), integración continua (`B1-05`) y versión de producción probada en local (`B1-06`). Falta publicarla (`B1-07`). En marcha, el bloque 2: pruebas de la API con PostgreSQL real (`B2-01`). Todavía no hay funciones fiscales.
 
 ## Qué leer antes de trabajar
 
@@ -29,8 +29,9 @@ La primera instalación está en el [README](README.md#arrancar-en-local).
 | Aplicar migraciones | `dotnet run -- --migrate-database`, desde `Contelva` |
 | API | `dotnet run --project Contelva` |
 | Web | `yarn start`, desde `angular` |
-| Pruebas de .NET | `dotnet test Contelva.Tests` |
+| Pruebas de .NET | `dotnet test Contelva.Tests`, con Docker en marcha |
 | Pruebas de Angular | `yarn test --watch=false`, desde `angular` |
+| Pruebas e2e | `yarn e2e`, desde `angular` y después de `docker compose up --build --wait` |
 | Compilar la web | `yarn build:prod`, desde `angular` |
 
 Las contraseñas locales van en `.env` y `Contelva/appsettings.secrets.json`, que Git ignora.
@@ -67,6 +68,20 @@ Las contraseñas locales van en `.env` y `Contelva/appsettings.secrets.json`, qu
 - En el motor fiscal y las reglas de negocio, escribe antes la prueba y comprueba que falla.
 - Código, identificadores y mensajes de commit en inglés. Interfaz y documentación en español.
 - Commits convencionales (`feat:`, `fix:`, `docs:`), sin atribución a herramientas de IA. Haz commit solo cuando se pida o al terminar una tarea.
+
+### Antes del commit de una tarea
+
+Se aplica a toda tarea que cambie código, en este orden:
+
+1. Escribir el código y ejecutar solo las pruebas de esa función.
+2. Ejecutar `/simplify`.
+3. Ejecutar a la vez `/code-review` y `/security-review`, cada uno en un subagente que no haya visto la conversación. `/security-review` solo hace falta si el cambio toca acceso, datos de usuarios, API, ficheros, dependencias o despliegue.
+4. Corregir los fallos reales. Lo que se descarte se explica al usuario.
+5. Ejecutar todas las pruebas, las de .NET y las de Angular.
+6. Ejecutar `yarn e2e` dentro de `angular`, con todo en Docker. Si la tarea añade o cambia un flujo de la web, incluye su prueba e2e.
+7. Hacer el commit.
+
+Si falla el paso 5 o el 6, se corrige y se repite desde el 5. Nunca se hace el commit con algo en rojo. Los cambios que solo tocan documentación no pasan por estos pasos.
 
 ### Ramas y pull requests
 

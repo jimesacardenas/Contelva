@@ -14,7 +14,7 @@ public partial class FreeAbpTests
     [Fact]
     public void Repository_has_no_paid_abp_references()
     {
-        var root = FindRepositoryRoot();
+        var root = RepositoryFolder.Find();
         var files = EnumerateFiles(root).ToList();
 
         Assert.Contains(files, f => f.EndsWith("Contelva.csproj", StringComparison.Ordinal));
@@ -39,15 +39,4 @@ public partial class FreeAbpTests
             .Concat(Directory.EnumerateDirectories(folder)
                 .Where(d => !SkippedFolders.Contains(Path.GetFileName(d), StringComparer.OrdinalIgnoreCase))
                 .SelectMany(EnumerateFiles));
-
-    private static string FindRepositoryRoot()
-    {
-        var folder = new DirectoryInfo(AppContext.BaseDirectory);
-        while (folder is not null && !File.Exists(Path.Combine(folder.FullName, "Contelva.slnx")))
-        {
-            folder = folder.Parent;
-        }
-
-        return folder?.FullName ?? throw new InvalidOperationException("Repository root not found.");
-    }
 }
