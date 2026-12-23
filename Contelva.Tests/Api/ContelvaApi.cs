@@ -1,7 +1,10 @@
+using System.Net.Http.Json;
+using System.Text.Json;
 using Contelva.Configuration;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
+using Npgsql;
 using Testcontainers.PostgreSql;
 using Volo.Abp.Identity;
 using Volo.Abp.Uow;
@@ -57,6 +60,22 @@ public sealed class ContelvaApi : WebApplicationFactory<Program>, IAsyncLifetime
         Assert.True(result.Succeeded, string.Join(", ", result.Errors.Select(error => error.Description)));
         await work.CompleteAsync();
         return userName;
+    }
+
+    public static async Task<Guid> UserIdAsync(HttpClient client)
+    {
+        var configuration = await client.GetFromJsonAsync<JsonElement>("/api/abp/application-configuration");
+        return configuration.GetProperty("currentUser").GetProperty("id").GetGuid();
+    }
+
+    /// <summary>Runs SQL straight on the database, past the API and its filters.</summary>
+    public async Task<object?> ScalarAsync(string sql, Guid userId)
+    {
+        await using var connection = new NpgsqlConnection(_database.GetConnectionString());
+        await connection.OpenAsync();
+        await using var command = new NpgsqlCommand(sql, connection);
+        command.Parameters.AddWithValue("user", userId);
+        return await command.ExecuteScalarAsync();
     }
 
     public HttpClient CreateAnonymousClient() => CreateClient(new WebApplicationFactoryClientOptions
