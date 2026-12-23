@@ -154,6 +154,7 @@ Detalles que los requisitos dejan abiertos:
 | Perfil no soportado | Responde 422 con las causas y no guarda nada. El perfil que ya hubiera de ese año se queda como estaba |
 | Cifra de negocios elevada al año | Por días y sin redondear, para que el redondeo no la cruce con un límite |
 | Obligación del 130 en el perfil | `model130`: obligado, no obligado por retenciones o por devolución, o depende de cada trimestre (profesional que inicia ese año) |
+| Trimestre anterior al inicio de la actividad | No tiene obligación, casillas ni saldo en el 130. **Supuesto, pendiente de asesor** |
 | Redondeo | Se redondea cada registro y cada casilla, con `MidpointRounding.AwayFromZero` |
 
 ## API

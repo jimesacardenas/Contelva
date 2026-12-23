@@ -169,6 +169,8 @@ Se guardan **por ejercicio**. Redondeo a 2 decimales, con el medio alejándose d
 | 19 | c14 − c15 |
 | Pago | `max(0, c19)` |
 
+Un trimestre que acaba antes de la fecha de inicio de la actividad no cuenta: no tiene obligación, casillas ni saldo, aunque se haya declarado. **Supuesto, pendiente de asesor.**
+
 **Obligación de presentar el 130.** No está obligado quien cumpla cualquiera de estas:
 
 | Causa | Condición | Desde |
@@ -191,7 +193,8 @@ Pendiente de asesor:
 - que un trimestre sin obligación de presentar el 130 no cuente en las casillas 05 y 15 de los siguientes;
 - que la cifra de negocios se eleve al año por días;
 - que al iniciar la actividad, sin ingresos todavía, se esté obligado;
-- que la exención por devolución valga también sin actividad en el año de referencia (cifra de negocios 0).
+- que la exención por devolución valga también sin actividad en el año de referencia (cifra de negocios 0);
+- que un trimestre anterior al inicio de la actividad no cuente en el 130.
 
 ## Casos de prueba de referencia
 
@@ -208,7 +211,7 @@ Neto del año anterior superior a 12.000 €, salvo en CP-07. Obligado al 130, s
 | CP-07 | 2027, neto anterior 8.000, sin retenciones. 1T: ingresos 1.000, gastos 600. 2T (solo el trimestre): ingresos 2.000, gastos 600 | 1T: c19 −24,00, pago **0,00** · 2T: c05 76,00, c15 24,00, pago **142,00** |
 | CP-08 | Datos de CP-03, pero el 1T se declaró con c07 de 400,00 en vez de 460,00 | 130 del 2T: c05 400,00, pago **425,00** · aviso de diferencias en el 1T |
 | CP-09 | 4T: cuotas de ingresos 200, deducibles 1.000. 1T siguiente: ingresos 1.000, deducibles 200 | 4T: −800,00 · 1T: **0,00** si se compensa, **800,00** si se devuelve |
-| CP-10 | Sin retenciones. 2026 completo: ingresos 10.000, gastos 2.000, c07 declaradas de 1T a 3T 1.200. 1T 2027: ingresos 2.000, gastos 500 | 4T 2026: c04 1.600,00, pago **400,00** · 1T 2027: c04 285,00, c05 0,00, pago **285,00** |
+| CP-10 | Sin retenciones. 2026 completo: ingresos 10.000, gastos 2.000, c07 declaradas de 1T a 3T 1.200. 1T 2027: ingresos 2.000, gastos 500. En el perfil de 2027 el neto anterior sigue siendo superior a 12.000 € | 4T 2026: c04 1.600,00, pago **400,00** · 1T 2027: c04 285,00, c05 0,00, pago **285,00** |
 | CP-11 | Ingreso de base 0,50 al 21 % | Cuota **0,11** (no 0,10) |
 | CP-12 | CP-01, anulando un ingreso de base 1.000, IVA 210 y sin retención | 303: **630,00** · 130: c04 570,00, pago **270,00** · su número se puede volver a usar |
 | CP-13a | Profesional con el 70,00 % del año anterior con retención / con el 69,99 % | **No obligado** / obligado |
