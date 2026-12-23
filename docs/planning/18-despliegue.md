@@ -24,8 +24,10 @@ Cómo publicar la demo definida en los [requisitos](../requirements.md). Todaví
 | `api` | API con ABP y .NET 10 |
 | `web` | Angular compilado, servido con nginx |
 | `proxy` | Solo en la demo: Caddy, que da HTTPS y es el único accesible desde fuera |
+| `ocr-model` | Opcional: descarga el modelo de OCR la primera vez, comprueba su SHA-256 en cada arranque y termina |
+| `ocr` | Opcional: lee los documentos con el modelo local |
 
-El bloque 6 añadirá el servicio `ocr`: el servidor de [llama.cpp](https://llama.app) (imagen `ghcr.io/ggml-org/llama.cpp:server`, con una versión fija) y el modelo [NuExtract3](../requirements.md#modelo-de-ocr), de 3,5 GB. Solo lo llama la API: no publica puertos. Carga el modelo al arrancar y lee un documento cada vez. Todavía no existe.
+Los dos últimos solo arrancan con `COMPOSE_PROFILES=ocr` en `.env`. `ocr` es el servidor de [llama.cpp](https://llama.app) (imagen `ghcr.io/ggml-org/llama.cpp:server`, con una versión fija) y el modelo [NuExtract3](../requirements.md#modelo-de-ocr), de 3,5 GB. Solo lo llama la API: no publica puertos y su red no tiene salida a Internet. Carga el modelo al arrancar, lee un documento cada vez y no guarda ninguno. Su log solo contiene errores, porque los avisos de llama.cpp citan parte de las peticiones mal formadas. La API todavía no lo usa: falta `B6-03`.
 
 Las imágenes se compilan enteras dentro de Docker. No se usa el Compose de la plantilla de ABP: exige compilar antes fuera y su contenedor `postgres-db` choca con otros proyectos.
 
@@ -47,7 +49,7 @@ Para programar basta con `db` en Docker; la API y Angular se ejecutan directamen
 
 Hace falta un servidor Linux con Docker y Git y los puertos 80 y 443 abiertos:
 
-| Recurso | Sin OCR (hoy) | Con OCR local (estimado) |
+| Recurso | Sin OCR | Con OCR local |
 |---|---|---|
 | Procesador | Sin requisito probado | 4 vCPU x86-64, sin GPU |
 | Memoria | 4 GB | 8 GB y 4 GB de *swap* |
@@ -55,7 +57,16 @@ Hace falta un servidor Linux con Docker y Git y los puertos 80 y 443 abiertos:
 
 En marcha, los contenedores actuales ocupan unos 400 MB; el resto es margen para compilar las imágenes. Con menos de 4 GB no se ha probado.
 
-Con 4 CPU, el servicio de OCR llegó a 6 GB. En una medida aparte, con un documento y un contexto de 4096 *tokens*, el proceso ocupó unos 4 GB; el resto era caché que el sistema puede liberar. Se midió en un portátil: **falta repetir la [prueba](../../tools/ocr-benchmark/README.md) en el servidor** antes de contratarlo, porque una CPU más lenta puede pasar de 30 s por documento.
+El servicio `ocr` se midió el 2026-12-23 con Docker Compose en un portátil, limitado a 4 CPU y 8 GB:
+
+| Medida | Resultado |
+|---|---|
+| Memoria | 4,1 GB de pico |
+| Disco | 3,5 GB del modelo y 1,3 GB de la imagen |
+| Arranque | Unos 25 s, con la comprobación del modelo. La primera vez se suma la descarga: 4 min en la prueba |
+| Los dos documentos más lentos | Entre 27 y 29 s; hasta 35 s con otros programas usando el procesador |
+
+El límite es de 30 s por documento, así que **apenas hay margen**. Los tamaños de servidor de la primera tabla siguen siendo una previsión: falta repetir la [prueba](../../tools/ocr-benchmark/README.md) en el servidor antes de contratarlo.
 
 1. Apuntar al servidor dos direcciones del dominio, una para la web y otra para la API. Ejemplo: `example.com` y `api.example.com`. Solo registros A (IPv4): con IPv6, la API vería la misma IP para todos los visitantes.
 2. En el servidor, descargar el proyecto:
@@ -71,13 +82,14 @@ Con 4 CPU, el servicio de OCR llegó a 6 GB. En una medida aparte, con un docume
      echo "COMPOSE_FILE=compose.yaml:compose.prod.yaml"
      echo "WEB_URL=https://example.com"
      echo "API_URL=https://api.example.com"
+     echo "COMPOSE_PROFILES=ocr"
      for name in POSTGRES_PASSWORD ADMIN_PASSWORD ENCRYPTION_PASSPHRASE CERTIFICATE_PASSPHRASE; do
        echo "$name=$(openssl rand -hex 24)"
      done
    } > .env)
    ```
 
-   Las direcciones van sin barra final. `COMPOSE_FILE` evita levantar por error la configuración local.
+   Las direcciones van sin barra final. `COMPOSE_FILE` evita levantar por error la configuración local. `COMPOSE_PROFILES=ocr` activa el OCR; sin esa línea, la demo funciona sin él.
 
 4. Guardar una copia de `.env` en un gestor de contraseñas.
 5. Levantar todo:
