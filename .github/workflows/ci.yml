@@ -90,6 +90,16 @@ jobs:
           allowed() { curl -fsS -o /dev/null -D - -H "Origin: $1" http://localhost:5080/health-status | grep -ci '^access-control-allow-origin' || true; }
           test "$(allowed http://localhost:4200)" = 1
           test "$(allowed https://evil.example)" = 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: yarn
+          cache-dependency-path: angular/yarn.lock
+      - name: Test in the browser
+        working-directory: angular
+        run: |
+          yarn install --frozen-lockfile --non-interactive
+          yarn e2e
       - name: Start the public version with HTTPS
         run: |
           docker compose down -v

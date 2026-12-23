@@ -73,6 +73,16 @@ El certificado firma los accesos; no es el de HTTPS. Si no existe, se crea al ap
 
 `dotnet test Contelva.Tests`, con Docker en marcha porque levanta una base de datos temporal y después de `abp install-libs`, y, dentro de `angular`, `yarn test --watch=false`.
 
+Las pruebas e2e usan el Chrome instalado contra el entorno de Docker, así que antes hay que actualizarlo con `docker compose up --build --wait`. Dentro de `angular`:
+
+| Comando | Para qué |
+|---|---|
+| `yarn e2e` | Ejecutarlas sin abrir ventana |
+| `yarn e2e --headed` | Verlas en Chrome |
+| `yarn e2e --ui` | Recorrerlas paso a paso |
+
+Entran como `admin` con la contraseña de `.env`, que debe ser la que tenía al crear la base de datos.
+
 En cada pull request, GitHub Actions repite las pruebas, levanta el entorno con Docker y busca secretos, dependencias vulnerables y paquetes de pago de ABP.
 
 ## Documentación

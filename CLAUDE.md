@@ -31,6 +31,7 @@ La primera instalación está en el [README](README.md#arrancar-en-local).
 | Web | `yarn start`, desde `angular` |
 | Pruebas de .NET | `dotnet test Contelva.Tests`, con Docker en marcha |
 | Pruebas de Angular | `yarn test --watch=false`, desde `angular` |
+| Pruebas e2e | `yarn e2e`, desde `angular` y después de `docker compose up --build --wait` |
 | Compilar la web | `yarn build:prod`, desde `angular` |
 
 Las contraseñas locales van en `.env` y `Contelva/appsettings.secrets.json`, que Git ignora.
@@ -77,7 +78,7 @@ Se aplica a toda tarea que cambie código, en este orden:
 3. Ejecutar a la vez `/code-review` y `/security-review`, cada uno en un subagente que no haya visto la conversación. `/security-review` solo hace falta si el cambio toca acceso, datos de usuarios, API, ficheros, dependencias o despliegue.
 4. Corregir los fallos reales. Lo que se descarte se explica al usuario.
 5. Ejecutar todas las pruebas, las de .NET y las de Angular.
-6. Probar en el navegador, con todo en Docker, el flujo que cambia (e2e).
+6. Ejecutar `yarn e2e` dentro de `angular`, con todo en Docker. Si la tarea añade o cambia un flujo de la web, incluye su prueba e2e.
 7. Hacer el commit.
 
 Si falla el paso 5 o el 6, se corrige y se repite desde el 5. Nunca se hace el commit con algo en rojo. Los cambios que solo tocan documentación no pasan por estos pasos.
