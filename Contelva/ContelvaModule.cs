@@ -299,6 +299,7 @@ public class ContelvaModule : AbpModule
         Configure<AbpExceptionHttpStatusCodeOptions>(options =>
         {
             options.Map(ProfileErrorCodes.UnsupportedTaxYear, HttpStatusCode.UnprocessableEntity);
+            options.Map(ProfileErrorCodes.UnsupportedCase, HttpStatusCode.UnprocessableEntity);
             options.Map(ProfileErrorCodes.ProfileSavedTwice, HttpStatusCode.Conflict);
         });
     }

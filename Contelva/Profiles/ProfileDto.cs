@@ -1,3 +1,5 @@
+using Contelva.Taxes.Engine;
+
 namespace Contelva.Profiles;
 
 public class ProfileDto
@@ -19,4 +21,6 @@ public class ProfileDto
     public decimal ReferenceTaxBalance { get; set; }
 
     public decimal ReferenceInstalments { get; set; }
+
+    public Model130Status Model130 { get; set; }
 }

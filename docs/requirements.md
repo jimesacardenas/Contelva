@@ -83,7 +83,7 @@ RF-11 y RF-12 están en el plan, pero son **S** porque la aplicación funciona s
   - rendimiento neto del año anterior (0 si no hubo actividad) y saldo de IVA a compensar, este último solo si el ejercicio anterior no está en Contelva;
   - si es profesional, porcentaje de ingresos del año anterior que tuvo retención;
   - del año de referencia: cifra de negocios, cuota diferencial del IRPF y pagos fraccionados hechos.
-- Dada una actividad iniciada durante el año de referencia, cuando indico la cifra de negocios, entonces se eleva al año antes de compararla con los límites.
+- Dada una actividad iniciada durante el año de referencia, cuando indico la cifra de negocios, entonces se eleva al año antes de compararla con los límites: `cifra × días del año / días desde el inicio hasta el 31/12`.
 - El sistema decide si estoy obligado al 130 (ver Reglas fiscales) y muestra la causa. El usuario no lo elige.
 - El cálculo empieza siempre el 1 de enero: si me doy de alta a mitad de año, registro los ingresos y gastos desde esa fecha y anoto los trimestres ya declarados.
 - Dado que no estoy obligado, cuando consulto el 130, entonces veo «no obligado», no se suma nada y se avisa de que el IRPF se pagará en la declaración anual.
@@ -188,7 +188,10 @@ Pendiente de asesor:
 - imputar retenciones por devengo o cobro;
 - que el año de referencia de 2027 sea 2025 (deducido de los plazos, no consta como tal en la norma);
 - que al iniciar la actividad el 70 % se mida sobre el acumulado del año;
-- que un trimestre sin obligación de presentar el 130 no cuente en las casillas 05 y 15 de los siguientes.
+- que un trimestre sin obligación de presentar el 130 no cuente en las casillas 05 y 15 de los siguientes;
+- que la cifra de negocios se eleve al año por días;
+- que al iniciar la actividad, sin ingresos todavía, se esté obligado;
+- que la exención por devolución valga también sin actividad en el año de referencia (cifra de negocios 0).
 
 ## Casos de prueba de referencia
 
