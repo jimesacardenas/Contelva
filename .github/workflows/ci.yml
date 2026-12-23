@@ -78,6 +78,10 @@ jobs:
           for name in POSTGRES_PASSWORD ADMIN_PASSWORD ENCRYPTION_PASSPHRASE CERTIFICATE_PASSPHRASE; do
             echo "$name=$(openssl rand -hex 16)"
           done > .env
+      - name: Check that only the API reaches the OCR service
+        run: |
+          .github/check-ocr-isolation.sh
+          COMPOSE_FILE=compose.yaml:compose.prod.yaml WEB_URL=https://example.com API_URL=https://api.example.com .github/check-ocr-isolation.sh
       - run: docker compose build
       - run: docker compose up --wait --wait-timeout 180
       - name: Check that the web and the API respond

@@ -255,7 +255,7 @@ Neto del año anterior superior a 12.000 €, salvo en CP-07. Obligado al 130, s
 | RNF-03 | Panel en menos de 2 s con 500 registros | Medición en la demo desplegada |
 | RNF-04 | Usable a 360 px de ancho y con teclado, sin errores críticos de accesibilidad | axe en las pantallas principales |
 | RNF-05 | El motor fiscal es puro y sin acceso a datos | Pruebas unitarias de CP-01 a CP-13 |
-| RNF-06 | El entorno completo se levanta con `docker compose up --build`, siguiendo solo el README | Prueba en una copia limpia, sin .NET, Node ni PostgreSQL instalados |
+| RNF-06 | El entorno completo se levanta con `docker compose up --build`, siguiendo solo el README. El OCR real es opcional: se activa con `COMPOSE_PROFILES=ocr`, porque descarga 3,5 GB | Prueba en una copia limpia, sin .NET, Node ni PostgreSQL instalados |
 | RNF-07 | Los documentos subidos no salen del servidor, no se guardan y su contenido no aparece en logs; el servicio de OCR no es accesible desde fuera | Prueba automática e inspección de logs y puertos |
 | RNF-08 | La respuesta del OCR se trata como no confiable: se valida contra un esquema y nunca ejecuta acciones | Prueba con un documento que contiene instrucciones |
 | RNF-09 | El proveedor de OCR se puede cambiar sin tocar ingresos, gastos ni motor fiscal | El simulado y el local comparten interfaz y pruebas |
@@ -322,7 +322,7 @@ Decidido el 2026-12-23: el OCR usa un modelo local. Se descarta Mistral porque [
 Límites conocidos:
 
 - De una factura con varios tipos de IVA solo lee el primero y no avisa. Falta decidir cómo se detecta (B6-03).
-- El margen hasta los 30 s es de unos 3 s en el equipo de la prueba. Hay que repetir la medida en el servidor real.
+- El margen hasta los 30 s es de entre 1 y 3 s en el equipo de la prueba, y con el procesador ocupado se superan. Hay que repetir la medida en el servidor real.
 - Un gasto sin IVA, como un seguro, se lee igual que un ticket sin desglose: la base y la cuota quedan vacías y se rellenan a mano.
 - Son diez documentos ficticios: sirven para elegir, no garantizan el mismo acierto con facturas reales.
 - La estimación del bloque 6 no se ha revisado tras este cambio.

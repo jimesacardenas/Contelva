@@ -15,10 +15,13 @@ services:
   api:
     <<: *service
     environment:
-      # Caddy terminates HTTPS. The API is not published, so only Caddy can send these headers.
+      # Caddy terminates HTTPS. The API is not published, so nobody outside Docker can send these headers.
       ASPNETCORE_FORWARDEDHEADERS_ENABLED: "true"
 
   web:
+    <<: *service
+
+  ocr:
     <<: *service
 
   proxy:

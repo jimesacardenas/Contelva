@@ -19,6 +19,9 @@ x-api: &api
   volumes:
     - keys:/keys
 
+# b13642, the version measured in tools/ocr-benchmark.
+x-llama: &llama ghcr.io/ggml-org/llama.cpp:server@sha256:f023d5250214d4f28efa3edba6d095d8fe60cd8717d18f195135bf51827c4170
+
 services:
   db:
     image: postgres:18
@@ -50,6 +53,7 @@ services:
 
   api:
     <<: *api
+    networks: [default, ocr]
     depends_on:
       migrator:
         condition: service_completed_successfully
@@ -76,6 +80,81 @@ services:
       timeout: 3s
       retries: 5
 
+  # Optional: needs COMPOSE_PROFILES=ocr. Downloads the model (3.5 GB) once and checks it on every start, then exits.
+  ocr-model:
+    profiles: [ocr]
+    image: *llama
+    entrypoint: ["bash", "-euc"]
+    command:
+      - |
+        cd /models
+        matches() { echo "$$1  $$2" | sha256sum --check >/dev/null 2>&1; }
+        fetch() {
+          if matches "$$2" "$$1"; then return; fi
+          echo "Downloading $$1"
+          # A download cut off half-way continues, even in the next start.
+          matches "$$2" "$$2.part" || curl -fsSL --retry 5 --retry-all-errors --speed-limit 1000 --speed-time 60 -C - -o "$$2.part" \
+            "https://huggingface.co/numind/NuExtract3-GGUF/resolve/28a1aae6288c5d50bdf999ca2e572240966d669b/$$1"
+          matches "$$2" "$$2.part" || { rm "$$2.part"; echo "$$1 is not the expected file" >&2; exit 1; }
+          mv "$$2.part" "$$1"
+        }
+        fetch NuExtract3-Q4_K_M.gguf 7ee3c0ee9e5699a4391624ae758487f583f73b3242aa4e73dc2bb33e508d703e
+        fetch mmproj-NuExtract3-BF16.gguf 9a506ce43544691f4f56f1533768f43e1887ef69b8cd74b2e7a46c4d9a155a01
+    volumes:
+      - ocr-model:/models
+
+  # Reads one document at a time. Without published ports or Internet access: only the API reaches it (RNF-07).
+  ocr:
+    profiles: [ocr]
+    image: *llama
+    command:
+      - --model
+      - /models/NuExtract3-Q4_K_M.gguf
+      - --mmproj
+      - /models/mmproj-NuExtract3-BF16.gguf
+      - --threads
+      - "4"
+      - --parallel
+      - "1"
+      - --ctx-size
+      - "4096"
+      - --image-max-tokens
+      - "600"
+      - --load-mode
+      - none
+      # Without these, the server keeps earlier documents in memory and shows the one it is reading.
+      - --cache-ram
+      - "0"
+      - --no-slots
+      - --no-ui
+      # Errors only: the warning about a malformed request quotes part of it.
+      - --log-verbosity
+      - "1"
+    networks: [ocr]
+    volumes:
+      - ocr-model:/models:ro
+    # It opens files sent by strangers.
+    user: "65534:65534"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    depends_on:
+      ocr-model:
+        condition: service_completed_successfully
+        # If the download fails, only this service stops working.
+        required: false
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost:8080/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+      start_period: 120s
+
+networks:
+  ocr:
+    internal: true
+
 volumes:
   db-data:
   keys:
+  ocr-model:

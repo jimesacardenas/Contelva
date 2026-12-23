@@ -225,8 +225,11 @@ sequenceDiagram
 - `IDocumentExtractor` tiene dos versiones, `LocalExtractor` y `SimulatedExtractor`. La integración continua solo usa la simulada.
 - Lo que no pasa el esquema llega vacío a la pantalla. El texto leído es siempre un dato: no se interpreta como instrucción ni como HTML.
 - Los registros técnicos guardan el resultado y la duración, nunca el contenido ni el nombre del fichero. La auditoría de ABP no guarda los parámetros de ninguna llamada.
-- `ocr` es el servidor de [llama.cpp](https://llama.app) (`ghcr.io/ggml-org/llama.cpp:server`, con una versión fija), con la API compatible con OpenAI. No publica puertos (RNF-07). El modelo es [NuExtract3](requirements.md#modelo-de-ocr), con un límite de 600 *tokens* por imagen para no pasar de 30 s.
+- `ocr` es el servidor de [llama.cpp](https://llama.app) (`ghcr.io/ggml-org/llama.cpp:server`, con una versión fija), con la API compatible con OpenAI. No publica puertos y va en una red interna, sin salida a Internet, que solo comparte con la API (RNF-07). El modelo es [NuExtract3](requirements.md#modelo-de-ocr), con un límite de 600 *tokens* por imagen para no pasar de 30 s.
+- Es opcional: solo arranca con `COMPOSE_PROFILES=ocr`. La API no lo espera, así que sin él funciona todo lo demás.
+- `ocr-model` descarga el modelo a un volumen la primera vez, comprueba su SHA-256 en cada arranque y termina.
 - Carga el modelo al arrancar y lee un documento cada vez; los demás esperan.
+- No guarda documentos: su disco es de solo lectura, y la caché de peticiones y la consulta de lecturas en curso de llama.cpp están desactivadas.
 - Un PDF hay que convertirlo en imagen antes de pasarlo al modelo.
 - NuExtract3 no recibe un *prompt*: los campos van como plantilla e instrucciones en `chat_template_kwargs`. La [prueba](../tools/ocr-benchmark/README.md) tiene un ejemplo.
 - La retención llega con el signo impreso, casi siempre negativo. La API usa su valor absoluto antes de comprobar el total.
