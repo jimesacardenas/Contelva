@@ -100,20 +100,10 @@ public class ProfileAppService(IRepository<TaxProfile, Guid> profiles) : Contelv
     private ProfileDto ToDto(TaxProfile profile)
     {
         var dto = ObjectMapper.Map<TaxProfile, ProfileDto>(profile);
-        dto.Model130 = StatusOf(profile);
+        dto.Model130 = Model130Obligation.StatusOf(profile.ToModel130Facts());
 
         return dto;
     }
-
-    private static Model130Status StatusOf(TaxProfile profile) =>
-        Model130Obligation.StatusOf(new Model130Facts(
-            profile.Year,
-            profile.ActivityType == ActivityType.Professional,
-            profile.ActivityStartDate,
-            profile.PreviousYearWithheldPct,
-            profile.ReferenceTurnover,
-            profile.ReferenceTaxBalance,
-            profile.ReferenceInstalments));
 
     private async Task InsertAsync(TaxProfile profile)
     {

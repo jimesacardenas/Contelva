@@ -1,4 +1,5 @@
 using Contelva.Data;
+using Contelva.Taxes.Engine;
 using Volo.Abp.Domain.Entities;
 
 namespace Contelva.Profiles;
@@ -38,4 +39,14 @@ public class TaxProfile : AggregateRoot<Guid>, IUserOwned
         UserId = userId;
         Year = year;
     }
+
+    /// <summary>What decides whether the model 130 of this year has to be filed.</summary>
+    public Model130Facts ToModel130Facts() => new(
+        Year,
+        ActivityType == ActivityType.Professional,
+        ActivityStartDate,
+        PreviousYearWithheldPct,
+        ReferenceTurnover,
+        ReferenceTaxBalance,
+        ReferenceInstalments);
 }

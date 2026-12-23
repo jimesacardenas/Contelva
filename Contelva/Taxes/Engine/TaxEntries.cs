@@ -19,6 +19,10 @@ public record ExpenseEntry(
 {
     /// <summary>The VAT that the model 303 deducts. What is left of it is an expense in the model 130.</summary>
     public decimal DeductibleVat => Amounts.PercentageOf(VatAmount, VatDeductiblePct);
+
+    /// <summary>What the model 130 takes off the income: the base and the VAT that is not deducted.</summary>
+    public decimal IncomeTaxExpense =>
+        Amounts.PercentageOf(Base + VatAmount - DeductibleVat, IncomeTaxDeductiblePct);
 }
 
 public static class Quarters
