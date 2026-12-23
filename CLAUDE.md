@@ -71,17 +71,33 @@ Las contraseñas locales van en `.env` y `Contelva/appsettings.secrets.json`, qu
 
 ### Antes del commit de una tarea
 
-Se aplica a toda tarea que cambie código, en este orden:
+Se aplica a toda tarea que cambie código, en este orden. En una tarea pequeña y sin riesgo (textos, estilos o ajustes menores que no toquen lo del paso 3, el motor fiscal ni las reglas de negocio) se omiten los pasos 2, 3 y 4.
 
 1. Escribir el código y ejecutar solo las pruebas de esa función.
-2. Ejecutar `/simplify`.
-3. Ejecutar a la vez `/code-review` y `/security-review`, cada uno en un subagente que no haya visto la conversación. `/security-review` solo hace falta si el cambio toca acceso, datos de usuarios, API, ficheros, dependencias o despliegue.
+2. Ejecutar `/code-review` en un subagente que no haya visto la conversación.
+3. Ejecutar a la vez `/security-review`, en otro subagente, solo si el cambio toca acceso, datos de usuarios, API, ficheros, dependencias o despliegue.
 4. Corregir los fallos reales. Lo que se descarte se explica al usuario.
 5. Ejecutar todas las pruebas, las de .NET y las de Angular.
 6. Ejecutar `yarn e2e` dentro de `angular`, con todo en Docker. Si la tarea añade o cambia un flujo de la web, incluye su prueba e2e.
 7. Hacer el commit.
 
 Si falla el paso 5 o el 6, se corrige y se repite desde el 5. Nunca se hace el commit con algo en rojo. Los cambios que solo tocan documentación no pasan por estos pasos.
+
+Se hace un solo commit por tarea, después de estos pasos. Ningún comando ni skill (por ejemplo, `/desarrollar`) puede hacer commits intermedios por criterio o por subtarea.
+
+### Al cerrar un bloque
+
+Cuando todas las tareas del *milestone* estén fusionadas:
+
+1. Ejecutar `/simplify` sobre el código del bloque, en una rama propia (`b2-cierre`, `b3-cierre`…) y con su propio pull request. Se aplican los pasos 4 a 7.
+2. Ejecutar `/security-review` de todo el bloque como repaso, en un subagente que no haya visto la conversación. Sus correcciones van en la misma rama.
+
+El código ya está en `master`, así que el bloque se revisa desde su tag de inicio. Antes de la primera tarea de cada bloque, crea en `master` el tag `b3-inicio`, `b4-inicio`… Para el bloque 2, que ya ha empezado, el inicio es el commit de `master` anterior a la fusión de `B2-01`.
+
+### Trabajo en worktrees
+
+- Un worktree nuevo no trae los ficheros que Git ignora. Antes de arrancar la aplicación, copia `.env` y `Contelva/appsettings.secrets.json` desde el checkout principal, sin mostrar su contenido.
+- Todos los worktrees comparten los mismos contenedores, puertos y base de datos (`name: contelva` en `compose.yaml`). Usa Docker, las migraciones y `yarn e2e` en un solo worktree a la vez. Si otra tarea los está usando, espera o pregunta.
 
 ### Ramas y pull requests
 
