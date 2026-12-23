@@ -3,8 +3,10 @@ using System.Text.Json;
 using Contelva.Configuration;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
+using Serilog.Core;
 using Testcontainers.PostgreSql;
 using Volo.Abp.Identity;
 using Volo.Abp.Uow;
@@ -19,10 +21,13 @@ public sealed class ContelvaApi : WebApplicationFactory<Program>, IAsyncLifetime
 {
     public const string Password = "Test-only-1";
 
+    public const string AdminPassword = "Test-only-admin-1";
+
     // Not "Development", so that the local secrets file is never read.
     private const string EnvironmentName = "Testing";
 
     private readonly PostgreSqlContainer _database = new PostgreSqlBuilder("postgres:18").Build();
+    private int _lastVisitor;
     private readonly string _keysPath = Directory.CreateTempSubdirectory("contelva-tests-").FullName;
 
     private Dictionary<string, string> Settings => new()
@@ -30,9 +35,11 @@ public sealed class ContelvaApi : WebApplicationFactory<Program>, IAsyncLifetime
         [RequiredSecrets.ConnectionString] = _database.GetConnectionString(),
         [RequiredSecrets.EncryptionPassPhrase] = "test-only-encryption",
         [RequiredSecrets.CertificatePassPhrase] = "test-only-certificate",
-        [RequiredSecrets.AdminPassword] = "Test-only-admin-1",
+        [RequiredSecrets.AdminPassword] = AdminPassword,
         ["AuthServer:CertificatePath"] = Path.Combine(_keysPath, "tokens.pfx"),
         ["DataProtection:KeysPath"] = _keysPath,
+        // As in compose.prod.yaml, where Caddy reports the address of the visitor.
+        ["ForwardedHeaders_Enabled"] = "true",
     };
 
     public async Task InitializeAsync()
@@ -50,12 +57,14 @@ public sealed class ContelvaApi : WebApplicationFactory<Program>, IAsyncLifetime
     public async Task<HttpClient> SignInAsNewUserAsync() =>
         await SignIn.WithTokenAsync(this, await CreateUserAsync());
 
-    public async Task<string> CreateUserAsync()
+    public static string NewUserName() => "user" + Guid.NewGuid().ToString("N");
+
+    public async Task<string> CreateUserAsync(Guid? id = null)
     {
-        var userName = "user" + Guid.NewGuid().ToString("N");
+        var userName = NewUserName();
         await using var scope = Services.CreateAsyncScope();
         using var work = scope.ServiceProvider.GetRequiredService<IUnitOfWorkManager>().Begin();
-        var user = new IdentityUser(Guid.NewGuid(), userName, $"{userName}@example.com");
+        var user = new IdentityUser(id ?? Guid.NewGuid(), userName, $"{userName}@example.com");
         var result = await scope.ServiceProvider.GetRequiredService<IdentityUserManager>().CreateAsync(user, Password);
         Assert.True(result.Succeeded, string.Join(", ", result.Errors.Select(error => error.Description)));
         await work.CompleteAsync();
@@ -78,11 +87,37 @@ public sealed class ContelvaApi : WebApplicationFactory<Program>, IAsyncLifetime
         return await command.ExecuteScalarAsync();
     }
 
-    public HttpClient CreateAnonymousClient() => CreateClient(new WebApplicationFactoryClientOptions
+    /// <summary>Everything the API writes to its log, with the levels of appsettings.json.</summary>
+    public LogRecorder Log { get; } = new();
+
+    /// <summary>A visitor with an address of its own, so that tests do not use up each other's attempts.</summary>
+    public HttpClient CreateAnonymousClient()
     {
-        AllowAutoRedirect = false,
-        BaseAddress = new Uri("https://localhost"),
-    });
+        var visitor = Interlocked.Increment(ref _lastVisitor);
+        return CreateAnonymousClient($"10.0.{visitor / 256}.{visitor % 256}");
+    }
+
+    public HttpClient CreateAnonymousClient(string forwardedFor)
+    {
+        var client = CreateClient(new WebApplicationFactoryClientOptions
+        {
+            AllowAutoRedirect = false,
+            BaseAddress = new Uri("https://localhost"),
+        });
+        client.DefaultRequestHeaders.Add("X-Forwarded-For", forwardedFor);
+        return client;
+    }
+
+    /// <summary>Counts the rows of a table that contain a text in any column.</summary>
+    public async Task<long> CountRowsWithAsync(string table, string text)
+    {
+        await using var connection = new NpgsqlConnection(_database.GetConnectionString());
+        await connection.OpenAsync();
+        await using var command = new NpgsqlCommand(
+            $"""SELECT count(*) FROM "{table}" AS r WHERE strpos(lower(r::text), lower($1)) > 0""", connection);
+        command.Parameters.AddWithValue(text);
+        return (long)(await command.ExecuteScalarAsync())!;
+    }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
@@ -91,6 +126,8 @@ public sealed class ContelvaApi : WebApplicationFactory<Program>, IAsyncLifetime
         {
             builder.UseSetting(key, value);
         }
+
+        builder.ConfigureTestServices(services => services.AddSingleton<ILogEventSink>(Log));
     }
 
     async Task IAsyncLifetime.DisposeAsync()

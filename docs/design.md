@@ -225,7 +225,7 @@ sequenceDiagram
 
 - `IDocumentExtractor` tiene dos versiones, `MistralExtractor` y `SimulatedExtractor`. La integración continua solo usa la simulada.
 - Lo que no pasa el esquema llega vacío a la pantalla. El texto leído es siempre un dato: no se interpreta como instrucción ni como HTML.
-- Los registros técnicos guardan el resultado y la duración, nunca el contenido, la clave ni el nombre del fichero. La auditoría de ABP se desactiva en los parámetros de `/ocr-key` y `/ocr/extractions`.
+- Los registros técnicos guardan el resultado y la duración, nunca el contenido, la clave ni el nombre del fichero. La auditoría de ABP no guarda los parámetros de ninguna llamada.
 - **La clave se cifra con AES-GCM** y un *nonce* aleatorio. La clave maestra, de 32 bytes, llega como secreto del entorno. No se usa `IStringEncryptionService` de ABP porque su vector de inicialización es fijo y no detecta si alguien altera el dato.
 
 ## Acceso y seguridad
@@ -235,9 +235,11 @@ sequenceDiagram
 - La API solo da permiso a los orígenes de `App:CorsOrigins`, escritos completos y separados por comas. No admite comodines.
 - Fuera de desarrollo, la API no arranca si falta un secreto o si conserva un valor público de la plantilla.
 - `/health-status` solo devuelve el estado, sin detalles. Se quitó el panel `/health-ui` de la plantilla porque arrastraba `YamlDotNet`, con una vulnerabilidad conocida.
-- El registro de ABP avisa si un email ya existe. Se sustituye por el mensaje genérico de RF-01, tanto en la API como en la página de registro.
+- El registro de ABP avisa si un email ya existe. Se sustituye por el mensaje genérico de RF-01, tanto en la API como en la página de registro. El mismo mensaje vale para un nombre de usuario repetido o no válido, y para el cambio de perfil.
+- Pedir el cambio de contraseña responde igual si el email no existe o si el correo no se puede enviar. El fallo queda en el log, con el id del usuario.
 - El CSV neutraliza las celdas que empiezan por `=`, `+`, `-` o `@` en los campos de texto, para que una hoja de cálculo no las ejecute.
-- El límite de intentos por IP se aplica al acceso, al registro y al OCR. Detrás de Caddy, la API usa la IP que le pasa ese proxy, que descarta la que envíe el cliente.
+- El límite de intentos por IP se aplica al acceso, al registro y al OCR. En el acceso y el registro son 10 envíos por minuto en total, contando los demás formularios de cuenta: contraseña y perfil. Detrás de Caddy, la API usa la IP que le pasa ese proxy, que descarta la que envíe el cliente.
+- Los registros técnicos no guardan emails ni contraseñas (RNF-02). El log de texto oculta cualquier email al escribirlo. Los registros de auditoría y seguridad de ABP identifican al usuario por su id, sin su nombre, los parámetros de las llamadas ni el texto de los errores; sí guardan la IP y el navegador, para investigar ataques. Las peticiones correctas de ASP.NET Core y OpenIddict no se escriben en el log, porque incluyen la dirección completa y lo enviado.
 - En la demo solo se publican los puertos de Caddy. La API y la base de datos no son accesibles desde fuera.
 
 ## Demo
