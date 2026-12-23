@@ -16,6 +16,10 @@ namespace Contelva.Profiles;
 [Route("api/app/profiles")]
 public class ProfileAppService(IRepository<TaxProfile, Guid> profiles) : ContelvaAppService
 {
+    /// <summary>The years that can be chosen: those with tax rules.</summary>
+    [HttpGet("years")]
+    public Task<IReadOnlyList<int>> GetYearsAsync() => Task.FromResult(TaxYears.WithRules);
+
     [HttpGet("{year}")]
     public async Task<ProfileDto> GetAsync(int year)
     {
@@ -87,7 +91,9 @@ public class ProfileAppService(IRepository<TaxProfile, Guid> profiles) : Contelv
         if (cases.Count > 0)
         {
             throw new BusinessException(ProfileErrorCodes.UnsupportedCase)
-                .WithData("Causes", string.Join("; ", cases.Select(x => L[$"UnsupportedCase:{x}"].Value)));
+                .WithData("Causes", string.Join("; ", cases.Select(x => L[$"UnsupportedCase:{x}"].Value)))
+                // For the web, which lists them in its own panel.
+                .WithData("CaseNames", string.Join(",", cases));
         }
     }
 

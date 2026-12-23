@@ -1,0 +1,149 @@
+<h1 class="h3">{{ '::Menu:Profile' | abpLocalization }}</h1>
+
+@if (years().length) {
+  <div class="mb-3">
+    <label class="form-label" for="year">{{ '::Profile:Year' | abpLocalization }}</label>
+    <select id="year" class="form-select" [disabled]="saving()" (change)="changeYear(+$any($event.target).value)">
+      @for (option of years(); track option) {
+        <option [value]="option" [selected]="option === year()">{{ option }}</option>
+      }
+    </select>
+  </div>
+}
+
+@if (status() === 'loading') {
+  <p role="status">{{ '::Profile:Loading' | abpLocalization }}</p>
+} @else if (status() === 'failed') {
+  <div class="alert alert-danger" role="alert">{{ '::Profile:LoadFailed' | abpLocalization }}</div>
+  <button type="button" class="btn btn-primary" (click)="retry()">{{ '::Profile:Retry' | abpLocalization }}</button>
+} @else {
+  @if (causes().length) {
+    <div class="alert alert-warning" role="alert" tabindex="-1" #blockedPanel>
+      <h2 class="h5"><i class="fas fa-triangle-exclamation me-2" aria-hidden="true"></i>{{ '::Profile:UnsupportedTitle' | abpLocalization }}</h2>
+      <ul>
+        @for (cause of causes(); track cause) {
+          <li>{{ cause | abpLocalization }}</li>
+        }
+      </ul>
+      <p class="mb-0">{{ '::Profile:NothingSaved' | abpLocalization }}</p>
+    </div>
+    <button type="button" class="btn btn-outline-primary" (click)="review()">
+      {{ '::Profile:Review' | abpLocalization }}
+    </button>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="save()" [hidden]="causes().length" novalidate>
+    <fieldset class="mb-4">
+      <legend>{{ '::Profile:Unsupported' | abpLocalization }}</legend>
+      <p id="cases-help" class="form-text">{{ '::Profile:Unsupported:Help' | abpLocalization }}</p>
+      @for (item of cases; track item.value) {
+        <div class="form-check">
+          <input
+            id="case-{{ item.value }}"
+            type="checkbox"
+            class="form-check-input"
+            aria-describedby="cases-help"
+            [checked]="declared().has(item.value)"
+            (change)="toggle(item.value)"
+          />
+          <label class="form-check-label" for="case-{{ item.value }}">{{ item.key | abpLocalization }}</label>
+        </div>
+      }
+    </fieldset>
+
+    <fieldset>
+      <legend>{{ '::Profile:Activity' | abpLocalization }}</legend>
+      <div class="mb-3">
+        <label class="form-label" for="activityType">{{ '::Profile:ActivityType' | abpLocalization }}</label>
+        <select id="activityType" class="form-select" formControlName="activityType" aria-describedby="activityType-help">
+          <option [ngValue]="ActivityType.Professional">{{ '::Profile:Professional' | abpLocalization }}</option>
+          <option [ngValue]="ActivityType.Business">{{ '::Profile:Business' | abpLocalization }}</option>
+        </select>
+        <div id="activityType-help" class="form-text">{{ '::Profile:ActivityType:Help' | abpLocalization }}</div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="activityStartDate">{{ '::Profile:ActivityStartDate' | abpLocalization }}</label>
+        <input
+          id="activityStartDate"
+          type="date"
+          class="form-control"
+          formControlName="activityStartDate"
+          [class.is-invalid]="invalid('activityStartDate')"
+          [attr.aria-invalid]="invalid('activityStartDate')"
+          [attr.aria-describedby]="describedBy('activityStartDate')"
+        />
+        @if (invalid('activityStartDate')) {
+          <div id="activityStartDate-error" class="invalid-feedback d-block">
+            {{ form.controls.activityStartDate.errors?.['server'] ?? '::Profile:FieldInvalid' | abpLocalization }}
+          </div>
+        }
+        <div id="activityStartDate-help" class="form-text">{{ '::Profile:ActivityStartDate:Help' | abpLocalization }}</div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>{{ '::Profile:PreviousYear' | abpLocalization: '' + (year() - 1) }}</legend>
+      <ng-container *ngTemplateOutlet="numberField; context: { name: 'previousYearNetIncome', label: 'NetIncome' }" />
+      @if (form.controls.previousYearWithheldPct.enabled) {
+      <ng-container *ngTemplateOutlet="numberField; context: { name: 'previousYearWithheldPct', label: 'WithheldPct', min: 0, max: 100 }" />
+      }
+      @if (form.controls.openingVatCredit.enabled) {
+      <ng-container *ngTemplateOutlet="numberField; context: { name: 'openingVatCredit', label: 'OpeningVatCredit' }" />
+      }
+    </fieldset>
+
+    <fieldset>
+      <legend>{{ '::Profile:ReferenceYear' | abpLocalization: '' + (year() - 2) }}</legend>
+      <p class="form-text">{{ '::Profile:ReferenceYear:Help' | abpLocalization }}</p>
+      <ng-container *ngTemplateOutlet="numberField; context: { name: 'referenceTurnover', label: 'Turnover' }" />
+      <ng-container *ngTemplateOutlet="numberField; context: { name: 'referenceTaxBalance', label: 'TaxBalance' }" />
+      <ng-container *ngTemplateOutlet="numberField; context: { name: 'referenceInstalments', label: 'Instalments' }" />
+    </fieldset>
+
+    @if (error(); as message) {
+      <div class="alert alert-danger" role="alert">{{ message | abpLocalization }}</div>
+    }
+
+    <button type="submit" class="btn btn-primary" [disabled]="saving()">
+      {{ 'AbpUi::Save' | abpLocalization }}
+    </button>
+  </form>
+
+  <div role="status">
+    @if (justSaved()) {
+      <p class="text-success mt-3"><i class="fas fa-check me-2" aria-hidden="true"></i>{{ '::Profile:Saved' | abpLocalization }}</p>
+    }
+  </div>
+
+  @if (!causes().length && !declared().size && profile(); as current) {
+    <section class="alert alert-info mt-3" aria-labelledby="model130-title">
+      <h2 id="model130-title" class="h5">{{ '::Profile:Model130' | abpLocalization }}</h2>
+      <p class="mb-0">{{ '::Profile:Model130:' + Model130Status[current.model130!] | abpLocalization }}</p>
+    </section>
+  }
+}
+
+<ng-template #numberField let-name="name" let-label="label" let-min="min" let-max="max">
+  <div class="mb-3">
+    <label class="form-label" [for]="name">{{ '::Profile:' + label | abpLocalization }}</label>
+    <input
+      [id]="name"
+      type="number"
+      class="form-control"
+      [formControl]="control(name)"
+      step="0.01"
+      inputmode="decimal"
+      [attr.min]="min"
+      [attr.max]="max"
+      [class.is-invalid]="invalid(name)"
+      [attr.aria-invalid]="invalid(name)"
+      [attr.aria-describedby]="describedBy(name)"
+    />
+    @if (invalid(name)) {
+      <div [id]="name + '-error'" class="invalid-feedback d-block">
+        {{ control(name).errors?.['server'] ?? '::Profile:FieldInvalid' | abpLocalization }}
+      </div>
+    }
+    <div [id]="name + '-help'" class="form-text">{{ '::Profile:' + label + ':Help' | abpLocalization }}</div>
+  </div>
+</ng-template>
