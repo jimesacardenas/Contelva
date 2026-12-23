@@ -28,6 +28,8 @@ public class ContelvaDbContext : AbpDbContext<ContelvaDbContext>
 
     public DbSet<Income> Incomes { get; set; }
 
+    public DbSet<Expense> Expenses { get; set; }
+
     // Read by the filter in every query. Disabling it is only for restoring the demo.
     protected bool IsUserFilterEnabled => DataFilter?.IsEnabled<IUserOwned>() ?? true;
 
@@ -85,6 +87,20 @@ public class ContelvaDbContext : AbpDbContext<ContelvaDbContext>
             income.HasIndex(x => new { x.UserId, x.IssueYear, x.Number }).IsUnique()
                 .HasFilter($"\"{nameof(Income.VoidedAt)}\" IS NULL");
             income.HasIndex(x => new { x.UserId, x.AccrualDate });
+        });
+
+        builder.Entity<Expense>(expense =>
+        {
+            expense.ToTable(DbTablePrefix + "Expenses", DbSchema);
+            expense.ConfigureByConvention();
+            expense.Property(x => x.Supplier).HasMaxLength(Expense.MaxSupplierLength);
+            expense.Property(x => x.Concept).HasMaxLength(Expense.MaxConceptLength);
+            expense.Property(x => x.Base).HasPrecision(12, 2);
+            expense.Property(x => x.VatAmount).HasPrecision(12, 2);
+            expense.Property(x => x.VatDeductiblePct).HasPrecision(5, 2);
+            expense.Property(x => x.IncomeTaxDeductiblePct).HasPrecision(5, 2);
+            expense.Property(x => x.Source).HasConversion<string>().HasMaxLength(10);
+            expense.HasIndex(x => new { x.UserId, x.Date });
         });
     }
 

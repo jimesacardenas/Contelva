@@ -114,6 +114,7 @@ public class IncomeTests(ContelvaApi api)
     [InlineData("number", "\"F\\u0000\"")]
     [InlineData("number", "\"F-001\\u200B\"")]
     [InlineData("number", "\"F\\u2028001\"")]
+    [InlineData("number", "\"F-001\\uDB40\\uDC41\"")] // An invisible character above U+FFFF.
     [InlineData("customer", null)]
     [InlineData("customer", "\"a\\nb\"")]
     [InlineData("issueDate", null)]
