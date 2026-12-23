@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using Contelva.Data;
 using Contelva.Localization;
 using Microsoft.Extensions.Localization;
 
@@ -10,9 +11,6 @@ namespace Contelva.Profiles;
 /// </summary>
 public class SaveProfileDto : IValidatableObject
 {
-    // The largest amount that fits in numeric(12,2).
-    private const decimal MaxAmount = 9_999_999_999.99m;
-
     /// <summary>The unsupported situations the user declares. With any of them nothing is saved.</summary>
     public List<UnsupportedCase> UnsupportedCases { get; set; } = [];
 
@@ -55,18 +53,18 @@ public class SaveProfileDto : IValidatableObject
 
         (string Name, decimal? Value, decimal Min, decimal Max)[] numbers =
         [
-            (nameof(PreviousYearNetIncome), PreviousYearNetIncome, -MaxAmount, MaxAmount),
+            (nameof(PreviousYearNetIncome), PreviousYearNetIncome, -Money.Max, Money.Max),
             (nameof(PreviousYearWithheldPct), PreviousYearWithheldPct, 0, 100),
-            (nameof(OpeningVatCredit), OpeningVatCredit, 0, MaxAmount),
-            (nameof(ReferenceTurnover), ReferenceTurnover, 0, MaxAmount),
-            (nameof(ReferenceTaxBalance), ReferenceTaxBalance, -MaxAmount, MaxAmount),
-            (nameof(ReferenceInstalments), ReferenceInstalments, 0, MaxAmount),
+            (nameof(OpeningVatCredit), OpeningVatCredit, 0, Money.Max),
+            (nameof(ReferenceTurnover), ReferenceTurnover, 0, Money.Max),
+            (nameof(ReferenceTaxBalance), ReferenceTaxBalance, -Money.Max, Money.Max),
+            (nameof(ReferenceInstalments), ReferenceInstalments, 0, Money.Max),
         ];
 
         foreach (var (name, value, min, max) in numbers)
         {
             // Rejected rather than rounded: 69.995 % would become 70 % and change an obligation.
-            if (value is { } number && (number < min || number > max || number != decimal.Round(number, 2)))
+            if (value is { } number && !Money.IsValid(number, min, max))
             {
                 yield return new(localizer["Profile:NumberOutOfRange", min, max], [name]);
             }

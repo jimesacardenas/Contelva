@@ -1,4 +1,5 @@
 using System.Linq.Expressions;
+using Contelva.Ledger;
 using Contelva.Profiles;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
@@ -24,6 +25,8 @@ public class ContelvaDbContext : AbpDbContext<ContelvaDbContext>
     public const string DbSchema = null;
 
     public DbSet<TaxProfile> TaxProfiles { get; set; }
+
+    public DbSet<Income> Incomes { get; set; }
 
     // Read by the filter in every query. Disabling it is only for restoring the demo.
     protected bool IsUserFilterEnabled => DataFilter?.IsEnabled<IUserOwned>() ?? true;
@@ -64,6 +67,24 @@ public class ContelvaDbContext : AbpDbContext<ContelvaDbContext>
             profile.Property(x => x.ReferenceTaxBalance).HasPrecision(12, 2);
             profile.Property(x => x.ReferenceInstalments).HasPrecision(12, 2);
             profile.HasIndex(x => new { x.UserId, x.Year }).IsUnique();
+        });
+
+        builder.Entity<Income>(income =>
+        {
+            income.ToTable(DbTablePrefix + "Incomes", DbSchema);
+            income.ConfigureByConvention();
+            income.Property(x => x.Number).HasMaxLength(Income.MaxNumberLength);
+            income.Property(x => x.Customer).HasMaxLength(Income.MaxCustomerLength);
+            income.Property(x => x.Base).HasPrecision(12, 2);
+            income.Property(x => x.VatRate).HasPrecision(5, 2);
+            income.Property(x => x.VatAmount).HasPrecision(12, 2);
+            income.Property(x => x.WithholdingRate).HasPrecision(5, 2);
+            income.Property(x => x.WithholdingAmount).HasPrecision(12, 2);
+            income.Property(x => x.Source).HasConversion<string>().HasMaxLength(10);
+            // Voiding an income frees its number.
+            income.HasIndex(x => new { x.UserId, x.IssueYear, x.Number }).IsUnique()
+                .HasFilter($"\"{nameof(Income.VoidedAt)}\" IS NULL");
+            income.HasIndex(x => new { x.UserId, x.AccrualDate });
         });
     }
 

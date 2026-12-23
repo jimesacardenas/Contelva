@@ -164,7 +164,7 @@ Rutas bajo `/api/app`, con sesión obligatoria. El cliente de Angular se genera 
 |---|---|
 | `GET /profiles/years` | Ejercicios con reglas fiscales, para el selector |
 | `GET`, `PUT /profiles/{year}` | Leer o guardar el perfil |
-| `GET`, `POST /incomes` | Listar (`year` y `quarter` según `AccrualDate`, paginación) o crear |
+| `GET`, `POST /incomes` | Listar (`year` obligatorio y `quarter` opcional según `AccrualDate`, con los anulados, paginación) o crear |
 | `POST /incomes/{id}/void` | Anular |
 | `GET`, `POST /expenses` y `POST /expenses/{id}/void` | Igual que en ingresos |
 | `GET /incomes/export`, `GET /expenses/export` | CSV |

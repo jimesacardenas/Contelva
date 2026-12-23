@@ -1,10 +1,10 @@
 using System.ComponentModel.DataAnnotations;
+using Contelva.Data;
 using Contelva.Services;
 using Contelva.Taxes.Engine;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Npgsql;
 using Volo.Abp;
 using Volo.Abp.Domain.Repositories;
 using Volo.Abp.Users;
@@ -121,19 +121,10 @@ public class ProfileAppService(IRepository<TaxProfile, Guid> profiles) : Contelv
         {
             await profiles.InsertAsync(profile, autoSave: true);
         }
-        catch (DbUpdateException exception)
-            when (exception.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
+        catch (DbUpdateException exception) when (exception.IsUniqueViolation())
         {
             // Another request created the profile of this year in the meantime.
             throw new BusinessException(ProfileErrorCodes.ProfileSavedTwice, innerException: exception);
-        }
-    }
-
-    private static void CheckHasRules(int year)
-    {
-        if (!TaxYears.HasRules(year))
-        {
-            throw new BusinessException(ProfileErrorCodes.UnsupportedTaxYear).WithData("Year", year);
         }
     }
 
