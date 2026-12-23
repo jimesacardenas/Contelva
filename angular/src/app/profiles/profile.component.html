@@ -1,14 +1,7 @@
 <h1 class="h3">{{ '::Menu:Profile' | abpLocalization }}</h1>
 
 @if (years().length) {
-  <div class="mb-3">
-    <label class="form-label" for="year">{{ '::Profile:Year' | abpLocalization }}</label>
-    <select id="year" class="form-select" [disabled]="saving()" (change)="changeYear(+$any($event.target).value)">
-      @for (option of years(); track option) {
-        <option [value]="option" [selected]="option === year()">{{ option }}</option>
-      }
-    </select>
-  </div>
+  <app-tax-year-select [years]="years()" [year]="year()" [disabled]="saving()" (yearChange)="changeYear($event)" />
 }
 
 @if (status() === 'loading') {

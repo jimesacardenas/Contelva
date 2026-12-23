@@ -1,0 +1,46 @@
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+  <h1 #heading class="h3 mb-0" tabindex="-1">{{ '::Menu:Incomes' | abpLocalization }}</h1>
+  <a class="btn btn-primary" routerLink="new">{{ '::Incomes:New' | abpLocalization }}</a>
+</div>
+
+@if (years().length) {
+  <app-tax-year-select [years]="years()" [year]="year()" (yearChange)="changeYear($event)" />
+}
+
+@if (status() === 'loading') {
+  <p role="status">{{ '::Incomes:Loading' | abpLocalization }}</p>
+} @else if (status() === 'failed') {
+  <div class="alert alert-danger" role="alert">{{ '::Incomes:LoadFailed' | abpLocalization }}</div>
+  <button type="button" class="btn btn-primary" (click)="retry()">{{ '::Incomes:Retry' | abpLocalization }}</button>
+} @else if (!total()) {
+  <p>{{ '::Incomes:Empty' | abpLocalization: '' + year() }}</p>
+} @else {
+  <app-income-list [incomes]="items()" [disabled]="voiding()" (voidRequested)="confirmVoid($event)" />
+
+  @if (pages() > 1) {
+    <nav class="d-flex justify-content-between align-items-center" [attr.aria-label]="'::Incomes:Pagination' | abpLocalization">
+      <button type="button" class="btn btn-outline-primary" [class.disabled]="page() === 0" [attr.aria-disabled]="page() === 0" (click)="goTo(page() - 1)">
+        {{ '::Incomes:Previous' | abpLocalization }}
+      </button>
+      <span>{{ '::Incomes:Page' | abpLocalization: '' + (page() + 1) : '' + pages() }}</span>
+      <button type="button" class="btn btn-outline-primary" [class.disabled]="page() + 1 >= pages()" [attr.aria-disabled]="page() + 1 >= pages()" (click)="goTo(page() + 1)">
+        {{ '::Incomes:Next' | abpLocalization }}
+      </button>
+    </nav>
+  }
+}
+
+<ng-template #voidDialog let-modal>
+  <div class="modal-header">
+    <h2 id="void-title" class="modal-title h5">{{ '::Incomes:VoidTitle' | abpLocalization }}</h2>
+  </div>
+  <div class="modal-body">
+    <p id="void-message" class="mb-0 text-break">{{ '::Incomes:VoidConfirm' | abpLocalization: pendingNumber() }}</p>
+  </div>
+  <div class="modal-footer">
+    <button type="button" class="btn btn-outline-primary" ngbAutofocus (click)="modal.dismiss()">
+      {{ 'AbpUi::Cancel' | abpLocalization }}
+    </button>
+    <button type="button" class="btn btn-danger" (click)="modal.close()">{{ '::Incomes:VoidTitle' | abpLocalization }}</button>
+  </div>
+</ng-template>

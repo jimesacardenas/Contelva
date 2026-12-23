@@ -16,10 +16,17 @@ function configureRoutes() {
       layout: eLayoutType.application,
     },
     {
+      path: '/incomes',
+      name: '::Menu:Incomes',
+      iconClass: 'fas fa-file-invoice',
+      order: 2,
+      layout: eLayoutType.application,
+    },
+    {
       path: '/profile',
       name: '::Menu:Profile',
       iconClass: 'fas fa-id-card',
-      order: 2,
+      order: 3,
       layout: eLayoutType.application,
     },
   ]);

@@ -4,6 +4,7 @@ import { Pipe, PipeTransform } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
 import { ProfileDto, ProfileService } from '../proxy/profiles';
+import { TaxYearSelectComponent } from '../shared/tax-year-select.component';
 import { ProfileComponent } from './profile.component';
 
 @Pipe({ name: 'abpLocalization' })
@@ -47,10 +48,13 @@ describe('ProfileComponent', () => {
     TestBed.configureTestingModule({
       imports: [ProfileComponent],
       providers: [{ provide: ProfileService, useValue: service }],
-    }).overrideComponent(ProfileComponent, {
-      remove: { imports: [LocalizationPipe] },
-      add: { imports: [FakeLocalizationPipe] },
     });
+    for (const component of [ProfileComponent, TaxYearSelectComponent]) {
+      TestBed.overrideComponent(component, {
+        remove: { imports: [LocalizationPipe] },
+        add: { imports: [FakeLocalizationPipe] },
+      });
+    }
   });
 
   afterEach(() => vi.useRealTimers());

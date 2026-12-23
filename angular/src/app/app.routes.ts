@@ -12,6 +12,11 @@ export const APP_ROUTES: Routes = [
     loadComponent: () => import('./profiles/profile.component').then(c => c.ProfileComponent),
   },
   {
+    path: 'incomes',
+    canActivate: [authGuard],
+    loadChildren: () => import('./ledger/ledger.routes').then(c => c.INCOME_ROUTES),
+  },
+  {
     path: 'account',
     loadChildren: () => import('@abp/ng.account').then(c => c.createRoutes()),
   },

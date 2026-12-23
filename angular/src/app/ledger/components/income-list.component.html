@@ -1,0 +1,81 @@
+<div class="d-none d-xl-block">
+  <ngx-datatable
+    class="material striped"
+    [rows]="incomes()"
+    columnMode="force"
+    [headerHeight]="48"
+    [footerHeight]="0"
+    rowHeight="auto"
+  >
+    <ngx-datatable-column [name]="'::Incomes:Number' | abpLocalization" [flexGrow]="3" prop="number" [sortable]="false" />
+    <ngx-datatable-column [name]="'::Incomes:Customer' | abpLocalization" [flexGrow]="3" prop="customer" [sortable]="false" />
+    <ngx-datatable-column [name]="'::Incomes:AccrualDate' | abpLocalization" [flexGrow]="2" prop="accrualDate" [sortable]="false">
+      <ng-template let-value="value" ngx-datatable-cell-template>{{ value | date: 'dd/MM/yyyy' }}</ng-template>
+    </ngx-datatable-column>
+    <ngx-datatable-column [name]="'::Incomes:Base' | abpLocalization" [flexGrow]="2" prop="base" [sortable]="false">
+      <ng-template let-value="value" ngx-datatable-cell-template>{{ value | currency: 'EUR' }}</ng-template>
+    </ngx-datatable-column>
+    <ngx-datatable-column [name]="'::Incomes:VatAmount' | abpLocalization" [flexGrow]="2" prop="vatAmount" [sortable]="false">
+      <ng-template let-value="value" ngx-datatable-cell-template>{{ value | currency: 'EUR' }}</ng-template>
+    </ngx-datatable-column>
+    <ngx-datatable-column [name]="'::Incomes:WithholdingAmount' | abpLocalization" [flexGrow]="2" prop="withholdingAmount" [sortable]="false">
+      <ng-template let-value="value" ngx-datatable-cell-template>{{ value | currency: 'EUR' }}</ng-template>
+    </ngx-datatable-column>
+    <ngx-datatable-column [name]="'::Incomes:State' | abpLocalization" [flexGrow]="2" [sortable]="false">
+      <ng-template let-row="row" ngx-datatable-cell-template>
+        <ng-container *ngTemplateOutlet="state; context: { $implicit: row }" />
+      </ng-template>
+    </ngx-datatable-column>
+    <ngx-datatable-column [name]="'::Incomes:Actions' | abpLocalization" [flexGrow]="2" [sortable]="false">
+      <ng-template let-row="row" ngx-datatable-cell-template>
+        <ng-container *ngTemplateOutlet="actions; context: { $implicit: row }" />
+      </ng-template>
+    </ngx-datatable-column>
+  </ngx-datatable>
+</div>
+
+<ul class="d-xl-none list-unstyled">
+  @for (income of incomes(); track income.id) {
+    <li class="card mb-3">
+      <div class="card-body">
+        <h2 class="h6 mb-1 text-break">{{ income.number }} · {{ income.customer }}</h2>
+        <dl class="row small mb-2">
+          <dt class="col-6">{{ '::Incomes:AccrualDate' | abpLocalization }}</dt>
+          <dd class="col-6 text-end">{{ income.accrualDate | date: 'dd/MM/yyyy' }}</dd>
+          <dt class="col-6">{{ '::Incomes:Base' | abpLocalization }}</dt>
+          <dd class="col-6 text-end">{{ income.base | currency: 'EUR' }}</dd>
+          <dt class="col-6">{{ '::Incomes:VatAmount' | abpLocalization }}</dt>
+          <dd class="col-6 text-end">{{ income.vatAmount | currency: 'EUR' }}</dd>
+          <dt class="col-6">{{ '::Incomes:WithholdingAmount' | abpLocalization }}</dt>
+          <dd class="col-6 text-end">{{ income.withholdingAmount | currency: 'EUR' }}</dd>
+        </dl>
+        <div class="d-flex justify-content-between align-items-center">
+          <ng-container *ngTemplateOutlet="state; context: { $implicit: income }" />
+          <ng-container *ngTemplateOutlet="actions; context: { $implicit: income }" />
+        </div>
+      </div>
+    </li>
+  }
+</ul>
+
+<ng-template #state let-income>
+  @if (income.voidedAt) {
+    <span class="badge text-bg-secondary">{{ '::Incomes:Voided' | abpLocalization }}</span>
+  } @else {
+    <span class="badge text-bg-light border">{{ '::Incomes:Active' | abpLocalization }}</span>
+  }
+</ng-template>
+
+<ng-template #actions let-income>
+  @if (!income.voidedAt) {
+    <button
+      type="button"
+      class="btn btn-outline-danger btn-sm"
+      [disabled]="disabled()"
+      [attr.aria-label]="'::Incomes:VoidNamed' | abpLocalization: income.number"
+      (click)="voidRequested.emit(income)"
+    >
+      {{ '::Incomes:Void' | abpLocalization }}
+    </button>
+  }
+</ng-template>
