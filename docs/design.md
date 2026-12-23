@@ -147,6 +147,9 @@ Detalles que los requisitos dejan abiertos:
 | Cifra de negocios elevada al año | Por días y sin redondear, para que el redondeo no la cruce con un límite |
 | Obligación del 130 en el perfil | `model130`: obligado, no obligado por retenciones o por devolución, o depende de cada trimestre (profesional que inicia ese año) |
 | Trimestre anterior al inicio de la actividad | No tiene obligación, casillas ni saldo en el 130. **Supuesto, pendiente de asesor** |
+| Registros de una estimación | En el 303, los del trimestre; en el 130, los acumulados desde el 1 de enero. Van en dos listas, ingresos y gastos, con sus datos y lo que aporta cada gasto (`deductibleVat` e `incomeTaxExpense`). Lo que viene de trimestres anteriores no lleva lista propia |
+| 130 sin obligación al estimar | `required: false`, la causa (retenciones, devolución o actividad sin empezar), pago 0, sin casillas ni registros |
+| Ejercicio sin perfil al estimar | Responde 404, sin cifras |
 | Redondeo | Se redondea cada registro y cada casilla, con `MidpointRounding.AwayFromZero` |
 
 ## API
@@ -162,7 +165,7 @@ Rutas bajo `/api/app`, con sesión obligatoria. El cliente de Angular se genera 
 | `GET`, `POST /expenses` y `POST /expenses/{id}/void` | Igual que en ingresos |
 | `GET /incomes/export`, `GET /expenses/export` | CSV |
 | `GET /estimates/{year}` | Impuestos a apartar, los cuatro trimestres y avisos, incluido lo pendiente de otros años |
-| `GET /estimates/{year}/{quarter}/{model}` | Casillas y registros de un modelo |
+| `GET /estimates/{year}/{quarter}/{model}` | Casillas y registros de un modelo (303 o 130). El 303 no numera casillas: usa conceptos con nombre |
 | `GET`, `POST /filings` | Historial de lo declarado o anotar uno nuevo |
 | `POST /ocr/extractions` | Fichero y tipo (gasto o ingreso). Devuelve la propuesta |
 | `POST /ocr/samples/{kind}` | Propuesta simulada, sin fichero |

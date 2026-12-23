@@ -76,7 +76,7 @@ public static class Model130
                 continue;
             }
 
-            var box03 = income - expensesSoFar.Sum(IncomeTaxExpense);
+            var box03 = income - expensesSoFar.Sum(e => e.IncomeTaxExpense);
             var box04 = Amounts.PercentageOf(Math.Max(0, box03), rate);
             var box06 = incomesSoFar.Sum(i => i.WithholdingAmount);
             var box07 = box04 - paidBefore - box06;
@@ -97,10 +97,6 @@ public static class Model130
 
         return quarters;
     }
-
-    private static decimal IncomeTaxExpense(ExpenseEntry expense) =>
-        Amounts.PercentageOf(
-            expense.Base + expense.VatAmount - expense.DeductibleVat, expense.IncomeTaxDeductiblePct);
 
     private static decimal ReductionFor(decimal previousYearNetIncome) => previousYearNetIncome switch
     {
