@@ -23,10 +23,17 @@ function configureRoutes() {
       layout: eLayoutType.application,
     },
     {
+      path: '/expenses',
+      name: '::Menu:Expenses',
+      iconClass: 'fas fa-receipt',
+      order: 3,
+      layout: eLayoutType.application,
+    },
+    {
       path: '/profile',
       name: '::Menu:Profile',
       iconClass: 'fas fa-id-card',
-      order: 3,
+      order: 4,
       layout: eLayoutType.application,
     },
   ]);

@@ -32,6 +32,8 @@ test('registers an income with the keyboard, sees why another is rejected, and v
   await expect(income).toContainText(/210,00\s€/);
   await expect(income).toContainText('En vigor');
   await expectUsable(page, 'registered');
+  // While the notice fades out, axe sees too little contrast in it.
+  await expect(page.locator('.abp-toast')).toHaveCount(0);
 
   await income.getByRole('button', { name: `Anular el ingreso ${number}` }).press('Enter');
   // The focus goes into the dialog, on the option that changes nothing, and comes back when it is closed.

@@ -17,6 +17,11 @@ export const APP_ROUTES: Routes = [
     loadChildren: () => import('./ledger/ledger.routes').then(c => c.INCOME_ROUTES),
   },
   {
+    path: 'expenses',
+    canActivate: [authGuard],
+    loadChildren: () => import('./ledger/ledger.routes').then(c => c.EXPENSE_ROUTES),
+  },
+  {
     path: 'account',
     loadChildren: () => import('@abp/ng.account').then(c => c.createRoutes()),
   },

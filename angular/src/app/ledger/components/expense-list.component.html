@@ -1,0 +1,87 @@
+<div class="d-none d-xl-block">
+  <ngx-datatable
+    class="material striped"
+    [rows]="expenses()"
+    columnMode="flex"
+    [headerHeight]="48"
+    [footerHeight]="0"
+    rowHeight="auto"
+  >
+    <ngx-datatable-column [name]="'::Expenses:Supplier' | abpLocalization" [flexGrow]="13" prop="supplier" cellClass="text-break" [sortable]="false" />
+    <ngx-datatable-column [name]="'::Expenses:Concept' | abpLocalization" [flexGrow]="13" prop="concept" cellClass="text-break" [sortable]="false" />
+    <ngx-datatable-column [name]="'::Expenses:Date' | abpLocalization" [flexGrow]="10" prop="date" [sortable]="false">
+      <ng-template let-value="value" ngx-datatable-cell-template>{{ value | date: 'dd/MM/yyyy' }}</ng-template>
+    </ngx-datatable-column>
+    <ngx-datatable-column [name]="'::Expenses:Base' | abpLocalization" [flexGrow]="12" prop="base" [sortable]="false">
+      <ng-template let-value="value" ngx-datatable-cell-template>{{ value | currency: 'EUR' }}</ng-template>
+    </ngx-datatable-column>
+    <ngx-datatable-column [name]="'::Expenses:VatAmount' | abpLocalization" [flexGrow]="11" prop="vatAmount" [sortable]="false">
+      <ng-template let-value="value" ngx-datatable-cell-template>{{ value | currency: 'EUR' }}</ng-template>
+    </ngx-datatable-column>
+    <ngx-datatable-column [name]="'::Expenses:VatDeductiblePct' | abpLocalization" [flexGrow]="10" prop="vatDeductiblePct" [sortable]="false">
+      <ng-template let-value="value" ngx-datatable-cell-template>{{ value | number: '1.0-2' }} %</ng-template>
+    </ngx-datatable-column>
+    <ngx-datatable-column [name]="'::Expenses:IncomeTaxDeductiblePct' | abpLocalization" [flexGrow]="10" prop="incomeTaxDeductiblePct" [sortable]="false">
+      <ng-template let-value="value" ngx-datatable-cell-template>{{ value | number: '1.0-2' }} %</ng-template>
+    </ngx-datatable-column>
+    <ngx-datatable-column [name]="'::Expenses:State' | abpLocalization" [flexGrow]="9" [sortable]="false">
+      <ng-template let-row="row" ngx-datatable-cell-template>
+        <ng-container *ngTemplateOutlet="state; context: { $implicit: row }" />
+      </ng-template>
+    </ngx-datatable-column>
+    <ngx-datatable-column [name]="'::Expenses:Actions' | abpLocalization" [flexGrow]="9" [sortable]="false">
+      <ng-template let-row="row" ngx-datatable-cell-template>
+        <ng-container *ngTemplateOutlet="actions; context: { $implicit: row }" />
+      </ng-template>
+    </ngx-datatable-column>
+  </ngx-datatable>
+</div>
+
+<ul class="d-xl-none list-unstyled">
+  @for (expense of expenses(); track expense.id) {
+    <li class="card mb-3">
+      <div class="card-body">
+        <h2 class="h6 mb-1 text-break">{{ expense.supplier }}</h2>
+        <p class="small mb-2 text-break">{{ expense.concept }}</p>
+        <dl class="row small mb-2">
+          <dt class="col-6">{{ '::Expenses:Date' | abpLocalization }}</dt>
+          <dd class="col-6 text-end">{{ expense.date | date: 'dd/MM/yyyy' }}</dd>
+          <dt class="col-6">{{ '::Expenses:Base' | abpLocalization }}</dt>
+          <dd class="col-6 text-end">{{ expense.base | currency: 'EUR' }}</dd>
+          <dt class="col-6">{{ '::Expenses:VatAmount' | abpLocalization }}</dt>
+          <dd class="col-6 text-end">{{ expense.vatAmount | currency: 'EUR' }}</dd>
+          <dt class="col-6">{{ '::Expenses:VatDeductiblePct' | abpLocalization }}</dt>
+          <dd class="col-6 text-end">{{ expense.vatDeductiblePct | number: '1.0-2' }} %</dd>
+          <dt class="col-6">{{ '::Expenses:IncomeTaxDeductiblePct' | abpLocalization }}</dt>
+          <dd class="col-6 text-end">{{ expense.incomeTaxDeductiblePct | number: '1.0-2' }} %</dd>
+        </dl>
+        <div class="d-flex justify-content-between align-items-center">
+          <ng-container *ngTemplateOutlet="state; context: { $implicit: expense }" />
+          <ng-container *ngTemplateOutlet="actions; context: { $implicit: expense }" />
+        </div>
+      </div>
+    </li>
+  }
+</ul>
+
+<ng-template #state let-expense>
+  @if (expense.voidedAt) {
+    <span class="badge text-bg-secondary">{{ '::Expenses:Voided' | abpLocalization }}</span>
+  } @else {
+    <span class="badge text-bg-light border">{{ '::Expenses:Active' | abpLocalization }}</span>
+  }
+</ng-template>
+
+<ng-template #actions let-expense>
+  @if (!expense.voidedAt) {
+    <button
+      type="button"
+      class="btn btn-outline-danger btn-sm"
+      [disabled]="disabled()"
+      [attr.aria-label]="'::Expenses:VoidNamed' | abpLocalization: expense.supplier : expense.concept"
+      (click)="voidRequested.emit(expense)"
+    >
+      {{ '::Expenses:Void' | abpLocalization }}
+    </button>
+  }
+</ng-template>
