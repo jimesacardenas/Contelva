@@ -19,6 +19,8 @@ docker compose up --build --wait
 
 La web queda en <http://localhost:4200> y la API en <http://localhost:5080>. Entra con el usuario `admin` y la contraseña de `ADMIN_PASSWORD`. La primera vez tarda unos minutos, porque compila las imágenes.
 
+Para publicarlo con HTTPS, sigue la [guía de despliegue](docs/planning/18-despliegue.md).
+
 Para pararlo, `docker compose down`. Los datos se conservan en un volumen; con `docker compose down -v` se borran.
 
 ## Arrancar en local

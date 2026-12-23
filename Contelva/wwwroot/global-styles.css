@@ -100,3 +100,15 @@ html .abp-account-layout .lpx-content-container {
 html .abp-account-layout .lpx-brand-name {
   color: var(--ct-ink);
 }
+
+.demo-notice {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 10;
+  margin: 0;
+  padding: 0.5rem 1rem;
+  background: var(--ct-paper);
+  color: var(--ct-ink-soft);
+  font-size: 0.875rem;
+  text-align: center;
+}

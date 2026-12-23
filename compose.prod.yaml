@@ -1,0 +1,50 @@
+# Public settings: HTTPS and nothing reachable except the proxy.
+# Usage: docker compose -f compose.yaml -f compose.prod.yaml up -d --build --wait
+x-service: &service
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options:
+      max-size: 10m
+      max-file: "3"
+
+services:
+  db:
+    <<: *service
+
+  api:
+    <<: *service
+    environment:
+      # Caddy terminates HTTPS. The API is not published, so only Caddy can send these headers.
+      ASPNETCORE_FORWARDEDHEADERS_ENABLED: "true"
+
+  web:
+    <<: *service
+
+  proxy:
+    <<: *service
+    image: caddy:2-alpine
+    environment:
+      WEB_URL: ${WEB_URL:?Set it to the public web address, such as https://example.com}
+      API_URL: ${API_URL:?Set it to the public API address, such as https://api.example.com}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      # Holds the HTTPS certificates. Losing it forces Caddy to request them again.
+      - caddy-data:/data
+    depends_on:
+      api:
+        condition: service_healthy
+      web:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:2019/config/"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+volumes:
+  caddy-data:

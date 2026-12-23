@@ -222,7 +222,8 @@ sequenceDiagram
 - `/health-status` solo devuelve el estado, sin detalles. Se quitó el panel `/health-ui` de la plantilla porque arrastraba `YamlDotNet`, con una vulnerabilidad conocida.
 - El registro de ABP avisa si un email ya existe. Se sustituye por el mensaje genérico de RF-01, tanto en la API como en la página de registro.
 - El CSV neutraliza las celdas que empiezan por `=`, `+`, `-` o `@` en los campos de texto, para que una hoja de cálculo no las ejecute.
-- El límite de intentos por IP se aplica al acceso, al registro y al OCR. Detrás de nginx, la API solo se fía de la IP que le pasa ese proxy.
+- El límite de intentos por IP se aplica al acceso, al registro y al OCR. Detrás de Caddy, la API usa la IP que le pasa ese proxy, que descarta la que envíe el cliente.
+- En la demo solo se publican los puertos de Caddy. La API y la base de datos no son accesibles desde fuera.
 
 ## Demo
 
