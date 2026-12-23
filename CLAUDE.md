@@ -4,7 +4,7 @@ Aplicación web para que un autónomo en España sepa cuánto apartar para el IV
 
 Este repositorio **sí es un proyecto de software**. Si un `CLAUDE.md` de una carpeta superior habla de materiales de un curso, no se aplica aquí.
 
-**Estado:** esqueleto creado (`B1-01`), secretos fuera del código (`B1-02`), entorno completo en Docker (`B1-03`), inicio de sesión comprobado (`B1-04`), integración continua (`B1-05`) y versión de producción probada en local (`B1-06`). Falta publicarla (`B1-07`). Todavía no hay funciones fiscales.
+**Estado:** esqueleto creado (`B1-01`), secretos fuera del código (`B1-02`), entorno completo en Docker (`B1-03`), inicio de sesión comprobado (`B1-04`), integración continua (`B1-05`) y versión de producción probada en local (`B1-06`). Falta publicarla (`B1-07`). En marcha, el bloque 2: pruebas de la API con PostgreSQL real (`B2-01`). Todavía no hay funciones fiscales.
 
 ## Qué leer antes de trabajar
 
@@ -29,7 +29,7 @@ La primera instalación está en el [README](README.md#arrancar-en-local).
 | Aplicar migraciones | `dotnet run -- --migrate-database`, desde `Contelva` |
 | API | `dotnet run --project Contelva` |
 | Web | `yarn start`, desde `angular` |
-| Pruebas de .NET | `dotnet test Contelva.Tests` |
+| Pruebas de .NET | `dotnet test Contelva.Tests`, con Docker en marcha |
 | Pruebas de Angular | `yarn test --watch=false`, desde `angular` |
 | Compilar la web | `yarn build:prod`, desde `angular` |
 

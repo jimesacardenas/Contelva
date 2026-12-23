@@ -36,6 +36,19 @@ Las pruebas van en un proyecto aparte, `Contelva.Tests`.
 
 **El motor fiscal no conoce ABP, la base de datos ni el reloj.** Recibe datos y devuelve casillas. Una prueba de arquitectura comprueba que `Taxes/Engine` no usa `Volo.*` ni `Microsoft.EntityFrameworkCore`.
 
+### Angular
+
+Una carpeta por funcionalidad en `angular/src/app`, con el nombre del módulo de la API que usa: `profiles/`, `ledger/`, `taxes/` y `ocr/`. Cada una se carga solo cuando se visita.
+
+| Dónde | Qué contiene |
+|---|---|
+| `<funcionalidad>/pages/` | Pantallas: piden los datos a la API y controlan la navegación |
+| `<funcionalidad>/components/` | Componentes que solo reciben datos, los muestran y avisan de lo que hace el usuario |
+| `shared/` | Lo que usan dos o más funcionalidades; nada se crea aquí por adelantado |
+| `proxy/` | Cliente de la API. Lo genera `abp generate-proxy` y no se edita a mano |
+
+Una funcionalidad no importa código de otra. Por eso, el formulario de ingresos y gastos pasará de `ledger/` a `shared/` cuando lo use también el OCR. Angular no calcula impuestos: muestra lo que devuelve la API.
+
 ## Modelo de datos
 
 ```mermaid
@@ -147,11 +160,11 @@ Rutas bajo `/api/app`, con sesión obligatoria. El cliente de Angular se genera 
 | Método y ruta | Uso |
 |---|---|
 | `GET`, `PUT /profiles/{year}` | Leer o guardar el perfil |
-| `GET`, `POST /incomes` | Listar (`year`, `quarter`, paginación) o crear |
+| `GET`, `POST /incomes` | Listar (`year` y `quarter` según `AccrualDate`, paginación) o crear |
 | `POST /incomes/{id}/void` | Anular |
 | `GET`, `POST /expenses` y `POST /expenses/{id}/void` | Igual que en ingresos |
 | `GET /incomes/export`, `GET /expenses/export` | CSV |
-| `GET /estimates/{year}` | Impuestos a apartar, los cuatro trimestres y avisos |
+| `GET /estimates/{year}` | Impuestos a apartar, los cuatro trimestres y avisos, incluido lo pendiente de otros años |
 | `GET /estimates/{year}/{quarter}/{model}` | Casillas y registros de un modelo |
 | `GET`, `POST /filings` | Historial de lo declarado o anotar uno nuevo |
 | `GET`, `PUT`, `DELETE /ocr-key` | `GET` solo devuelve los 4 últimos caracteres |
@@ -186,6 +199,8 @@ Los errores usan el formato de ABP:
 | 422 | Perfil no soportado, ingreso sin IVA o fichero no admitido |
 | 429 | Demasiados intentos |
 | 502 / 504 | Mistral falla o rechaza la clave / no responde en 30 s |
+
+Fuera de `/api`, la API sí redirige: a la página de acceso o a la de error.
 
 ABP devuelve 403 en los errores de negocio, así que los códigos 409, 422, 502 y 504 hay que asignarlos en `AbpExceptionHttpStatusCodeOptions`.
 
@@ -244,6 +259,10 @@ Todas se diseñan primero para 360 px.
 | Perfil fiscal | Datos del ejercicio, o por qué no está soportado |
 | Ajustes | Clave de OCR y avisos sobre Mistral |
 
+**Selector de ejercicio.** Inicio, Ingresos, Gastos, Declarado y Perfil fiscal muestran el año elegido y permiten cambiarlo. Se abren en el año actual, y la elección se mantiene al pasar de una pantalla a otra. Solo ofrece los años con reglas fiscales, y en todos se puede consultar, registrar y declarar.
+
+**Impuestos pendientes de otro año.** El 4T se presenta en enero del año siguiente. Si queda algún trimestre sin declarar de otro ejercicio, Inicio lo avisa con su importe, por ejemplo «Te falta apartar 400,00 € de 2026», y un enlace a ese año.
+
 ## Identidad visual
 
 **Tique, en tonos Bruma.** El importe que hay que apartar aparece en un tique de papel blanco, con el borde inferior en zigzag, sobre un azul pastel. El logotipo es ese mismo tique.
@@ -283,7 +302,7 @@ Capacitor empaqueta el mismo Angular. `PlatformService` es el único sitio que p
 | Nivel | Qué cubre |
 |---|---|
 | Unitarias | CP-01 a CP-13 y las reglas del motor |
-| Integración, con PostgreSQL real | Endpoints, acceso cruzado, números repetidos y restauración |
+| Integración, con PostgreSQL real | Endpoints, acceso cruzado, números repetidos y restauración. La API completa se levanta con la configuración de producción sobre una base de datos temporal en Docker, y cada usuario entra como en la web |
 | Extremo a extremo | Registro, perfil, ingreso, gasto y estimación; OCR simulado; axe |
 
 ## Decisiones
