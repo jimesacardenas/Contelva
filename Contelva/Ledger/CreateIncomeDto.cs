@@ -1,5 +1,4 @@
 using System.ComponentModel.DataAnnotations;
-using Contelva.Data;
 using Contelva.Localization;
 using Microsoft.Extensions.Localization;
 
@@ -53,18 +52,10 @@ public class CreateIncomeDto : IValidatableObject
     {
         var localizer = validationContext.GetRequiredService<IStringLocalizer<ContelvaResource>>();
 
-        foreach (var (name, text) in new[] { (nameof(Number), Number), (nameof(Customer), Customer) })
+        foreach (var result in LedgerValidation.PlainTexts(localizer, (nameof(Number), Number), (nameof(Customer), Customer))
+                     .Concat(LedgerValidation.Base(localizer, nameof(Base), Base)))
         {
-            if (!PlainText.IsValid(text))
-            {
-                yield return new(localizer["Ledger:ControlCharacters"], [name]);
-            }
-        }
-
-        // Rejected rather than rounded: the saved base is the one of the invoice.
-        if (Base is { } amount && !Money.IsValid(amount, 0.01m, Money.Max))
-        {
-            yield return new(localizer["Ledger:BaseOutOfRange", Money.Max], [nameof(Base)]);
+            yield return result;
         }
 
         if (VatRate is { } vatRate && !VatRates.Contains(vatRate))

@@ -4,7 +4,7 @@ using Volo.Abp.Domain.Entities;
 namespace Contelva.Ledger;
 
 /// <summary>A purchase of the user (RF-04). It is never edited, only voided.</summary>
-public class Expense : AggregateRoot<Guid>, IUserOwned
+public class Expense : AggregateRoot<Guid>, IUserOwned, IVoidable
 {
     public const int MaxSupplierLength = 200;
 

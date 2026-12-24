@@ -19,17 +19,11 @@ public class ExpenseAppService(IRepository<Expense, Guid> expenses) : ContelvaAp
         var year = input.Year!.Value;
         CheckHasRules(year);
 
-        var firstMonth = input.Quarter is { } quarter ? (quarter - 1) * 3 + 1 : 1;
-        var start = new DateOnly(year, firstMonth, 1);
-        var end = start.AddMonths(input.Quarter is null ? 12 : 3);
-
-        var query = (await expenses.GetQueryableAsync()).AsNoTracking().Where(x => x.Date >= start && x.Date < end);
+        var query = (await expenses.GetQueryableAsync()).AsNoTracking().InPeriod(year, input.Quarter);
 
         var total = await AsyncExecuter.CountAsync(query);
         var page = await AsyncExecuter.ToListAsync(query
-            .OrderByDescending(x => x.Date)
-            .ThenBy(x => x.Supplier)
-            .ThenBy(x => x.Id)
+            .NewestFirst()
             .Skip(input.SkipCount)
             .Take(input.MaxResultCount));
 
@@ -60,11 +54,7 @@ public class ExpenseAppService(IRepository<Expense, Guid> expenses) : ContelvaAp
     [HttpPost("{id}/void")]
     public async Task<ExpenseDto> VoidAsync(Guid id)
     {
-        // A single statement: of two simultaneous requests the second one changes nothing, instead of failing.
-        var now = Clock.Now;
-        await (await expenses.GetQueryableAsync())
-            .Where(x => x.Id == id && x.VoidedAt == null)
-            .ExecuteUpdateAsync(update => update.SetProperty(x => x.VoidedAt, now));
+        await (await expenses.GetQueryableAsync()).MarkVoidedAsync(id, Clock.Now);
 
         // The user filter applies to both queries, so the expense of somebody else is a 404.
         var expense = await expenses.GetAsync(id);
