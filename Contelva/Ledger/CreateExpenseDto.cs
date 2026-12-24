@@ -50,18 +50,10 @@ public class CreateExpenseDto : IValidatableObject
     {
         var localizer = validationContext.GetRequiredService<IStringLocalizer<ContelvaResource>>();
 
-        foreach (var (name, text) in new[] { (nameof(Supplier), Supplier), (nameof(Concept), Concept) })
+        foreach (var result in LedgerValidation.PlainTexts(localizer, (nameof(Supplier), Supplier), (nameof(Concept), Concept))
+                     .Concat(LedgerValidation.Base(localizer, nameof(Base), Base)))
         {
-            if (!PlainText.IsValid(text))
-            {
-                yield return new(localizer["Ledger:ControlCharacters"], [name]);
-            }
-        }
-
-        // Rejected rather than rounded: the saved amounts are the ones of the receipt.
-        if (Base is { } amount && !Money.IsValid(amount, 0.01m, Money.Max))
-        {
-            yield return new(localizer["Ledger:BaseOutOfRange", Money.Max], [nameof(Base)]);
+            yield return result;
         }
 
         if (VatAmount is { } vatAmount && !Money.IsValid(vatAmount, 0, Money.Max))

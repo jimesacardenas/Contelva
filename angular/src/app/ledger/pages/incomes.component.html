@@ -17,30 +17,22 @@
 } @else {
   <app-income-list [incomes]="items()" [disabled]="voiding()" (voidRequested)="confirmVoid($event)" />
 
-  @if (pages() > 1) {
-    <nav class="d-flex justify-content-between align-items-center" [attr.aria-label]="'::Incomes:Pagination' | abpLocalization">
-      <button type="button" class="btn btn-outline-primary" [class.disabled]="page() === 0" [attr.aria-disabled]="page() === 0" (click)="goTo(page() - 1)">
-        {{ '::Incomes:Previous' | abpLocalization }}
-      </button>
-      <span>{{ '::Incomes:Page' | abpLocalization: '' + (page() + 1) : '' + pages() }}</span>
-      <button type="button" class="btn btn-outline-primary" [class.disabled]="page() + 1 >= pages()" [attr.aria-disabled]="page() + 1 >= pages()" (click)="goTo(page() + 1)">
-        {{ '::Incomes:Next' | abpLocalization }}
-      </button>
-    </nav>
-  }
+  <app-record-pager
+    [page]="page()"
+    [pages]="pages()"
+    [label]="'::Incomes:Pagination'"
+    [previousText]="'::Incomes:Previous'"
+    [pageText]="'::Incomes:Page'"
+    [nextText]="'::Incomes:Next'"
+    (pageChange)="goTo($event)"
+  />
 }
 
 <ng-template #voidDialog let-modal>
-  <div class="modal-header">
-    <h2 id="void-title" class="modal-title h5">{{ '::Incomes:VoidTitle' | abpLocalization }}</h2>
-  </div>
-  <div class="modal-body">
-    <p id="void-message" class="mb-0 text-break">{{ '::Incomes:VoidConfirm' | abpLocalization: pending()!.number! }}</p>
-  </div>
-  <div class="modal-footer">
-    <button type="button" class="btn btn-outline-primary" ngbAutofocus (click)="modal.dismiss()">
-      {{ 'AbpUi::Cancel' | abpLocalization }}
-    </button>
-    <button type="button" class="btn btn-danger" (click)="modal.close()">{{ '::Incomes:VoidTitle' | abpLocalization }}</button>
-  </div>
+  <app-void-dialog
+    [title]="'::Incomes:VoidTitle'"
+    [message]="'::Incomes:VoidConfirm' | abpLocalization: pending()!.number!"
+    (cancelled)="modal.dismiss()"
+    (accepted)="modal.close()"
+  />
 </ng-template>

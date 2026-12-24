@@ -1,13 +1,10 @@
 import { LocalizationPipe } from '@abp/ng.core';
-import { ToasterService } from '@abp/ng.theme.shared';
-import { HttpErrorResponse } from '@angular/common/http';
-import { Component, DestroyRef, inject, signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Router, RouterLink } from '@angular/router';
-import { CreateIncomeDto, IncomeService } from '../../proxy/ledger';
-import { ApiError, QUIET } from '../../shared/api-rejection';
-import { TaxYearService } from '../../shared/tax-year.service';
+import { Component, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { CreateIncomeDto, IncomeDto, IncomeService } from '../../proxy/ledger';
+import { QUIET } from '../../shared/api-rejection';
 import { IncomeFormComponent } from '../components/income-form.component';
+import { NewRecordPage } from './new-record-page';
 
 @Component({
   selector: 'app-new-income',
@@ -19,34 +16,17 @@ import { IncomeFormComponent } from '../components/income-form.component';
   `,
   styles: ':host { display: block; max-width: 40rem; }',
 })
-export class NewIncomeComponent {
+export class NewIncomeComponent extends NewRecordPage<CreateIncomeDto, IncomeDto> {
   private readonly incomes = inject(IncomeService);
-  private readonly taxYear = inject(TaxYearService);
-  private readonly toaster = inject(ToasterService);
-  private readonly router = inject(Router);
-  private readonly destroyRef = inject(DestroyRef);
 
-  protected readonly saving = signal(false);
-  protected readonly rejection = signal<ApiError | null>(null);
+  protected readonly savedText = '::Incomes:Saved';
+  protected readonly listUrl = '/incomes';
 
-  protected create(input: CreateIncomeDto): void {
-    this.saving.set(true);
-    this.rejection.set(null);
-    this.incomes
-      .create(input, QUIET)
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: income => {
-          // The list opens on the year where the new income counts.
-          this.taxYear.choose(Number(income.accrualDate!.slice(0, 4)));
-          // Without the close button, which ABP leaves without a name.
-          this.toaster.success('::Incomes:Saved', undefined, { closable: false });
-          void this.router.navigateByUrl('/incomes');
-        },
-        error: (response: HttpErrorResponse) => {
-          this.saving.set(false);
-          this.rejection.set(response.error?.error ?? {});
-        },
-      });
+  protected send(input: CreateIncomeDto) {
+    return this.incomes.create(input, QUIET);
+  }
+
+  protected dateOf(income: IncomeDto) {
+    return income.accrualDate!;
   }
 }

@@ -17,30 +17,22 @@
 } @else {
   <app-expense-list [expenses]="items()" [disabled]="voiding()" (voidRequested)="confirmVoid($event)" />
 
-  @if (pages() > 1) {
-    <nav class="d-flex justify-content-between align-items-center" [attr.aria-label]="'::Expenses:Pagination' | abpLocalization">
-      <button type="button" class="btn btn-outline-primary" [class.disabled]="page() === 0" [attr.aria-disabled]="page() === 0" (click)="goTo(page() - 1)">
-        {{ '::Expenses:Previous' | abpLocalization }}
-      </button>
-      <span>{{ '::Expenses:Page' | abpLocalization: '' + (page() + 1) : '' + pages() }}</span>
-      <button type="button" class="btn btn-outline-primary" [class.disabled]="page() + 1 >= pages()" [attr.aria-disabled]="page() + 1 >= pages()" (click)="goTo(page() + 1)">
-        {{ '::Expenses:Next' | abpLocalization }}
-      </button>
-    </nav>
-  }
+  <app-record-pager
+    [page]="page()"
+    [pages]="pages()"
+    [label]="'::Expenses:Pagination'"
+    [previousText]="'::Expenses:Previous'"
+    [pageText]="'::Expenses:Page'"
+    [nextText]="'::Expenses:Next'"
+    (pageChange)="goTo($event)"
+  />
 }
 
 <ng-template #voidDialog let-modal>
-  <div class="modal-header">
-    <h2 id="void-title" class="modal-title h5">{{ '::Expenses:VoidTitle' | abpLocalization }}</h2>
-  </div>
-  <div class="modal-body">
-    <p id="void-message" class="mb-0 text-break">{{ '::Expenses:VoidConfirm' | abpLocalization: pending()!.supplier! : pending()!.concept! }}</p>
-  </div>
-  <div class="modal-footer">
-    <button type="button" class="btn btn-outline-primary" ngbAutofocus (click)="modal.dismiss()">
-      {{ 'AbpUi::Cancel' | abpLocalization }}
-    </button>
-    <button type="button" class="btn btn-danger" (click)="modal.close()">{{ '::Expenses:VoidTitle' | abpLocalization }}</button>
-  </div>
+  <app-void-dialog
+    [title]="'::Expenses:VoidTitle'"
+    [message]="'::Expenses:VoidConfirm' | abpLocalization: pending()!.supplier! : pending()!.concept!"
+    (cancelled)="modal.dismiss()"
+    (accepted)="modal.close()"
+  />
 </ng-template>

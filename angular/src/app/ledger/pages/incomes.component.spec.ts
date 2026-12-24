@@ -10,6 +10,8 @@ import { IncomeDto, IncomeService } from '../../proxy/ledger';
 import { ProfileService } from '../../proxy/profiles';
 import { TaxYearSelectComponent } from '../../shared/tax-year-select.component';
 import { IncomeListComponent } from '../components/income-list.component';
+import { RecordPagerComponent } from '../components/record-pager.component';
+import { VoidDialogComponent } from '../components/void-dialog.component';
 import { IncomesComponent } from './incomes.component';
 
 @Pipe({ name: 'abpLocalization' })
@@ -54,7 +56,13 @@ describe('IncomesComponent', () => {
         { provide: ToasterService, useValue: { success: vi.fn() } },
       ],
     });
-    for (const component of [IncomesComponent, IncomeListComponent, TaxYearSelectComponent]) {
+    for (const component of [
+      IncomesComponent,
+      IncomeListComponent,
+      TaxYearSelectComponent,
+      RecordPagerComponent,
+      VoidDialogComponent,
+    ]) {
       TestBed.overrideComponent(component, {
         remove: { imports: [LocalizationPipe] },
         add: { imports: [FakeLocalizationPipe] },

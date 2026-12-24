@@ -5,12 +5,21 @@ import { ExpenseDto, ExpenseService } from '../../proxy/ledger';
 import { QUIET } from '../../shared/api-rejection';
 import { TaxYearSelectComponent } from '../../shared/tax-year-select.component';
 import { ExpenseListComponent } from '../components/expense-list.component';
+import { RecordPagerComponent } from '../components/record-pager.component';
+import { VoidDialogComponent } from '../components/void-dialog.component';
 import { PageRequest, RecordsPage } from './records-page';
 
 @Component({
   selector: 'app-expenses',
   templateUrl: './expenses.component.html',
-  imports: [RouterLink, LocalizationPipe, TaxYearSelectComponent, ExpenseListComponent],
+  imports: [
+    RouterLink,
+    LocalizationPipe,
+    TaxYearSelectComponent,
+    ExpenseListComponent,
+    RecordPagerComponent,
+    VoidDialogComponent,
+  ],
 })
 export class ExpensesComponent extends RecordsPage<ExpenseDto> {
   private readonly expenses = inject(ExpenseService);

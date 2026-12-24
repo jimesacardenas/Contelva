@@ -68,22 +68,16 @@ public class EstimateAppService(
     /// <summary>The records of the year that are not voided, newest first.</summary>
     private async Task<Records> GetRecordsAsync(int year)
     {
-        var start = new DateOnly(year, 1, 1);
-        var end = start.AddYears(1);
-
         var yearIncomes = await AsyncExecuter.ToListAsync((await incomes.GetQueryableAsync())
             .AsNoTracking()
-            .Where(x => x.VoidedAt == null && x.AccrualDate >= start && x.AccrualDate < end)
-            .OrderByDescending(x => x.AccrualDate)
-            .ThenByDescending(x => x.IssueDate)
-            .ThenByDescending(x => x.Number)
-            .ThenBy(x => x.Id));
+            .Where(x => x.VoidedAt == null)
+            .InPeriod(year)
+            .NewestFirst());
         var yearExpenses = await AsyncExecuter.ToListAsync((await expenses.GetQueryableAsync())
             .AsNoTracking()
-            .Where(x => x.VoidedAt == null && x.Date >= start && x.Date < end)
-            .OrderByDescending(x => x.Date)
-            .ThenBy(x => x.Supplier)
-            .ThenBy(x => x.Id));
+            .Where(x => x.VoidedAt == null)
+            .InPeriod(year)
+            .NewestFirst());
 
         return new Records(yearIncomes, yearExpenses);
     }

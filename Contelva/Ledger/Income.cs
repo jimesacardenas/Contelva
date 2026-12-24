@@ -5,7 +5,7 @@ using Volo.Abp.Domain.Entities;
 namespace Contelva.Ledger;
 
 /// <summary>An invoice issued by the user (RF-03). It is never edited, only voided.</summary>
-public class Income : AggregateRoot<Guid>, IUserOwned
+public class Income : AggregateRoot<Guid>, IUserOwned, IVoidable
 {
     public const int MaxNumberLength = 50;
 
