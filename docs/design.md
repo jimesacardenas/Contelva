@@ -276,6 +276,8 @@ Todas se diseñan primero para 360 px.
 
 **Selector de ejercicio.** Inicio, Ingresos, Gastos, Declarado y Perfil fiscal muestran el año elegido y permiten cambiarlo. Se abren en el año actual, y la elección se mantiene al pasar de una pantalla a otra. Solo ofrece los años con reglas fiscales, y en todos se puede consultar, registrar y declarar.
 
+**Detalle de modelo.** Está en `/estimates/{año}/{trimestre}/{modelo}` y no aparece en el menú: se llega desde Inicio. «Lo que no incluye» es una lista fija por modelo, sacada de «Fuera de alcance» de los requisitos. Un trimestre anterior al inicio de la actividad se muestra como no obligado, con esa causa y sin el aviso de la declaración anual.
+
 **Impuestos pendientes de otro año.** El 4T se presenta en enero del año siguiente. Si queda algún trimestre sin declarar de otro ejercicio, Inicio lo avisa con su importe, por ejemplo «Te falta apartar 400,00 € de 2026», y un enlace a ese año.
 
 ## Identidad visual

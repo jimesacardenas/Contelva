@@ -1,0 +1,26 @@
+<div class="band">
+  <div class="ticket">
+    @if (exemption(); as text) {
+      <p class="mb-0">{{ text | abpLocalization }}</p>
+    } @else {
+      <dl class="mb-0">
+        @for (line of lines(); track line.name) {
+          <div class="line mb-2">
+            <dt>
+              @if (line.box) {
+                <span class="box">{{ '::Estimate:Box' | abpLocalization: line.box }}</span>
+              }
+              {{ line.name | abpLocalization }}
+            </dt>
+            <dd>{{ line.amount | currency: 'EUR' }}</dd>
+          </div>
+        }
+      </dl>
+      <hr class="ticket-divider" />
+      <p class="line total mb-0">
+        <span>{{ '::Estimate:ToSetAside' | abpLocalization }}</span>
+        <strong>{{ toSetAside() | currency: 'EUR' }}</strong>
+      </p>
+    }
+  </div>
+</div>

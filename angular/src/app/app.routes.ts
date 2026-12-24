@@ -22,6 +22,11 @@ export const APP_ROUTES: Routes = [
     loadChildren: () => import('./ledger/ledger.routes').then(c => c.EXPENSE_ROUTES),
   },
   {
+    path: 'estimates/:year/:quarter/:model',
+    canActivate: [authGuard],
+    loadComponent: () => import('./taxes/pages/estimate.component').then(c => c.EstimateComponent),
+  },
+  {
     path: 'account',
     loadChildren: () => import('@abp/ng.account').then(c => c.createRoutes()),
   },

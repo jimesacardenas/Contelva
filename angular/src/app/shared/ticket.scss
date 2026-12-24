@@ -1,0 +1,16 @@
+// The till receipt: only for the amount to set aside and the detail of each model.
+.ticket {
+  width: 100%;
+  max-width: 24rem;
+  padding: 1.5rem 1.5rem 2.25rem;
+  background: var(--ct-paper);
+  color: var(--ct-ink);
+  // Zigzag bottom edge of a till receipt.
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 1.25rem 100%;
+}
+
+.ticket-divider {
+  margin: 1.25rem 0;
+  border-top: 2px dashed var(--ct-ink);
+  opacity: 1;
+}
