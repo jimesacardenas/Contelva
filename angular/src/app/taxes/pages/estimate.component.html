@@ -1,0 +1,29 @@
+<h1 #heading class="h3 mb-3" tabindex="-1">{{ '::Estimate:Title' | abpLocalization: request().model : request().quarter : request().year }}</h1>
+
+@if (status() === 'loading') {
+  <p role="status">{{ '::Estimate:Loading' | abpLocalization }}</p>
+} @else if (status() === 'without-profile') {
+  <div class="alert alert-warning" role="alert">{{ '::Estimate:WithoutProfile' | abpLocalization: request().year }}</div>
+  <a class="btn btn-primary" routerLink="/profile">{{ '::Estimate:FillProfile' | abpLocalization }}</a>
+} @else if (status() === 'rejected') {
+  <div class="alert alert-danger" role="alert">{{ rejection() }}</div>
+} @else if (status() === 'failed') {
+  <div class="alert alert-danger" role="alert">{{ '::Estimate:LoadFailed' | abpLocalization }}</div>
+  <button type="button" class="btn btn-primary" (click)="retry()">{{ '::Estimate:Retry' | abpLocalization }}</button>
+} @else {
+  <app-estimate-ticket class="d-block mb-4" [estimate]="estimate()!" />
+
+  @if (hasFigures()) {
+    <section class="mb-4" aria-labelledby="excluded-title">
+      <h2 id="excluded-title" class="h5">{{ '::Estimate:Excluded' | abpLocalization }}</h2>
+      <ul class="mb-0">
+        @for (text of excluded(); track text) {
+          <li>{{ text | abpLocalization }}</li>
+        }
+      </ul>
+    </section>
+
+    <app-estimate-records [title]="lists().incomes.title" empty="::Estimate:NoIncomes" [columns]="lists().incomes.columns" [records]="estimate()!.incomes!" />
+    <app-estimate-records [title]="lists().expenses.title" empty="::Estimate:NoExpenses" [columns]="lists().expenses.columns" [records]="estimate()!.expenses!" />
+  }
+}

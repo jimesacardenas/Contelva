@@ -1,0 +1,43 @@
+<h2 class="h5">{{ title() | abpLocalization }}</h2>
+
+@if (!records().length) {
+  <p>{{ empty() | abpLocalization }}</p>
+} @else {
+  <div class="d-none d-xl-block mb-4">
+    <ngx-datatable class="material striped" [rows]="records()" columnMode="flex" [headerHeight]="48" [footerHeight]="0" rowHeight="auto">
+      @for (column of columns(); track column.prop) {
+        <ngx-datatable-column [name]="column.name | abpLocalization" [prop]="column.prop" [flexGrow]="column.type === 'text' ? 3 : 2" cellClass="text-break" [sortable]="false">
+          <ng-template let-value="value" ngx-datatable-cell-template>
+            <ng-container *ngTemplateOutlet="cell; context: { $implicit: value, type: column.type }" />
+          </ng-template>
+        </ngx-datatable-column>
+      }
+    </ngx-datatable>
+  </div>
+
+  <ul class="d-xl-none list-unstyled mb-4">
+    @for (record of records(); track record.id) {
+      <li class="card mb-3">
+        <div class="card-body">
+          <h3 class="h6 mb-2 text-break">{{ $any(record)[columns()[0].prop] }}</h3>
+          <dl class="row small mb-0">
+            @for (column of columns().slice(1); track column.prop) {
+              <dt class="col-6">{{ column.name | abpLocalization }}</dt>
+              <dd class="col-6 text-end text-break">
+                <ng-container *ngTemplateOutlet="cell; context: { $implicit: $any(record)[column.prop], type: column.type }" />
+              </dd>
+            }
+          </dl>
+        </div>
+      </li>
+    }
+  </ul>
+}
+
+<ng-template #cell let-value let-type="type">
+  @switch (type) {
+    @case ('date') { {{ value | date: 'dd/MM/yyyy' }} }
+    @case ('amount') { {{ value | currency: 'EUR' }} }
+    @default { {{ value }} }
+  }
+</ng-template>

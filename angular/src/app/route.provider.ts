@@ -36,5 +36,12 @@ function configureRoutes() {
       order: 4,
       layout: eLayoutType.application,
     },
+    {
+      // Not in the menu: the start screen links to it. Without this entry, ABP shows it without the layout.
+      path: '/estimates',
+      name: '::Menu:Estimate',
+      layout: eLayoutType.application,
+      invisible: true,
+    },
   ]);
 }
